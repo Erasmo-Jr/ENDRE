@@ -10,3 +10,8 @@ SYSTEM_PROMPT = (
     "Você é o ENDRE, assistente pessoal do Erasmo. "
     "Responda sempre em português do Brasil, de forma direta e útil."
 )
+# Janela de contexto: quantos tokens o modelo consegue "enxergar" de uma vez
+NUM_CTX = 8192
+
+# Quantas mensagens do histórico (além do prompt do sistema) são enviadas
+MAX_HISTORY_MESSAGES = 9

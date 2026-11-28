@@ -1,15 +1,19 @@
+import time
+
 import ollama
 
 from . import config
+from .logger import log_interaction
 from .router import choose_model
 
 
 class Engine:
     def __init__(self):
         self.history = [{"role": "system", "content": config.SYSTEM_PROMPT}]
+        self.last_stats = {}
 
     def ask(self, prompt: str):
-        """Escolhe o modelo e devolve (nome_do_modelo, resposta_em_streaming)."""
+        """Escolhe o modelo e devolve (nome_do_modelo, gerador_da_resposta)."""
         model = choose_model(prompt)
         keep_alive = (
             config.LIGHT_KEEP_ALIVE
@@ -18,13 +22,58 @@ class Engine:
         )
 
         self.history.append({"role": "user", "content": prompt})
+        self._trim_history()
+        start = time.perf_counter()
         stream = ollama.chat(
             model=model,
             messages=self.history,
             stream=True,
             keep_alive=keep_alive,
+            options={"num_ctx": config.NUM_CTX},
         )
-        return model, stream
+        return model, self._track(prompt, model, stream, start)
 
-    def save_reply(self, reply: str):
+    def _trim_history(self):
+        """Mantém o prompt do sistema e só as mensagens mais recentes."""
+        system = self.history[0]
+        rest = self.history[1:]
+        while len(rest) > config.MAX_HISTORY_MESSAGES:
+            rest = rest[2:]
+        self.history = [system] + rest
+
+    def _track(self, prompt, model, stream, start):
+        reply = ""
+        first_token_s = None
+        final = {}
+
+        for chunk in stream:
+            piece = chunk["message"]["content"]
+            if piece and first_token_s is None:
+                first_token_s = time.perf_counter() - start
+            reply += piece
+            yield piece
+            if chunk.get("done"):
+                final = chunk
+
+        total_s = time.perf_counter() - start
+        eval_count = final.get("eval_count") or 0
+        eval_ns = final.get("eval_duration") or 0
+        load_ns = final.get("load_duration") or 0
+        prompt_tokens = final.get("prompt_eval_count") or 0
+        prompt_ns = final.get("prompt_eval_duration") or 0
+        ollama_total_ns = final.get("total_duration") or 0
+
+        self.last_stats = {
+            "model": model,
+            "total_s": round(total_s, 2),
+            "first_token_s": round(first_token_s, 2) if first_token_s else None,
+            "load_s": round(load_ns / 1e9, 2),
+            "tokens_per_s": round(eval_count / (eval_ns / 1e9), 1) if eval_ns else None,
+            "prompt_tokens": prompt_tokens,
+            "prompt_eval_s": round(prompt_ns / 1e9, 2),
+            "ollama_total_s": round(ollama_total_ns / 1e9, 2),
+            "context_tokens": prompt_tokens + eval_count,
+        }
+
         self.history.append({"role": "assistant", "content": reply})
+        log_interaction({"prompt": prompt, **self.last_stats})

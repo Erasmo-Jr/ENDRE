@@ -16,11 +16,12 @@ def run():
         model, stream = engine.ask(prompt)
         print(f"ENDRE [{model}]: ", end="", flush=True)
 
-        reply = ""
-        for chunk in stream:
-            piece = chunk["message"]["content"]
-            reply += piece
+        for piece in stream:
             print(piece, end="", flush=True)
-        print("\n")
 
-        engine.save_reply(reply)
+        s = engine.last_stats
+        print(
+            f"\n[{s['total_s']}s total | 1º token {s['first_token_s']}s | "
+            f"carga {s['load_s']}s | prompt {s['prompt_tokens']} tok em {s['prompt_eval_s']}s | "
+            f"{s['tokens_per_s']} tok/s | contexto {s['context_tokens']}]\n"
+        )
