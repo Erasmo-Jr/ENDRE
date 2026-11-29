@@ -33,6 +33,8 @@ flowchart LR
 - [x] Log local em JSON Lines (fora do Git, pois guarda as conversas)
 - [x] Histórico limitado e contexto de 8192 tokens
 - [x] Roteador inteligente: o modelo leve classifica a dificuldade do pedido
+- [x] Aquecimento do modelo leve ao iniciar
+- [x] Scripts para avaliar o roteador e comparar as respostas dos modelos
 
 ## Resultados medidos
 
@@ -42,6 +44,17 @@ Medidos na minha máquina (RTX 5080 de 16 GB), com os dois modelos na GPU:
 |---|---|---|---|
 | qwen2.5:3b | ~295 tok/s | permanece carregado | ~2,2 GB |
 | qwen2.5:14b | ~83-87 tok/s | ~2-5 s na primeira vez | ~10 GB (contexto 8192) |
+
+### Acerto do roteamento
+
+Em 25 pedidos classificados por mim (o gabarito indica se o modelo leve basta ou se o pesado é necessário):
+
+| Método | Acertos |
+|---|---|
+| Roteador inteligente (o modelo leve classifica) | 22/25 |
+| Apenas palavras-chave | 19/25 |
+
+Todos os erros do roteador inteligente mandaram pedidos simples ao modelo pesado (custa tempo, não qualidade). O método de palavras-chave errou nos dois sentidos, e quatro vezes mandou pedidos difíceis ao modelo leve.
 
 ## Como rodar
 
@@ -74,6 +87,8 @@ ENDRE/
 ├── interfaces/
 │   └── cli.py       # interface de texto no terminal
 ├── main.py
+├── avaliar_roteador.py  # mede o acerto do roteador contra um gabarito
+├── comparar_modelos.py  # mostra as respostas dos dois modelos lado a lado
 └── requirements.txt
 ```
 

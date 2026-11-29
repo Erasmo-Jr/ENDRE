@@ -11,6 +11,7 @@ class Engine:
     def __init__(self):
         self.history = [{"role": "system", "content": config.SYSTEM_PROMPT}]
         self.last_stats = {}
+
     def warm_up(self):
         """Carrega o modelo leve na VRAM antes da primeira pergunta."""
         start = time.perf_counter()
