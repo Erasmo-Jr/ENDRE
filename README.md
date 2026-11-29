@@ -20,7 +20,7 @@ flowchart LR
     E --> LOG[("logs/endre.jsonl")]
 ```
 
-- **Roteador:** decide o modelo pelo tamanho do pedido e por palavras-chave (código, erro, explique, analise...).
+- **Roteador:** o modelo leve classifica o pedido como simples ou complexa. Pedidos muito longos vão direto ao modelo pesado e, se a classificação falhar, entram as palavras-chave como plano B.
 - **Engine:** mantém o histórico da conversa, responde em streaming e mede o tempo de cada resposta.
 - **Interface:** separada do núcleo, para que voz, API e app Android sejam apenas novas interfaces usando o mesmo `core`.
 
@@ -32,6 +32,7 @@ flowchart LR
 - [x] Métricas por resposta: tempo total, 1º token, carga do modelo, leitura do prompt e tokens por segundo
 - [x] Log local em JSON Lines (fora do Git, pois guarda as conversas)
 - [x] Histórico limitado e contexto de 8192 tokens
+- [x] Roteador inteligente: o modelo leve classifica a dificuldade do pedido
 
 ## Resultados medidos
 
@@ -78,7 +79,6 @@ ENDRE/
 
 ## Próximos passos
 
-- [ ] Roteador inteligente: o modelo leve classifica a dificuldade do pedido
 - [ ] Voz: palavra de ativação, fala para texto e resposta falada
 - [ ] "ENDRE vê minha tela" para ajudar a entender código e erros
 - [ ] Ferramentas para controlar o PC, sempre com confirmação e log
