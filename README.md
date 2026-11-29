@@ -99,6 +99,7 @@ ENDRE/
 - [ ] Ferramentas para controlar o PC, sempre com confirmação e log
 - [ ] API local (FastAPI) para outros clientes
 - [ ] App Android como cliente do núcleo no PC
+- [ ] Interface visual ("a cara do ENDRE"): roda em segundo plano, com aparência robótica e ondas sonoras animadas quando ele responde falando
 
 ## Sobre
 
