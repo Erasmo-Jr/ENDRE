@@ -11,10 +11,23 @@ class Engine:
     def __init__(self):
         self.history = [{"role": "system", "content": config.SYSTEM_PROMPT}]
         self.last_stats = {}
+    def warm_up(self):
+        """Carrega o modelo leve na VRAM antes da primeira pergunta."""
+        start = time.perf_counter()
+        try:
+            ollama.chat(
+                model=config.LIGHT_MODEL,
+                messages=[],
+                keep_alive=config.LIGHT_KEEP_ALIVE,
+                options={"num_ctx": config.NUM_CTX},
+            )
+        except Exception:
+            pass
+        return round(time.perf_counter() - start, 2)
 
     def ask(self, prompt: str):
         """Escolhe o modelo e devolve (nome_do_modelo, gerador_da_resposta)."""
-        model = choose_model(prompt)
+        model, route = choose_model(prompt)
         keep_alive = (
             config.LIGHT_KEEP_ALIVE
             if model == config.LIGHT_MODEL
@@ -31,7 +44,7 @@ class Engine:
             keep_alive=keep_alive,
             options={"num_ctx": config.NUM_CTX},
         )
-        return model, self._track(prompt, model, stream, start)
+        return model, self._track(prompt, model, route, stream, start)
 
     def _trim_history(self):
         """Mantém o prompt do sistema e só as mensagens mais recentes."""
@@ -41,7 +54,7 @@ class Engine:
             rest = rest[2:]
         self.history = [system] + rest
 
-    def _track(self, prompt, model, stream, start):
+    def _track(self, prompt, model, route, stream, start):
         reply = ""
         first_token_s = None
         final = {}
@@ -64,7 +77,7 @@ class Engine:
         ollama_total_ns = final.get("total_duration") or 0
 
         self.last_stats = {
-            "model": model,
+            "model": model, **route,
             "total_s": round(total_s, 2),
             "first_token_s": round(first_token_s, 2) if first_token_s else None,
             "load_s": round(load_ns / 1e9, 2),

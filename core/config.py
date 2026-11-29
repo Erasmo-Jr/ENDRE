@@ -15,3 +15,17 @@ NUM_CTX = 8192
 
 # Quantas mensagens do histórico (além do prompt do sistema) são enviadas
 MAX_HISTORY_MESSAGES = 9
+
+# Roteador inteligente
+ROUTER_USE_LLM = True      # False volta a usar só palavras-chave
+LONG_PROMPT_CHARS = 300    # pedidos mais longos que isso vão direto para o pesado
+
+ROUTER_PROMPT = (
+    "Classifique o pedido do usuário como SIMPLES ou COMPLEXA.\n"
+    "SIMPLES: conversa casual, saudações, perguntas curtas e factuais, "
+    "pedidos que não exigem raciocínio longo.\n"
+    "COMPLEXA: programação, depuração de erros, explicações técnicas detalhadas, "
+    "análises, comparações, planejamento, matemática, textos longos.\n"
+    "Em caso de dúvida, responda COMPLEXA.\n"
+    "Responda com UMA palavra apenas: SIMPLES ou COMPLEXA."
+)
