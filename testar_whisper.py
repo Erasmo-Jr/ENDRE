@@ -32,7 +32,13 @@ def main():
     audio = gravar()
 
     inicio = time.perf_counter()
-    segmentos, _ = modelo.transcribe(audio, language="pt", beam_size=5)
+    segmentos, _ = modelo.transcribe(
+        audio,
+        language="pt",
+        beam_size=5,
+        initial_prompt="ENDRE é o nome do assistente. Oi, ENDRE.",
+        vad_filter=True,
+    )
     texto = " ".join(segmento.text.strip() for segmento in segmentos)
     segundos = time.perf_counter() - inicio
 
