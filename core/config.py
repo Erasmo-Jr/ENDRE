@@ -29,3 +29,13 @@ ROUTER_PROMPT = (
     "Em caso de dúvida, responda COMPLEXA.\n"
     "Responda com UMA palavra apenas: SIMPLES ou COMPLEXA."
 )
+
+# Reconhecimento de fala (Whisper)
+WHISPER_MODEL = "small"
+
+# ATENÇÃO: este texto só deve ser usado junto com vad_filter=True.
+# Sem o filtro de voz, em silêncio o Whisper repete esta frase como se tivesse ouvido.
+WHISPER_PROMPT = (
+    "ENDRE é o nome do assistente. Oi, ENDRE. "
+    "Perguntas sobre tecnologia: API, Python, KPI, SQL."
+)
