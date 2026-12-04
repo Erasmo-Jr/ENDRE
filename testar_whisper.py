@@ -9,13 +9,16 @@ from faster_whisper import WhisperModel
 SAMPLE_RATE = 16000
 SEGUNDOS = 5
 MODELO_WHISPER = "small"
+
 PROMPT = "ENDRE é o nome do assistente. Oi, ENDRE."
+PROMPT_TECNICO = "ENDRE é o nome do assistente. Oi, ENDRE. Perguntas sobre tecnologia: API, Python, KPI, SQL."
 
 CONFIGURACOES = {
     "A) sem prompt, sem filtro": {},
     "B) só prompt": {"initial_prompt": PROMPT},
     "C) só filtro de voz": {"vad_filter": True},
     "D) prompt + filtro": {"initial_prompt": PROMPT, "vad_filter": True},
+    "E) prompt técnico + filtro": {"initial_prompt": PROMPT_TECNICO, "vad_filter": True},
 }
 
 
@@ -46,7 +49,7 @@ def main():
 
     audio = gravar()
 
-    print("\nMesmo áudio, quatro configurações:\n")
+    print("\nMesmo áudio, todas as configurações:\n")
     for nome, extras in CONFIGURACOES.items():
         texto, segundos = transcrever(modelo, audio, extras)
         print(f"{nome}: {texto!r}  ({segundos:.2f}s)")
