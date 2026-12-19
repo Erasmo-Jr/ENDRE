@@ -39,3 +39,15 @@ WHISPER_PROMPT = (
     "ENDRE é o nome do assistente. Oi, ENDRE. "
     "Perguntas sobre tecnologia: API, Python, KPI, SQL."
 )
+
+# Gravação de voz (microfone)
+AUDIO_SAMPLE_RATE = 16000    # taxa que o Whisper espera
+AUDIO_BLOCK_MS = 30          # tamanho de cada pedaço analisado
+VOICE_THRESHOLD = 0.005      # volume (RMS) que separa fala de silêncio; veio do calibrar_volume.py
+VOICE_START_BLOCKS = 4       # blocos seguidos acima do limite para considerar que a fala começou (120 ms)
+VOICE_END_SILENCE_S = 1.0    # silêncio que encerra a fala
+VOICE_PREROLL_S = 0.3        # áudio guardado de antes do início, para não cortar a primeira sílaba
+VOICE_MAX_S = 15             # duração máxima de uma fala
+# Filtro contra invenção do Whisper (valores medidos no testar_ouvido.py)
+WHISPER_MAX_NO_SPEECH = 0.3    # acima disso, o trecho provavelmente não é fala
+WHISPER_MIN_LOGPROB = -0.45    # abaixo disso, o modelo está pouco confiante

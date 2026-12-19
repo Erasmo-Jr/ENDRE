@@ -1,0 +1,95 @@
+import os
+from collections import deque
+
+import numpy as np
+import sounddevice as sd
+
+os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
+from faster_whisper import WhisperModel
+
+from . import config
+
+
+class Ouvido:
+    def __init__(self):
+        self.modelo = WhisperModel(config.WHISPER_MODEL, device="cpu", compute_type="int8")
+        self.ultimo = {}
+
+    def escutar(self):
+        """Fica ouvindo até alguém falar e devolve o áudio da fala (array de floats)."""
+        bloco_amostras = int(config.AUDIO_SAMPLE_RATE * config.AUDIO_BLOCK_MS / 1000)
+        pre_blocos = round(config.VOICE_PREROLL_S * 1000 / config.AUDIO_BLOCK_MS)
+        fim_blocos = round(config.VOICE_END_SILENCE_S * 1000 / config.AUDIO_BLOCK_MS)
+        max_blocos = round(config.VOICE_MAX_S * 1000 / config.AUDIO_BLOCK_MS)
+
+        recentes = deque(maxlen=config.VOICE_START_BLOCKS + pre_blocos)
+        gravado = []
+        falando = False
+        seguidos_acima = 0
+        blocos_silencio = 0
+
+        with sd.InputStream(
+            samplerate=config.AUDIO_SAMPLE_RATE,
+            channels=1,
+            dtype="float32",
+            blocksize=bloco_amostras,
+        ) as stream:
+            while True:
+                bloco, _ = stream.read(bloco_amostras)
+                bloco = bloco.flatten()
+                volume = float(np.sqrt(np.mean(bloco**2)))
+                acima = volume > config.VOICE_THRESHOLD
+
+                if not falando:
+                    recentes.append(bloco)
+                    seguidos_acima = seguidos_acima + 1 if acima else 0
+                    if seguidos_acima >= config.VOICE_START_BLOCKS:
+                        falando = True
+                        gravado = list(recentes)
+                        blocos_silencio = 0
+                else:
+                    gravado.append(bloco)
+                    blocos_silencio = 0 if acima else blocos_silencio + 1
+                    if blocos_silencio >= fim_blocos or len(gravado) >= max_blocos:
+                        break
+
+        return np.concatenate(gravado)
+
+    @staticmethod
+    def _normalizar(texto):
+        """Minúsculas, sem pontuação e com espaços únicos, para comparar textos."""
+        limpo = "".join(c for c in texto.lower() if c.isalnum() or c.isspace())
+        return " ".join(limpo.split())
+
+    def _repete_prompt(self, texto):
+        """True se o texto é uma cópia (de 4 palavras ou mais) do texto de apoio."""
+        limpo = self._normalizar(texto)
+        return len(limpo.split()) >= 4 and limpo in self._normalizar(config.WHISPER_PROMPT)
+
+    def transcrever(self, audio):
+        """Transforma o áudio em texto. Devolve '' quando é ruído ou invenção."""
+        segmentos, _ = self.modelo.transcribe(
+            audio,
+            language="pt",
+            beam_size=5,
+            initial_prompt=config.WHISPER_PROMPT,
+            vad_filter=True,
+        )
+        lista = list(segmentos)
+        texto = " ".join(segmento.text.strip() for segmento in lista).strip()
+
+        no_speech = max((s.no_speech_prob for s in lista), default=0.0)
+        logprob = min((s.avg_logprob for s in lista), default=0.0)
+        self.ultimo = {
+            "no_speech_prob": round(no_speech, 2),
+            "avg_logprob": round(logprob, 2),
+            "descartado": None,
+        }
+
+        if no_speech > config.WHISPER_MAX_NO_SPEECH and logprob < config.WHISPER_MIN_LOGPROB:
+            self.ultimo["descartado"] = "baixa confiança"
+            return ""
+        if self._repete_prompt(texto):
+            self.ultimo["descartado"] = "repete o texto de apoio"
+            return ""
+        return texto
