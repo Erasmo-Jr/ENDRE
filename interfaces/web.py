@@ -64,10 +64,15 @@ def create_app(engine=None, ouvido=None, conversas=None, boca=None):
         from fastapi.responses import JSONResponse
 
         cliente = pedido.client.host if pedido.client else ""
-        if cliente not in ("127.0.0.1", "::1", "testclient"):
-            if not config.TOKEN_REMOTO or pedido.headers.get("x-endre-token") != config.TOKEN_REMOTO:
-                return JSONResponse({"detail": "Token inválido"}, status_code=401)
-        return await chamar(pedido)
+        if cliente in ("127.0.0.1", "::1", "testclient"):
+            return await chamar(pedido)
+        token = pedido.headers.get("x-endre-token") or pedido.cookies.get("endre_token")
+        if not config.TOKEN_REMOTO or token != config.TOKEN_REMOTO:
+            return JSONResponse({"detail": "Token inválido"}, status_code=401)
+        resposta = await chamar(pedido)
+        # Cookie para CSS, JS e chamadas seguintes também passarem.
+        resposta.set_cookie("endre_token", token, httponly=True, samesite="lax")
+        return resposta
     def _migalha(texto):
         from datetime import datetime
 
