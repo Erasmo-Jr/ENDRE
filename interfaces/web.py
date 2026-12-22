@@ -176,13 +176,14 @@ def create_app(engine=None, ouvido=None, conversas=None, boca=None):
                 from core import tela as modulo_tela
 
                 viu_tela = False
-                if not imagens and modulo_tela.pediu_tela(texto):
+                imagens_finais = imagens
+                if not imagens_finais and modulo_tela.pediu_tela(texto):
                     try:
-                        imagens = [modulo_tela.capturar()]
+                        imagens_finais = [modulo_tela.capturar()]
                         viu_tela = True
                     except Exception:
                         pass
-                modelo, stream = motor.ask(texto_completo, imagens=imagens or None)
+                modelo, stream = motor.ask(texto_completo, imagens=imagens_finais or None)
                 yield json.dumps({"tipo": "modelo", "modelo": modelo}) + "\n"
 
                 resposta = ""
