@@ -21,6 +21,8 @@ def main():
         "--onefile", "--windowed", "--name", "ENDRE",
         "--icon", str(icone),
         "--collect-all", "webview",
+        "--collect-all", "piper_tts",
+        "--collect-all", "sounddevice",
         "--hidden-import", "clr",
         "--hidden-import", "pystray._win32",
         "--add-data", f"interfaces/web_static{';' if sys.platform == 'win32' else ':'}interfaces/web_static",
