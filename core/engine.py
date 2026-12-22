@@ -374,3 +374,34 @@ class Engine:
             return titulo[:48] if titulo else None
         except Exception:
             return None
+
+
+    def reagir(self, pedido):
+        """Reação com emoji à mensagem do Erasmo, como num chat de verdade.
+
+        Só quando cabe: conquista, humor, carinho, frustração. Pedido
+        comum de trabalho não ganha reação — igual gente.
+        """
+        try:
+            resultado = ollama.chat(
+                model=config.LIGHT_MODEL,
+                messages=[{
+                    "role": "user",
+                    "content": (
+                        "Você é o ENDRE, parceiro do Erasmo. Ele acabou de "
+                        "dizer: \"" + pedido[:300] + "\"\n"
+                        "Se a mensagem pede uma reação de emoji (conquista, "
+                        "humor, elogio, carinho, frustração, algo específico "
+                        "como comida/jogo/música), responda só o emoji. "
+                        "Se é um pedido comum de trabalho, responda: nada"
+                    ),
+                }],
+                keep_alive=config.LIGHT_KEEP_ALIVE,
+                options={"num_ctx": 1024},
+            )
+            reacao = resultado["message"]["content"].strip()
+            if not reacao or "nada" in reacao.lower() or len(reacao) > 4:
+                return None
+            return reacao
+        except Exception:
+            return None

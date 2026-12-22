@@ -187,8 +187,9 @@ def create_app(engine=None, ouvido=None, conversas=None, boca=None):
                     if titulo:
                         banco.renomear(conversa_id, titulo)
                 sugestoes = motor.sugerir_proximos_passos(texto, resposta)
+                reacao = motor.reagir(texto)
                 yield json.dumps(
-                    {"tipo": "fim", "metricas": motor.last_stats, "sugestoes": sugestoes}
+                    {"tipo": "fim", "metricas": motor.last_stats, "sugestoes": sugestoes, "reacao": reacao}
                 ) + "\n"
 
         return StreamingResponse(gerar(), media_type="application/x-ndjson")

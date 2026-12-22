@@ -706,3 +706,12 @@ body { background: #1c1c1e; font-size: 15px; }
 .acao-botoes .sempre:hover { background: rgba(47,111,214,.15); }
 .acao-botoes .recusar { background: #3a3a42; color: #e9ebee; }
 .acao-botoes .recusar:hover { background: #45454f; }
+
+/* Reação com emoji no balão do usuário */
+.mensagem.usuario .balao { position: relative; }
+.reacao {
+  position: absolute; right: 10px; bottom: -12px;
+  background: #303036; border: 1px solid #3a3a42; border-radius: 999px;
+  padding: 1px 7px; font-size: 13px; line-height: 1.5;
+  animation: surgir .25s ease both;
+}

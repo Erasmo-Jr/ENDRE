@@ -242,6 +242,7 @@ function desenharMensagemUsuario(texto, anexos = []) {
   caixa.appendChild(balao);
   mensagensEl.appendChild(caixa);
   rolarParaBaixo();
+  return balao;
 }
 
 // No histórico, os anexos vêm anotados no texto: 📎 nome (imagem) [arquivo:...]
@@ -401,7 +402,7 @@ async function enviar(texto, porVoz = false) {
       conversaAtual = conversa.id;
     }
 
-    desenharMensagemUsuario(
+    const balaoUsuario = desenharMensagemUsuario(
       texto + (anexosDaMensagem.length
         ? "\n📎 " + anexosDaMensagem.map((a) => a.nome).join(", ")
         : ""),
@@ -412,6 +413,7 @@ async function enviar(texto, porVoz = false) {
     let modelo = null;
     let metricas = null;
     let sugestoes = [];
+    let reacao = null;
 
     const resposta = await fetch(`/api/conversas/${conversaAtual}/mensagens`, {
       method: "POST",
@@ -439,12 +441,18 @@ async function enviar(texto, porVoz = false) {
           preencherTexto(corpo, respostaCompleta);
           rolarParaBaixo();
         }
-        if (evento.tipo === "fim") { metricas = evento.metricas; sugestoes = evento.sugestoes || []; }
+        if (evento.tipo === "fim") { metricas = evento.metricas; sugestoes = evento.sugestoes || []; reacao = evento.reacao; }
       }
     }
 
     // Redesenha a mensagem final com modelo e métricas.
     corpo.parentElement.remove();
+    if (reacao && balaoUsuario) {
+      const selo = document.createElement("span");
+      selo.className = "reacao";
+      selo.textContent = reacao;
+      balaoUsuario.appendChild(selo);
+    }
     const corpoFinal = desenharMensagemEndre(respostaCompleta, modelo, metricas);
     if (sugestoes.length) {
       const baloes = document.createElement("div");
