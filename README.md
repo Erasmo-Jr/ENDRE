@@ -4,7 +4,7 @@
 ![Runtime](https://img.shields.io/badge/runtime-Ollama-black)
 ![Status](https://img.shields.io/badge/status-em%20desenvolvimento-yellow)
 
-**ENDRE** (*Enhanced Neural Digital Reasoning Engine*) é um assistente pessoal de IA **100% local**, estilo Jarvis, feito em Python. Nenhum dado sai do computador.
+**ENDRE** (*Enhanced Neural Digital Reasoning Engine*) é um assistente pessoal de IA **local**, estilo Jarvis, feito em Python. A conversa, a voz e os dados ficam no computador; a internet só entra quando a pergunta pede informação atual (ver [Privacidade](#privacidade)).
 
 A ideia central é a **otimização**: em vez de usar um modelo grande para tudo, o ENDRE mantém um modelo leve sempre pronto para conversar e só carrega um modelo mais pesado quando o pedido realmente exige, liberando a VRAM depois de um tempo sem uso.
 
@@ -19,6 +19,8 @@ flowchart LR
     R -->|pedido simples| L["qwen2.5:3b<br/>sempre na VRAM"]
     R -->|pedido difícil| H["qwen2.5:14b<br/>sob demanda"]
     E --> LOG[("logs/endre.jsonl")]
+    E --> B[Busca na internet<br/>DuckDuckGo / Brave]
+    E --> F[Ferramentas<br/>arquivos e Git, com confirmação]
 ```
 
 - **Roteador:** o modelo leve classifica o pedido como simples ou complexa. Pedidos muito longos vão direto ao modelo pesado e, se a classificação falhar, entram as palavras-chave como plano B.
@@ -26,6 +28,8 @@ flowchart LR
 - **Interface:** separada do núcleo, para que voz, API e app Android sejam apenas novas interfaces usando o mesmo `core`.
 - **Ouvido:** escuta o microfone, detecta o início e o fim da fala e transcreve com o Whisper rodando localmente na GPU (com volta automática para a CPU se algo faltar). Um filtro de confiança descarta ruídos e textos inventados pelo reconhecimento de fala.
 - **Boca:** fala as respostas com o Piper, voz local em português brasileiro (`pt_BR-faber-medium`, baixada uma vez para `modelos/vozes/`, fora do Git). O texto é limpo antes de falar: Markdown sai e bloco de código vira um aviso curto.
+- **Internet:** o prompt do sistema leva a data de hoje e a cidade atual (aproximada pelo IP, com cache de um dia), então ele não acha que está em 2023. Perguntas atuais (clima, preço, notícias, lançamentos) disparam uma busca no DuckDuckGo — Brave como plano B — e a resposta cita as fontes. A busca usa o contexto da conversa: "contagem MG" depois de "como está o clima?" também busca.
+- **Ferramentas:** o modelo pode agir no PC por ferramentas (`core/ferramentas.py`). Leitura é livre: listar pastas, ler arquivos, `git status`/`git log`. Escrita — escrever arquivo, commit e push — só executa depois da minha confirmação num cartão na tela, e tudo fica registrado em `logs/acoes.log`. Arquivos de credencial são recusados até em leitura, e a escrita fica dentro da pasta do projeto. Como o modelo local às vezes *narra* a ação em vez de chamar a ferramenta, o Engine insiste e, se precisar, monta a ação pedindo os argumentos em JSON — a confirmação continua sendo minha.
 
 ## O que já funciona
 
@@ -43,6 +47,10 @@ flowchart LR
 - [x] Interface web local estilo ChatGPT/Claude (`main_web.py`): barra lateral com conversas salvas em SQLite (`data/endre.db`, fora do Git), resposta em streaming, métricas por resposta e botão de falar pelo microfone
 - [x] Aplicativo em janela própria (`main_app.py`, via pywebview), em cinza escuro com detalhes azuis: a mesma interface web, sem navegador, com botão de voz liga/desliga (ele fala as respostas) e parar fala
 - [x] Latência da voz reduzida: transcrição na GPU em 0,08–0,19 s, com aquecimento automático na abertura
+- [x] Markdown na interface: títulos, listas, tabelas, links, código com botão de copiar
+- [x] Internet: data atual no prompt, busca com fontes para perguntas atuais e localização aproximada por IP
+- [x] Ferramentas de leitura: listar pastas, ler arquivos e olhar o Git do projeto
+- [x] Ferramentas de escrita com confirmação: escrever arquivo, commit e push, com log de ações — no primeiro teste completo, ele criou o `ideias.txt`, commitou e deu push neste repositório
 
 ## Resultados medidos
 
@@ -123,6 +131,9 @@ ENDRE/
 │   ├── engine.py    # histórico, chamada ao Ollama e métricas
 │   ├── ouvido.py    # microfone + transcrição com Whisper
 │   ├── boca.py      # resposta falada com Piper
+│   ├── busca.py     # busca na internet para perguntas atuais
+│   ├── localizacao.py # cidade aproximada pelo IP, com cache diário
+│   ├── ferramentas.py # ações no PC e no Git, com confirmação
 │   ├── conversas.py # histórico das conversas em SQLite
 │   └── logger.py    # grava o log local
 ├── interfaces/
@@ -140,14 +151,23 @@ ENDRE/
 ├── testar_microfone.py  # testa se o microfone está captando
 ├── testar_whisper.py    # testa a transcrição com um áudio gravado
 ├── testar_ouvido.py     # testa só a escuta e a transcrição
+├── ideias.txt           # ideias de melhoria que o próprio ENDRE escreveu e commitou
 └── requirements.txt
 ```
 
+## Privacidade
+
+- Conversas, voz, arquivos e logs ficam só neste computador (`data/`, `logs/` e `modelos/` estão fora do Git).
+- A busca na internet só acontece em perguntas atuais, e só a consulta sai do PC. Dá para desligar com `BUSCA_ATIVA = False` em `core/config.py`.
+- A localização é só a cidade aproximada do IP — sem GPS, sem endereço, sem histórico — consultada uma vez por dia e guardada em cache local. Dá para desligar com `LOCALIZACAO_ATIVA = False`.
+- Ferramentas de escrita nunca executam sem confirmação na tela, e cada ação confirmada vai para `logs/acoes.log`.
+
 ## Próximos passos
 
+- [ ] Contas: Gmail e Google Agenda pelas APIs oficiais, leitura livre e envio/criação com confirmação
 - [ ] Voz: palavra de ativação; falar frase por frase durante a geração
 - [ ] "ENDRE vê minha tela" para ajudar a entender código e erros
-- [ ] Ferramentas para controlar o PC, sempre com confirmação e log
+- [ ] Abrir programas e sites a pedido
 - [ ] API local (FastAPI) para outros clientes
 - [ ] App Android como cliente do núcleo no PC
 - [ ] Interface visual ("a cara do ENDRE"): roda em segundo plano, com aparência robótica e ondas sonoras animadas quando ele responde falando
