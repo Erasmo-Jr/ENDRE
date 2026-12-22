@@ -12,8 +12,9 @@ A ideia central é a **otimização**: em vez de usar um modelo grande para tudo
 
 ```mermaid
 flowchart LR
-    U[Você] --> CLI[Interface CLI / Voz]
+    U[Você] --> CLI[Interfaces: CLI / Voz / Web / App]
     CLI --> E[Engine]
+    CLI --> DB[("data/endre.db<br/>conversas salvas")]
     E --> R{Roteador}
     R -->|pedido simples| L["qwen2.5:3b<br/>sempre na VRAM"]
     R -->|pedido difícil| H["qwen2.5:14b<br/>sob demanda"]
@@ -39,6 +40,8 @@ flowchart LR
 - [x] Ouvido: fala para texto com Whisper `small` na GPU, com filtro contra ruído e invenção
 - [x] Conversa por voz de ponta a ponta (`main_voz.py`), ainda respondendo em texto; encerra falando "sair" ou com Ctrl+C
 - [x] Interface web local estilo ChatGPT/Claude (`main_web.py`): barra lateral com conversas salvas em SQLite (`data/endre.db`, fora do Git), resposta em streaming, métricas por resposta e botão de falar pelo microfone
+- [x] Aplicativo em janela própria (`main_app.py`, via pywebview), em cinza escuro com detalhes azuis: a mesma interface web, sem navegador
+- [x] Latência da voz reduzida: transcrição na GPU em 0,08–0,19 s, com aquecimento automático na abertura
 
 ## Resultados medidos
 
@@ -105,9 +108,9 @@ Para conversar por voz (precisa de microfone), rode `python main_voz.py` em vez 
 
 Para usar a interface web, rode `python main_web.py` e abra http://127.0.0.1:8000 no navegador. As conversas ficam salvas em `data/endre.db`, só neste computador.
 
-Para usar como aplicativo, numa janela própria, em cinza escuro, com detalhes azuis (sem navegador), instale o pywebview uma vez (`pip install pywebview`) e rode `python main_app.py`. Por dentro é a mesma interface web, então as melhorias valem para os dois.
+Para usar como aplicativo, numa janela própria, em cinza escuro, com detalhes azuis (sem navegador), rode `python main_app.py`. Por dentro é a mesma interface web, então as melhorias valem para os dois.
 
-O modelo pesado precisa de cerca de 10 GB de VRAM. Em placas menores, troque os modelos em `core/config.py`.
+O modelo pesado precisa de cerca de 10 GB de VRAM. Em placas menores, troque os modelos em `core/config.py`. A transcrição de voz usa a GPU NVIDIA quando disponível (as bibliotecas CUDA já vêm no `requirements.txt` no Windows); sem GPU, ela volta para a CPU automaticamente.
 
 ## Estrutura do projeto
 
@@ -131,6 +134,9 @@ ENDRE/
 ├── main_app.py      # entrada do aplicativo (janela própria)
 ├── avaliar_roteador.py  # mede o acerto do roteador contra um gabarito
 ├── comparar_modelos.py  # mostra as respostas dos dois modelos lado a lado
+├── calibrar_volume.py   # mede o volume do microfone para ajustar o limite de fala
+├── testar_microfone.py  # testa se o microfone está captando
+├── testar_whisper.py    # testa a transcrição com um áudio gravado
 ├── testar_ouvido.py     # testa só a escuta e a transcrição
 └── requirements.txt
 ```
