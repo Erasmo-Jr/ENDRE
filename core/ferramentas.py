@@ -176,7 +176,7 @@ DEFINICOES = [
 ]
 
 # Ferramentas que mudam alguma coisa: nunca executam sem confirmação.
-ESCRITA = {"escrever_arquivo", "git_commit", "git_push", "enviar_email", "criar_evento"}
+ESCRITA = {"escrever_arquivo", "git_commit", "git_push", "enviar_email", "criar_evento", "abrir_programa", "abrir_site"}
 
 
 def _caminho_seguro(caminho):
@@ -269,6 +269,10 @@ def descrever_acao(nome, argumentos):
             f"Enviar e-mail para {argumentos.get('para')}\n"
             f"Assunto: {argumentos.get('assunto')}\n\n{argumentos.get('texto')}"
         )
+    if nome == "abrir_programa":
+        return f"Abrir o programa: {argumentos.get('nome', '')}"
+    if nome == "abrir_site":
+        return f"Abrir o site: {argumentos.get('endereco', '')}"
     if nome == "criar_evento":
         return f"Criar evento na agenda: {argumentos.get('titulo')} em {argumentos.get('inicio')}"
     return nome
@@ -287,6 +291,70 @@ def registrar_log(nome, argumentos, resultado):
         arquivo.write(json.dumps(linha, ensure_ascii=False) + "\n")
 
 
+PROGRAMAS = {
+    "bloco de notas": "notepad",
+    "calculadora": "calc",
+    "explorador de arquivos": "explorer",
+    "explorador": "explorer",
+    "chrome": "chrome",
+    "navegador": "chrome",
+    "spotify": "spotify",
+    "discord": "discord",
+    "steam": "steam",
+    "vs code": "code",
+    "vscode": "code",
+    "pycharm": "pycharm64",
+    "paint": "mspaint",
+    "terminal": "wt",
+    "prompt de comando": "cmd",
+    "powershell": "powershell",
+}
+
+SITES = {
+    "youtube": "https://www.youtube.com",
+    "github": "https://github.com",
+    "gmail": "https://mail.google.com",
+    "google": "https://www.google.com",
+    "google agenda": "https://calendar.google.com",
+    "agenda": "https://calendar.google.com",
+    "whatsapp": "https://web.whatsapp.com",
+    "linkedin": "https://www.linkedin.com",
+    "chatgpt": "https://chatgpt.com",
+    "claude": "https://claude.ai",
+}
+
+
+def abrir_programa(nome):
+    """Abre um programa conhecido pelo nome. Escrita: confirmação antes."""
+    import shutil
+    import subprocess
+
+    chave = nome.strip().lower()
+    comando = PROGRAMAS.get(chave, chave)
+    caminho = shutil.which(comando)
+    if not caminho and comando not in PROGRAMAS.values():
+        return f"Não conheço o programa '{nome}'. Conheço: {', '.join(sorted(PROGRAMAS))}."
+    subprocess.Popen([caminho or comando], shell=False)
+    return f"Programa aberto: {nome}"
+
+
+def abrir_site(endereco):
+    """Abre um site no navegador padrão. Escrita: confirmação antes."""
+    import webbrowser
+
+    chave = endereco.strip().lower()
+    url = SITES.get(chave)
+    if not url:
+        if chave.startswith(("http://", "https://")):
+            url = endereco.strip()
+        elif "." in chave and " " not in chave:
+            url = "https://" + chave
+        else:
+            return f"Não conheço o site '{endereco}'. Conheço: {', '.join(sorted(SITES))}."
+    webbrowser.open(url)
+    return f"Site aberto: {url}"
+
+
 _FUNCOES = {
     "listar_pasta": listar_pasta,
     "ler_arquivo": ler_arquivo,
@@ -299,6 +367,8 @@ _FUNCOES = {
     "proximos_eventos": google_contas.proximos_eventos,
     "enviar_email": google_contas.enviar_email,
     "criar_evento": google_contas.criar_evento,
+    "abrir_programa": abrir_programa,
+    "abrir_site": abrir_site,
 }
 
 
@@ -318,7 +388,7 @@ _PISTAS = (
     "lista os", "listar", "lê o", "le o", "ler o", "abre o arquivo",
     "o que tem na", "status do", "cria", "escreve", "salva", "edita",
     "push", "github", "manda pro", "anota", "e-mail", "email", "gmail",
-    "agenda", "compromisso", "evento", "reunião", "reuniao",
+    "agenda", "compromisso", "evento", "reunião", "abre", "abrir", "programa", "site", "reuniao",
 )
 
 
