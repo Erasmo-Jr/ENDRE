@@ -737,3 +737,19 @@ body { background: #1c1c1e; font-size: 15px; }
 #perfil span { font-weight: 600; font-size: 14px; }
 #barra-lateral { display: flex; flex-direction: column; }
 #lista-conversas { flex: 1; overflow-y: auto; }
+
+/* Avatar animado do ENDRE (caricatura do Erasmo) */
+#avatar-endre { display: inline-flex; flex-direction: column; align-items: center; margin-right: 10px; vertical-align: middle; }
+#avatar-endre img { width: 38px; height: 38px; border-radius: 999px; object-fit: cover; border: 2px solid #2f6fd6; }
+#avatar-endre small, #estado-grande { color: #8e8e96; font-size: 10.5px; margin-top: 2px; }
+#avatar-grande { text-align: center; margin-bottom: 8px; }
+#avatar-grande img { width: 130px; height: 130px; border-radius: 999px; object-fit: cover; border: 3px solid #2f6fd6; box-shadow: 0 0 34px rgba(47,111,214,.45); }
+.nome-avatar { font-weight: 700; letter-spacing: 3px; margin-top: 8px; }
+@keyframes ocioso { 0%,100% { transform: translateX(0) rotate(0); } 25% { transform: translateX(-3px) rotate(-2deg); } 75% { transform: translateX(3px) rotate(2deg); } }
+@keyframes trabalhando { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes falando-anim { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+@keyframes ouvindo-anim { 0%,100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+.avatar-ocioso img { animation: ocioso 4s ease-in-out infinite; }
+.avatar-pensando img, .avatar-programando img { animation: trabalhando .45s ease-in-out infinite; }
+.avatar-falando img { animation: falando-anim .5s ease-in-out infinite; }
+.avatar-ouvindo img { animation: ouvindo-anim 1.2s ease-in-out infinite; }
