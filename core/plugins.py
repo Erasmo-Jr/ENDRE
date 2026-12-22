@@ -12,7 +12,7 @@ GRUPOS = {
     "arquivos": ["listar_pasta", "ler_arquivo", "escrever_arquivo", "abrir_pasta", "criar_pasta", "mover_arquivo"],
     "git": ["git_status", "git_log", "git_commit", "git_push", "listar_repositorios", "ler_repositorio"],
     "google": ["ler_emails", "proximos_eventos", "enviar_email", "criar_evento"],
-    "abrir": ["abrir_programa", "abrir_site", "controlar_pc"],
+    "abrir": ["abrir_programa", "abrir_site", "controlar_pc", "status_pc"],
 }
 PADRAO = {grupo: True for grupo in GRUPOS}
 

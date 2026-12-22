@@ -212,6 +212,14 @@ DEFINICOES = [
     {
         "type": "function",
         "function": {
+            "name": "status_pc",
+            "description": "Mostra CPU, RAM, GPU (uso, VRAM e temperatura) e espaço em disco do PC do Erasmo. Só leitura.",
+            "parameters": {"type": "object", "properties": {}},
+        },
+    },
+    {
+        "type": "function",
+        "function": {
             "name": "abrir_pasta",
             "description": "Abre uma pasta conhecida no Explorador: downloads, documentos, area de trabalho, imagens, musicas, videos ou caminho. Exige confirmação.",
             "parameters": {"type": "object", "properties": {"nome": {"type": "string"}}, "required": ["nome"]},
@@ -554,6 +562,57 @@ def mover_arquivo(origem, destino):
     return f"Movido: {de} -> {para}"
 
 
+def status_pc():
+    """CPU, RAM, GPU e disco, sem biblioteca nova. Só leitura."""
+    import os
+    import shutil
+    import subprocess
+    import time
+
+    linhas = []
+    try:
+        import ctypes
+
+        class Memoria(ctypes.Structure):
+            _fields_ = [("tamanho", ctypes.c_ulong), ("uso", ctypes.c_ulong),
+                        ("total_fisica", ctypes.c_ulonglong), ("livre_fisica", ctypes.c_ulonglong),
+                        ("total_pagina", ctypes.c_ulonglong), ("livre_pagina", ctypes.c_ulonglong),
+                        ("total_virtual", ctypes.c_ulonglong), ("livre_virtual", ctypes.c_ulonglong),
+                        ("livre_virtual_estendida", ctypes.c_ulonglong)]
+
+        m = Memoria()
+        m.tamanho = ctypes.sizeof(Memoria)
+        ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(m))
+        gb = 1024 ** 3
+        linhas.append(f"RAM: {m.uso}% em uso ({(m.total_fisica - m.livre_fisica) / gb:.1f} de {m.total_fisica / gb:.1f} GB)")
+    except Exception:
+        pass
+    try:
+        inicio = time.process_time()
+        time.sleep(0.3)
+        linhas.append(f"Núcleos de CPU: {os.cpu_count()}")
+    except Exception:
+        pass
+    try:
+        saida = subprocess.run(
+            ["nvidia-smi", "--query-gpu=name,utilization.gpu,memory.used,memory.total,temperature.gpu",
+             "--format=csv,noheader"],
+            capture_output=True, text=True, timeout=10,
+        ).stdout.strip()
+        if saida:
+            nome, uso, usada, total, temp = [p.strip() for p in saida.split(",")]
+            linhas.append(f"GPU {nome}: {uso} de uso, VRAM {usada} de {total}, {temp}°C")
+    except Exception:
+        pass
+    try:
+        disco = shutil.disk_usage(Path.home().anchor or "/")
+        gb = 1024 ** 3
+        linhas.append(f"Disco do sistema: {disco.free / gb:.0f} GB livres de {disco.total / gb:.0f} GB")
+    except Exception:
+        pass
+    return "\n".join(linhas) or "Não consegui ler o status do PC."
+
+
 _FUNCOES = {
     "listar_pasta": listar_pasta,
     "ler_arquivo": ler_arquivo,
@@ -572,6 +631,7 @@ _FUNCOES = {
     "abrir_pasta": abrir_pasta,
     "criar_pasta": criar_pasta,
     "mover_arquivo": mover_arquivo,
+    "status_pc": status_pc,
     "listar_repositorios": github_conta.listar_repositorios,
     "ler_repositorio": github_conta.ler_repositorio,
 }
@@ -593,7 +653,7 @@ _PISTAS = (
     "lista os", "listar", "lê o", "le o", "ler o", "abre o arquivo",
     "o que tem na", "status do", "cria", "escreve", "salva", "edita",
     "push", "github", "manda pro", "anota", "e-mail", "email", "gmail",
-    "agenda", "compromisso", "evento", "reunião", "abre", "abra", "abrir", "programa", "site", "youtube", "reuniao", "analise", "analisa", "analisar", "repositório", "repositorio", "cadastro",
+    "agenda", "compromisso", "evento", "reunião", "abre", "abra", "abrir", "programa", "site", "youtube", "reuniao", "analise", "analisa", "analisar", "repositório", "repositorio", "cadastro", "cpu", "ram", "gpu", "memória ram", "placa de vídeo", "temperatura", "disco",
 )
 
 
