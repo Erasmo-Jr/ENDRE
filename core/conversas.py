@@ -100,7 +100,11 @@ class Conversas:
             if papel == "user":
                 banco.execute(
                     "UPDATE conversas SET titulo = ? WHERE id = ? AND titulo = 'Nova conversa'",
-                    (conteudo.strip()[:48], conversa_id),
+                    (
+                        re.sub(r"\s*📎.*$", "", conteudo.strip().replace("\n", " "))[:48]
+                        or "Conversa com anexo",
+                        conversa_id,
+                    ),
                 )
 
     def renomear(self, conversa_id, titulo):
