@@ -39,7 +39,7 @@ async function falarResposta(texto, forcar = false) {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ texto }),
-      signal: controleResposta.signal,
+      signal: controleResposta ? controleResposta.signal : undefined,
     });
   } catch (erro) {
     // Sem voz, a conversa continua em texto.
@@ -437,7 +437,7 @@ async function enviar(texto, porVoz = false) {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ texto }),
-      signal: controleResposta.signal,
+      signal: controleResposta ? controleResposta.signal : undefined,
     });
     if (!resposta.ok) throw new Error(`Erro ${resposta.status} ao enviar`);
 
