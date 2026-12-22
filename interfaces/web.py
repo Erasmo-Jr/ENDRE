@@ -174,6 +174,31 @@ def create_app(engine=None, ouvido=None, conversas=None, boca=None):
         await asyncio.to_thread(lambda: pegar_boca().falar(entrada.texto))
         return {"ok": True}
 
+    @app.get("/api/acoes-pendentes")
+    def acoes_pendentes():
+        motor = estado["engine"]
+        if motor is None:
+            return {"acoes": []}
+        return {
+            "acoes": [
+                {"id": a["id"], "nome": a["nome"], "descricao": a["descricao"]}
+                for a in motor.acoes_pendentes
+            ]
+        }
+
+    @app.post("/api/acoes/{acao_id}/confirmar")
+    def confirmar_acao(acao_id: str):
+        resultado = obter_engine().confirmar_acao(acao_id)
+        if resultado is None:
+            raise HTTPException(status_code=404, detail="Ação não encontrada")
+        return {"resultado": resultado}
+
+    @app.post("/api/acoes/{acao_id}/recusar")
+    def recusar_acao(acao_id: str):
+        if not obter_engine().recusar_acao(acao_id):
+            raise HTTPException(status_code=404, detail="Ação não encontrada")
+        return {"ok": True}
+
     @app.post("/api/parar-fala")
     async def parar_fala():
         if estado["boca"] is not None:

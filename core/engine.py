@@ -1,4 +1,5 @@
 import time
+import uuid
 
 import ollama
 
@@ -11,6 +12,7 @@ class Engine:
     def __init__(self):
         self.history = [{"role": "system", "content": config.prompt_sistema(localizacao.obter_cidade())}]
         self.last_stats = {}
+        self.acoes_pendentes = []  # escrita aguardando confirmação do Erasmo
 
     def warm_up(self):
         """Carrega o modelo leve na VRAM antes da primeira pergunta."""
@@ -64,9 +66,11 @@ class Engine:
                     "role": "system",
                     "content": (
                         "Você tem ferramentas para olhar o computador e o Git do "
-                        "Erasmo (listar_pasta, ler_arquivo, git_status, git_log). "
-                        "Use-as para responder com dados reais; nunca diga que não "
-                        "tem acesso ao repositório ou aos arquivos."
+                        "Erasmo: listar_pasta, ler_arquivo, git_status, git_log (leitura) e "
+                        "escrever_arquivo, git_commit, git_push (escrita, com "
+                        "confirmação dele na tela). Use-as para agir de verdade; "
+                        "nunca diga que não tem acesso. Se uma ação ficar pendente "
+                        "de confirmação, avise o Erasmo para confirmar na tela."
                     ),
                 },
                 mensagens[-1],
@@ -86,7 +90,26 @@ class Engine:
                 mensagens = mensagens + [mensagem]
                 for chamada in chamadas:
                     funcao = chamada["function"]
-                    resultado = ferramentas.executar(funcao["name"], funcao.get("arguments"))
+                    if funcao["name"] in ferramentas.ESCRITA:
+                        # Escrita não executa direto: espera o Erasmo confirmar.
+                        self.acoes_pendentes.append(
+                            {
+                                "id": uuid.uuid4().hex[:8],
+                                "nome": funcao["name"],
+                                "argumentos": funcao.get("arguments") or {},
+                                "descricao": ferramentas.descrever_acao(
+                                    funcao["name"], funcao.get("arguments")
+                                ),
+                            }
+                        )
+                        resultado = (
+                            "Ação registrada e aguardando a confirmação do Erasmo "
+                            "na tela. Avise ele para confirmar."
+                        )
+                    else:
+                        resultado = ferramentas.executar(
+                            funcao["name"], funcao.get("arguments")
+                        )
                     usadas.append(funcao["name"])
                     mensagens = mensagens + [{"role": "tool", "content": resultado}]
 
@@ -147,3 +170,20 @@ class Engine:
 
         self.history.append({"role": "assistant", "content": reply})
         log_interaction({"prompt": prompt, **self.last_stats})
+
+    def confirmar_acao(self, acao_id):
+        """Executa uma ação pendente que o Erasmo confirmou, com log."""
+        for acao in list(self.acoes_pendentes):
+            if acao["id"] == acao_id:
+                self.acoes_pendentes.remove(acao)
+                resultado = ferramentas.executar(acao["nome"], acao["argumentos"])
+                ferramentas.registrar_log(acao["nome"], acao["argumentos"], resultado)
+                return resultado
+        return None
+
+    def recusar_acao(self, acao_id):
+        for acao in list(self.acoes_pendentes):
+            if acao["id"] == acao_id:
+                self.acoes_pendentes.remove(acao)
+                return True
+        return False

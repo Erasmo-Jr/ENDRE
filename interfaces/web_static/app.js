@@ -454,3 +454,68 @@ pedirJson("/api/status")
   });
 
 carregarLista();
+
+
+// ---------- Ações aguardando confirmação ----------
+
+async function mostrarAcoesPendentes() {
+  let dados;
+  try {
+    dados = await pedirJson("/api/acoes-pendentes");
+  } catch (erro) {
+    return;
+  }
+  for (const acao of dados.acoes) {
+    const caixa = document.createElement("div");
+    caixa.className = "mensagem endre";
+    const cartao = document.createElement("div");
+    cartao.className = "cartao-acao";
+
+    const titulo = document.createElement("div");
+    titulo.className = "acao-titulo";
+    titulo.textContent = "⚠️ O ENDRE quer fazer isto:";
+    cartao.appendChild(titulo);
+
+    const descricao = document.createElement("pre");
+    descricao.className = "acao-descricao";
+    descricao.textContent = acao.descricao;
+    cartao.appendChild(descricao);
+
+    const botoes = document.createElement("div");
+    botoes.className = "acao-botoes";
+    const confirmar = document.createElement("button");
+    confirmar.className = "confirmar";
+    confirmar.textContent = "✅ Confirmar";
+    const recusar = document.createElement("button");
+    recusar.className = "recusar";
+    recusar.textContent = "❌ Recusar";
+    botoes.appendChild(confirmar);
+    botoes.appendChild(recusar);
+    cartao.appendChild(botoes);
+
+    confirmar.addEventListener("click", async () => {
+      confirmar.disabled = recusar.disabled = true;
+      try {
+        const resposta = await pedirJson(`/api/acoes/${acao.id}/confirmar`, {
+          method: "POST",
+        });
+        descricao.textContent = "✅ Feito: " + resposta.resultado;
+      } catch (erro) {
+        descricao.textContent = "Erro ao executar a ação.";
+      }
+      botoes.remove();
+    });
+    recusar.addEventListener("click", async () => {
+      confirmar.disabled = recusar.disabled = true;
+      try {
+        await pedirJson(`/api/acoes/${acao.id}/recusar`, { method: "POST" });
+      } catch (erro) {}
+      descricao.textContent = "❌ Ação recusada. Nada foi feito.";
+      botoes.remove();
+    });
+
+    caixa.appendChild(cartao);
+    mensagensEl.appendChild(caixa);
+  }
+  if (dados.acoes.length) rolarParaBaixo();
+}

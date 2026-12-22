@@ -311,3 +311,35 @@ body {
 }
 #voz:hover { background: #3a414d; }
 #voz.ligada { color: #5eb1ff; border-color: #2563eb; }
+
+/* ---------- Cartão de confirmação de ação ---------- */
+.cartao-acao {
+  background: #262b33;
+  border: 1px solid #b45309;
+  border-radius: 14px;
+  padding: 14px 16px;
+  white-space: normal;
+}
+.acao-titulo { font-weight: 700; margin-bottom: 8px; }
+.acao-descricao {
+  background: #1a1d22;
+  border: 1px solid #3a414d;
+  border-radius: 10px;
+  padding: 10px 12px;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  font-size: 14px;
+  margin: 0 0 12px;
+}
+.acao-botoes { display: flex; gap: 10px; }
+.acao-botoes button {
+  border: none;
+  border-radius: 10px;
+  padding: 8px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.acao-botoes .confirmar { background: #2563eb; color: #fff; }
+.acao-botoes .recusar { background: #2c323c; color: #e9ebee; }
+.acao-botoes button:disabled { opacity: 0.5; cursor: default; }

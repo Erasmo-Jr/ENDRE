@@ -1,15 +1,17 @@
 """Ferramentas do ENDRE: o que ele pode fazer no PC, além de conversar.
 
-Primeiro pacote, só leitura: listar pastas, ler arquivos de texto e olhar
-o Git do projeto. Nada aqui altera, apaga ou envia coisa alguma — ações
-que mudam o PC ou contas entram depois, sempre com confirmação do Erasmo
-e registro em log, como foi planejado desde o começo do projeto.
+Leitura é livre: listar pastas, ler arquivos, olhar o Git. Escrita
+(escrever arquivo, commit, push) só executa com a confirmação do Erasmo
+na tela — o Engine segura essas ações como pendentes — e toda ação
+confirmada fica registrada em logs/acoes.log.
 
 Segurança: caminhos ficam dentro da pasta do usuário, e arquivos de
 credencial (.env, chaves, senhas) são recusados mesmo em leitura.
 """
 
+import json
 import subprocess
+from datetime import datetime
 from pathlib import Path
 
 RAIZ_PROJETO = Path(__file__).resolve().parent.parent
@@ -72,7 +74,47 @@ DEFINICOES = [
             },
         },
     },
+    {
+        "type": "function",
+        "function": {
+            "name": "escrever_arquivo",
+            "description": "Cria ou sobrescreve um arquivo de texto dentro da pasta do projeto ENDRE. Exige confirmação do Erasmo.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "caminho": {"type": "string", "description": "Caminho relativo ao projeto, ex.: notas.txt"},
+                    "conteudo": {"type": "string", "description": "Conteúdo completo do arquivo."},
+                },
+                "required": ["caminho", "conteudo"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "git_commit",
+            "description": "Faz commit de todas as alterações do projeto ENDRE. Exige confirmação do Erasmo.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "mensagem": {"type": "string", "description": "Mensagem do commit."}
+                },
+                "required": ["mensagem"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "git_push",
+            "description": "Envia os commits do projeto ENDRE para o GitHub. Exige confirmação do Erasmo.",
+            "parameters": {"type": "object", "properties": {}},
+        },
+    },
 ]
+
+# Ferramentas que mudam alguma coisa: nunca executam sem confirmação.
+ESCRITA = {"escrever_arquivo", "git_commit", "git_push"}
 
 
 def _caminho_seguro(caminho):
@@ -123,11 +165,60 @@ def git_log(quantidade=5):
     return _git("log", "--oneline", f"-{max(1, min(int(quantidade or 5), 20))}")
 
 
+def escrever_arquivo(caminho, conteudo):
+    alvo = _caminho_seguro(caminho)
+    if RAIZ_PROJETO.resolve() not in alvo.parents:
+        return "Escrita permitida só dentro da pasta do projeto ENDRE."
+    if any(parte in alvo.parts for parte in (".git", "data", "logs", "modelos")):
+        return "Essa pasta é protegida e não pode ser escrita pelo ENDRE."
+    alvo.parent.mkdir(parents=True, exist_ok=True)
+    alvo.write_text(conteudo, encoding="utf-8")
+    return f"Arquivo escrito: {alvo.relative_to(RAIZ_PROJETO)} ({len(conteudo)} caracteres)"
+
+
+def git_commit(mensagem):
+    _git("add", "-A")
+    return _git("commit", "-m", mensagem)
+
+
+def git_push():
+    return _git("push")
+
+
+def descrever_acao(nome, argumentos):
+    """Texto curto da ação pendente, para o Erasmo confirmar na tela."""
+    argumentos = argumentos or {}
+    if nome == "escrever_arquivo":
+        previa = (argumentos.get("conteudo") or "")[:300]
+        return f"Escrever o arquivo {argumentos.get('caminho')}:\n{previa}"
+    if nome == "git_commit":
+        return f"Fazer commit de tudo com a mensagem: {argumentos.get('mensagem')}"
+    if nome == "git_push":
+        return "Enviar os commits para o GitHub (git push)"
+    return nome
+
+
+def registrar_log(nome, argumentos, resultado):
+    pasta = RAIZ_PROJETO / "logs"
+    pasta.mkdir(exist_ok=True)
+    linha = {
+        "quando": datetime.now().isoformat(timespec="seconds"),
+        "ferramenta": nome,
+        "argumentos": argumentos,
+        "resultado": str(resultado)[:500],
+    }
+    with open(pasta / "acoes.log", "a", encoding="utf-8") as arquivo:
+        arquivo.write(json.dumps(linha, ensure_ascii=False) + "\n")
+
+
 _FUNCOES = {
     "listar_pasta": listar_pasta,
     "ler_arquivo": ler_arquivo,
     "git_status": git_status,
     "git_log": git_log,
+    "escrever_arquivo": escrever_arquivo,
+    "git_commit": git_commit,
+    "git_push": git_push,
 }
 
 
@@ -145,7 +236,8 @@ def executar(nome, argumentos):
 _PISTAS = (
     "git", "commit", "arquivo", "pasta", "projeto", "meu pc", "computador",
     "lista os", "listar", "lê o", "le o", "ler o", "abre o arquivo",
-    "o que tem na", "status do",
+    "o que tem na", "status do", "cria", "escreve", "salva", "edita",
+    "push", "github", "manda pro", "anota",
 )
 
 
