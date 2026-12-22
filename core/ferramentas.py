@@ -404,13 +404,13 @@ _PISTAS = (
     "lista os", "listar", "lê o", "le o", "ler o", "abre o arquivo",
     "o que tem na", "status do", "cria", "escreve", "salva", "edita",
     "push", "github", "manda pro", "anota", "e-mail", "email", "gmail",
-    "agenda", "compromisso", "evento", "reunião", "abre", "abrir", "programa", "site", "reuniao",
+    "agenda", "compromisso", "evento", "reunião", "abre", "abra", "abrir", "programa", "site", "youtube", "reuniao",
 )
 
 
 def parece_precisar_ferramenta(texto):
     limpo = texto.lower()
-    return any(pista in limpo for pista in _PISTAS)
+    return any(pista in limpo for pista in _PISTAS) or intencao_de_escrita(texto)
 
 
 _VERBOS_ESCRITA = ("cria", "escreve", "salva", "edita", "commit", "push", "anota")
