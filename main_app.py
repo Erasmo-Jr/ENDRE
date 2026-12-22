@@ -17,6 +17,35 @@ import uvicorn
 
 ENDERECO = "http://127.0.0.1:8000"
 
+# Guarda o handle do mutex enquanto o processo viver (ver _ja_esta_aberto).
+_mutex = None
+
+
+def _ja_esta_aberto():
+    """Trava de instância única: True se já existe um ENDRE aberto.
+
+    No Windows, cria um mutex com nome fixo. Se o nome já existir, é
+    porque outro ENDRE está rodando — aí traz a janela dele para frente
+    (restaurando se estiver minimizada) em vez de abrir uma segunda.
+    Fora do Windows não trava nada e devolve False.
+    """
+    global _mutex
+    if sys.platform != "win32":
+        return False
+    import ctypes
+
+    kernel32 = ctypes.windll.kernel32
+    _mutex = kernel32.CreateMutexW(None, False, "ENDRE-instancia-unica")
+    if kernel32.GetLastError() != 183:  # 183 = ERROR_ALREADY_EXISTS
+        return False
+
+    user32 = ctypes.windll.user32
+    janela = user32.FindWindowW(None, "ENDRE")
+    if janela:
+        user32.ShowWindow(janela, 9)  # 9 = SW_RESTORE (desminimiza)
+        user32.SetForegroundWindow(janela)
+    return True
+
 
 def _servidor_no_ar():
     try:
@@ -49,6 +78,8 @@ def iniciar_servidor():
 
 
 def main():
+    if _ja_esta_aberto():
+        return  # já tinha um aberto: a janela dele foi trazida para frente
     iniciar_servidor()
 
     try:
