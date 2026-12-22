@@ -785,11 +785,6 @@ document.getElementById("config-fechar").addEventListener("click", () => {
 });
 
 
-const corpoPermissoes = document.getElementById("permissoes-corpo");
-document.getElementById("permissoes-abrir").addEventListener("click", () => {
-  corpoPermissoes.hidden = !corpoPermissoes.hidden;
-  document.getElementById("permissoes-seta").textContent = corpoPermissoes.hidden ? "▸" : "▾";
-});
 document.getElementById("permissoes-redefinir").addEventListener("click", () => {
   document.getElementById("permissoes-confirmar").hidden = false;
 });
@@ -802,3 +797,19 @@ document.getElementById("permissoes-sim").addEventListener("click", async () => 
   document.getElementById("lista-permissoes").textContent =
     "Nenhuma permissão permanente. Toda ação pede confirmação.";
 });
+
+
+// Abas das configurações, estilo Muse.
+for (const aba of document.querySelectorAll(".aba-config")) {
+  aba.addEventListener("click", () => {
+    for (const outra of document.querySelectorAll(".aba-config")) {
+      outra.classList.toggle("ativa", outra === aba);
+    }
+    for (const pagina of document.querySelectorAll(".pagina-config")) {
+      pagina.hidden = pagina.dataset.pagina !== aba.dataset.aba;
+    }
+  });
+}
+const statusModelos = document.getElementById("status-modelos");
+const configModelos = document.getElementById("config-modelos");
+if (statusModelos && configModelos) configModelos.textContent = statusModelos.textContent;

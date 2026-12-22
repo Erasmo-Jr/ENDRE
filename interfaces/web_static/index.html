@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ENDRE</title>
-  <link rel="stylesheet" href="/static/style.css?v=perm2">
+  <link rel="stylesheet" href="/static/style.css?v=muse1">
 </head>
 <body>
   <aside id="barra-lateral">
@@ -19,7 +19,7 @@
       <button id="abrir-menu" type="button" aria-label="Abrir conversas">☰</button>
       <span id="titulo-atual">Nova conversa</span>
       <span class="botoes-topo">
-        <button id="config" type="button" title="Configurações e permissões">⚙️</button>
+        <button id="config" type="button" title="Configurações e permissões">⚙</button>
       </span>
     </header>
 
@@ -37,13 +37,13 @@
 
     <form id="formulario">
       <div id="caixa">
-        <button id="anexar" type="button" title="Anexar arquivo ou print">📎</button>
+        <button id="anexar" type="button" title="Anexar arquivo ou print">＋</button>
         <input id="arquivo" type="file" multiple hidden>
         <div id="coluna-entrada">
           <div id="anexos"></div>
           <textarea id="entrada" rows="1" placeholder="Mensagem para o ENDRE… (cole um print com Ctrl+V)" autofocus></textarea>
         </div>
-        <button id="falar" type="button" title="Falar pelo microfone">🎙</button>
+        <button id="falar" type="button" title="Falar pelo microfone">◉</button>
         <button id="enviar" type="submit" title="Enviar">↑</button>
       </div>
       <small>Enter envia · Shift+Enter quebra a linha · tudo fica salvo só neste computador</small>
@@ -81,43 +81,67 @@
     </div>
   </div>
   <div id="painel-config" hidden>
-    <div class="cartao-google">
-      <h2>⚙️ Configurações</h2>
-      <div class="opcoes-config">
-        <div class="opcao-linha">
-          <span>👂 Chamar por voz<br><small>Escuta "ENDRE" sem clicar</small></span>
-          <button id="ativacao" class="interruptor" type="button">Desligado</button>
-        </div>
-        <div class="opcao-linha">
-          <span>🔊 Respostas faladas<br><small>Ele fala as respostas em voz alta</small></span>
-          <button id="voz" class="interruptor" type="button">Desligado</button>
-        </div>
-        <div class="opcao-linha">
-          <span>📧 Google<br><small>Gmail e Agenda</small></span>
-          <button id="google" class="interruptor" type="button">Conectar</button>
-        </div>
-      </div>
-      <button id="permissoes-abrir" class="opcao-linha opcao-botao" type="button">
-        <span>♾️ Permissões<br><small>Ações sem pedir confirmação</small></span>
-        <span id="permissoes-seta">▸</span>
-      </button>
-      <div id="permissoes-corpo" hidden>
-        <div id="lista-permissoes"></div>
-        <button id="permissoes-redefinir" class="redefinir" type="button">Redefinir permissões</button>
-        <div id="permissoes-confirmar" hidden>
-          <p>Tem certeza? Todas as permissões permanentes serão removidas
-          e toda ação volta a pedir confirmação.</p>
-          <div class="acao-botoes">
-            <button id="permissoes-sim" class="confirmar" type="button">Sim, redefinir</button>
-            <button id="permissoes-nao" class="recusar" type="button">Cancelar</button>
+    <div class="janela-config">
+      <aside class="menu-config">
+        <h2>Configurações</h2>
+        <button class="aba-config ativa" data-aba="geral" type="button">⚙&nbsp; Geral</button>
+        <button class="aba-config" data-aba="voz" type="button">◉&nbsp; Voz</button>
+        <button class="aba-config" data-aba="conta" type="button">◎&nbsp; Conta Google</button>
+        <button class="aba-config" data-aba="permissoes" type="button">◇&nbsp; Permissões</button>
+      </aside>
+      <section class="conteudo-config">
+        <button id="config-fechar" class="fechar-config" type="button" aria-label="Fechar">✕</button>
+
+        <div class="pagina-config" data-pagina="geral">
+          <h3>Geral</h3>
+          <div class="opcao-linha">
+            <span>Modelos locais<br><small>Leve residente, pesado sob demanda</small></span>
+            <span id="config-modelos" class="valor-config">—</span>
+          </div>
+          <div class="opcao-linha">
+            <span>Dados<br><small>Conversas e anexos ficam só neste computador</small></span>
+            <span class="valor-config">Local</span>
           </div>
         </div>
-      </div>
-      <div class="acao-botoes">
-        <button id="config-fechar" class="recusar" type="button">Fechar</button>
-      </div>
+
+        <div class="pagina-config" data-pagina="voz" hidden>
+          <h3>Voz</h3>
+          <div class="opcao-linha">
+            <span>Chamar por voz<br><small>Escuta "ENDRE" sem clicar</small></span>
+            <button id="ativacao" class="interruptor" type="button">Desligado</button>
+          </div>
+          <div class="opcao-linha">
+            <span>Respostas faladas<br><small>Ele fala as respostas em voz alta</small></span>
+            <button id="voz" class="interruptor" type="button">Desligado</button>
+          </div>
+        </div>
+
+        <div class="pagina-config" data-pagina="conta" hidden>
+          <h3>Conta Google</h3>
+          <div class="opcao-linha">
+            <span>Gmail e Agenda<br><small>Login pelo navegador, token só neste computador</small></span>
+            <button id="google" class="interruptor" type="button">Conectar</button>
+          </div>
+        </div>
+
+        <div class="pagina-config" data-pagina="permissoes" hidden>
+          <h3>Permissões</h3>
+          <p class="texto-config">Ações que o ENDRE pode fazer sem pedir confirmação
+          (continuam registradas no log).</p>
+          <div id="lista-permissoes"></div>
+          <button id="permissoes-redefinir" class="redefinir" type="button">Redefinir permissões</button>
+          <div id="permissoes-confirmar" hidden>
+            <p>Tem certeza? Todas as permissões permanentes serão removidas
+            e toda ação volta a pedir confirmação.</p>
+            <div class="acao-botoes">
+              <button id="permissoes-sim" class="confirmar" type="button">Sim, redefinir</button>
+              <button id="permissoes-nao" class="recusar" type="button">Cancelar</button>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   </div>
-  <script src="/static/app.js?v=perm2"></script>
+  <script src="/static/app.js?v=muse1"></script>
 </body>
 </html>
