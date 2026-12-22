@@ -212,6 +212,30 @@ DEFINICOES = [
     {
         "type": "function",
         "function": {
+            "name": "abrir_pasta",
+            "description": "Abre uma pasta conhecida no Explorador: downloads, documentos, area de trabalho, imagens, musicas, videos ou caminho. Exige confirmação.",
+            "parameters": {"type": "object", "properties": {"nome": {"type": "string"}}, "required": ["nome"]},
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "criar_pasta",
+            "description": "Cria uma pasta no computador do Erasmo, dentro da pasta dele. Exige confirmação.",
+            "parameters": {"type": "object", "properties": {"caminho": {"type": "string"}}, "required": ["caminho"]},
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "mover_arquivo",
+            "description": "Move ou renomeia um arquivo/pasta dentro da pasta do Erasmo. Exige confirmação.",
+            "parameters": {"type": "object", "properties": {"origem": {"type": "string"}, "destino": {"type": "string"}}, "required": ["origem", "destino"]},
+        },
+    },
+    {
+        "type": "function",
+        "function": {
             "name": "controlar_pc",
             "description": "Controla volume, mídia e bloqueio do PC do Erasmo. Ações: aumentar_volume, diminuir_volume, mudo, pausar, tocar, proxima, anterior, bloquear. Exige confirmação dele.",
             "parameters": {"type": "object", "properties": {"acao": {"type": "string"}}, "required": ["acao"]},
@@ -229,7 +253,7 @@ DEFINICOES = [
 
 
 # Ferramentas que mudam alguma coisa: nunca executam sem confirmação.
-ESCRITA = {"escrever_arquivo", "git_commit", "git_push", "enviar_email", "criar_evento", "abrir_programa", "abrir_site", "controlar_pc"}
+ESCRITA = {"escrever_arquivo", "git_commit", "git_push", "enviar_email", "criar_evento", "abrir_programa", "abrir_site", "controlar_pc", "abrir_pasta", "criar_pasta", "mover_arquivo"}
 
 # Argumentos sem os quais a ação não faz sentido (modelo às vezes chama vazio).
 OBRIGATORIOS = {
@@ -240,6 +264,9 @@ OBRIGATORIOS = {
     "abrir_programa": ["nome"],
     "abrir_site": ["endereco"],
     "controlar_pc": ["acao"],
+    "abrir_pasta": ["nome"],
+    "criar_pasta": ["caminho"],
+    "mover_arquivo": ["origem", "destino"],
 }
 
 
@@ -358,6 +385,12 @@ def descrever_acao(nome, argumentos):
         return f"Abrir o site: {argumentos.get('endereco', '')}"
     if nome == "controlar_pc":
         return f"Controlar o PC: {argumentos.get('acao', '')}"
+    if nome == "abrir_pasta":
+        return f"Abrir a pasta: {argumentos.get('nome', '')}"
+    if nome == "criar_pasta":
+        return f"Criar a pasta: {argumentos.get('caminho', '')}"
+    if nome == "mover_arquivo":
+        return f"Mover {argumentos.get('origem', '')} para {argumentos.get('destino', '')}"
     if nome == "criar_evento":
         return f"Criar evento na agenda: {argumentos.get('titulo')} em {argumentos.get('inicio')}"
     return nome
@@ -471,6 +504,56 @@ def controlar_pc(acao):
     return f"Feito: {chave.replace('_', ' ')}."
 
 
+PASTAS_CONHECIDAS = {
+    "downloads": "Downloads", "documentos": "Documents",
+    "area de trabalho": "Desktop", "área de trabalho": "Desktop",
+    "imagens": "Pictures", "musicas": "Music", "músicas": "Music",
+    "videos": "Videos", "vídeos": "Videos",
+}
+
+
+def abrir_pasta(nome):
+    """Abre pasta conhecida no Explorador. Escrita: confirmação antes."""
+    import os
+    import subprocess
+    import sys
+
+    chave = nome.strip().lower()
+    if chave in PASTAS_CONHECIDAS:
+        alvo = Path.home() / PASTAS_CONHECIDAS[chave]
+    else:
+        alvo = _caminho_seguro(nome)
+    if not alvo.exists():
+        return f"Pasta não encontrada: {nome}"
+    if sys.platform == "win32":
+        os.startfile(alvo)
+    else:
+        subprocess.Popen(["xdg-open", str(alvo)])
+    return f"Pasta aberta: {alvo}"
+
+
+def criar_pasta(caminho):
+    """Cria pasta dentro da pasta do usuário. Escrita: confirmação antes."""
+    alvo = _caminho_seguro(caminho)
+    alvo.mkdir(parents=True, exist_ok=True)
+    return f"Pasta criada: {alvo}"
+
+
+def mover_arquivo(origem, destino):
+    """Move/renomeia dentro da pasta do usuário. Escrita: confirmação antes."""
+    import shutil
+
+    de = _caminho_seguro(origem)
+    para = _caminho_seguro(destino)
+    if not de.exists():
+        return f"Não achei: {origem}"
+    if para.exists():
+        return f"Já existe algo em {destino}; não sobrescrevi."
+    para.parent.mkdir(parents=True, exist_ok=True)
+    shutil.move(str(de), str(para))
+    return f"Movido: {de} -> {para}"
+
+
 _FUNCOES = {
     "listar_pasta": listar_pasta,
     "ler_arquivo": ler_arquivo,
@@ -486,6 +569,9 @@ _FUNCOES = {
     "abrir_programa": abrir_programa,
     "abrir_site": abrir_site,
     "controlar_pc": controlar_pc,
+    "abrir_pasta": abrir_pasta,
+    "criar_pasta": criar_pasta,
+    "mover_arquivo": mover_arquivo,
     "listar_repositorios": github_conta.listar_repositorios,
     "ler_repositorio": github_conta.ler_repositorio,
 }
@@ -535,8 +621,9 @@ def intencao_de_escrita(texto):
         v in limpo for v in ("cria", "marca", "agenda", "adiciona", "coloca")
     )
     abrir = any(v in limpo for v in ("abre", "abra", "abrir", "inicia", "iniciar"))
+    pastas = any(a in limpo for a in ("downloads", "documentos", "área de trabalho", "area de trabalho")) or ("pasta" in limpo and any(v in limpo for v in ("abre", "cria", "nova"))) or any(v in limpo for v in ("move o arquivo", "mover o arquivo", "renomeia"))
     pc = any(a in limpo for a in ("volume", "mudo", "pausa", "pausar", "toca a música", "próxima música", "proxima musica", "música anterior", "musica anterior", "bloqueia o pc", "bloquear o pc", "tranca o pc"))
-    return escrever or git or email or evento or abrir or pc
+    return escrever or git or email or evento or abrir or pc or pastas
 
 
 def ferramenta_esperada(texto):
@@ -556,6 +643,12 @@ def ferramenta_esperada(texto):
         return "criar_evento"
     if any(a in limpo for a in ("volume", "mudo", "pausa", "pausar", "música", "musica", "bloqueia", "bloquear", "tranca")):
         return "controlar_pc"
+    if any(v in limpo for v in ("move", "mover", "renomeia", "renomear")):
+        return "mover_arquivo"
+    if "pasta" in limpo and any(v in limpo for v in ("cria", "nova", "criar")):
+        return "criar_pasta"
+    if any(a in limpo for a in ("downloads", "documentos", "área de trabalho", "area de trabalho", "pasta")):
+        return "abrir_pasta"
     if any(v in limpo for v in ("abre", "abra", "abrir", "inicia", "iniciar")):
         if any(s in limpo for s in ("site", "youtube", "gmail", "whatsapp", "linkedin", "http", ".com", ".br")):
             return "abrir_site"

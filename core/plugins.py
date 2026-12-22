@@ -9,7 +9,7 @@ from pathlib import Path
 from .caminhos import RAIZ
 ARQUIVO = RAIZ / "data" / "plugins.json"
 GRUPOS = {
-    "arquivos": ["listar_pasta", "ler_arquivo", "escrever_arquivo"],
+    "arquivos": ["listar_pasta", "ler_arquivo", "escrever_arquivo", "abrir_pasta", "criar_pasta", "mover_arquivo"],
     "git": ["git_status", "git_log", "git_commit", "git_push", "listar_repositorios", "ler_repositorio"],
     "google": ["ler_emails", "proximos_eventos", "enviar_email", "criar_evento"],
     "abrir": ["abrir_programa", "abrir_site", "controlar_pc"],

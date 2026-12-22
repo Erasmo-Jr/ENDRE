@@ -238,6 +238,9 @@ class Engine:
             "abrir_programa": '{"nome": "nome do programa"}',
             "abrir_site": '{"endereco": "nome ou endereco do site"}',
             "controlar_pc": '{"acao": "aumentar_volume|diminuir_volume|mudo|pausar|tocar|proxima|anterior|bloquear"}',
+            "abrir_pasta": '{"nome": "downloads|documentos|area de trabalho|imagens|musicas|videos|caminho"}',
+            "criar_pasta": '{"caminho": "caminho da pasta nova"}',
+            "mover_arquivo": '{"origem": "caminho atual", "destino": "caminho novo"}',
         }
         try:
             resposta = ollama.chat(
