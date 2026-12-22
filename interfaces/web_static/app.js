@@ -47,6 +47,12 @@ async function falarResposta(texto, forcar = false) {
   }
 }
 
+let filaFala = Promise.resolve();
+function falarFrase(frase) {
+  if (!frase.trim()) return;
+  filaFala = filaFala.then(() => falarResposta(frase, true));
+}
+
 // ---------- Utilidades ----------
 
 async function pedirJson(url, opcoes) {
@@ -421,6 +427,8 @@ async function enviar(texto, porVoz = false) {
     let metricas = null;
     let sugestoes = [];
     let reacao = null;
+    let restoFala = "";
+    const querFala = vozLigada || porVoz;
 
     const resposta = await fetch(`/api/conversas/${conversaAtual}/mensagens`, {
       method: "POST",
@@ -447,10 +455,18 @@ async function enviar(texto, porVoz = false) {
           respostaCompleta += evento.texto;
           preencherTexto(corpo, respostaCompleta);
           rolarParaBaixo();
+          if (querFala) {
+            restoFala += evento.texto;
+            let corte;
+            while ((corte = restoFala.search(/[.!?…]\s/)) >= 0) {
+              falarFrase(restoFala.slice(0, corte + 1));
+              restoFala = restoFala.slice(corte + 2);
+            }
+          }
         }
         if (evento.tipo === "fim") {
           metricas = evento.metricas;
-          falarResposta(respostaCompleta, porVoz);
+          if (querFala) falarFrase(restoFala);
         }
         if (evento.tipo === "extras") { sugestoes = evento.sugestoes || []; reacao = evento.reacao; }
       }
