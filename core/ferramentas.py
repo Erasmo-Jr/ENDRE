@@ -252,6 +252,10 @@ _VERBOS_ESCRITA = ("cria", "escreve", "salva", "edita", "commit", "push", "anota
 def intencao_de_escrita(texto):
     """Pedido claro de ação: criar/escrever arquivo, commit ou push."""
     limpo = texto.lower()
-    return any(verbo in limpo for verbo in _VERBOS_ESCRITA) and any(
-        alvo in limpo for alvo in ("arquivo", ".txt", ".md", ".py", "git", "github", "commit", "push")
+    escrever = any(v in limpo for v in ("cria", "escreve", "salva", "edita", "anota")) and any(
+        alvo in limpo for alvo in ("arquivo", ".txt", ".md", ".py")
     )
+    git = ("commit" in limpo or "push" in limpo) and any(
+        v in limpo for v in ("faz", "manda", "envia", "sobe", "commita")
+    )
+    return escrever or git
