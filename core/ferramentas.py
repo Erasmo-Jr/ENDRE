@@ -14,6 +14,8 @@ import subprocess
 from datetime import datetime
 from pathlib import Path
 
+from . import google_contas
+
 RAIZ_PROJETO = Path(__file__).resolve().parent.parent
 PASTA_USUARIO = Path.home()
 
@@ -111,10 +113,70 @@ DEFINICOES = [
             "parameters": {"type": "object", "properties": {}},
         },
     },
+    {
+        "type": "function",
+        "function": {
+            "name": "ler_emails",
+            "description": "Lê os e-mails recentes do Gmail do Erasmo.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "quantidade": {"type": "integer", "description": "Quantos e-mails (padrão 5)."},
+                    "busca": {"type": "string", "description": "Busca opcional, ex.: from:empresa."},
+                },
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "proximos_eventos",
+            "description": "Mostra os próximos eventos da Google Agenda do Erasmo.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "dias": {"type": "integer", "description": "Quantos dias à frente (padrão 7)."}
+                },
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "enviar_email",
+            "description": "Envia um e-mail pelo Gmail do Erasmo. Exige confirmação dele.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "para": {"type": "string", "description": "E-mail do destinatário."},
+                    "assunto": {"type": "string"},
+                    "texto": {"type": "string", "description": "Corpo do e-mail."},
+                },
+                "required": ["para", "assunto", "texto"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "criar_evento",
+            "description": "Cria um evento na Google Agenda do Erasmo. Exige confirmação dele.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "titulo": {"type": "string"},
+                    "inicio": {"type": "string", "description": "Início em ISO, ex.: 2026-12-23T14:00:00-03:00"},
+                    "fim": {"type": "string", "description": "Fim em ISO (opcional, padrão 1 hora)."},
+                    "descricao": {"type": "string"},
+                },
+                "required": ["titulo", "inicio"],
+            },
+        },
+    },
 ]
 
 # Ferramentas que mudam alguma coisa: nunca executam sem confirmação.
-ESCRITA = {"escrever_arquivo", "git_commit", "git_push"}
+ESCRITA = {"escrever_arquivo", "git_commit", "git_push", "enviar_email", "criar_evento"}
 
 
 def _caminho_seguro(caminho):
@@ -202,6 +264,13 @@ def descrever_acao(nome, argumentos):
         return f"Fazer commit de tudo com a mensagem: {argumentos.get('mensagem')}"
     if nome == "git_push":
         return "Enviar os commits para o GitHub (git push)"
+    if nome == "enviar_email":
+        return (
+            f"Enviar e-mail para {argumentos.get('para')}\n"
+            f"Assunto: {argumentos.get('assunto')}\n\n{argumentos.get('texto')}"
+        )
+    if nome == "criar_evento":
+        return f"Criar evento na agenda: {argumentos.get('titulo')} em {argumentos.get('inicio')}"
     return nome
 
 
@@ -226,6 +295,10 @@ _FUNCOES = {
     "escrever_arquivo": escrever_arquivo,
     "git_commit": git_commit,
     "git_push": git_push,
+    "ler_emails": google_contas.ler_emails,
+    "proximos_eventos": google_contas.proximos_eventos,
+    "enviar_email": google_contas.enviar_email,
+    "criar_evento": google_contas.criar_evento,
 }
 
 
@@ -244,7 +317,8 @@ _PISTAS = (
     "git", "commit", "arquivo", "pasta", "projeto", "meu pc", "computador",
     "lista os", "listar", "lê o", "le o", "ler o", "abre o arquivo",
     "o que tem na", "status do", "cria", "escreve", "salva", "edita",
-    "push", "github", "manda pro", "anota",
+    "push", "github", "manda pro", "anota", "e-mail", "email", "gmail",
+    "agenda", "compromisso", "evento", "reunião", "reuniao",
 )
 
 
@@ -265,7 +339,13 @@ def intencao_de_escrita(texto):
     git = ("commit" in limpo or "push" in limpo) and any(
         v in limpo for v in ("faz", "manda", "envia", "sobe", "commita")
     )
-    return escrever or git
+    email = ("e-mail" in limpo or "email" in limpo) and any(
+        v in limpo for v in ("manda", "envia", "escreve")
+    )
+    evento = any(a in limpo for a in ("agenda", "evento", "compromisso", "reunião")) and any(
+        v in limpo for v in ("cria", "marca", "agenda", "adiciona", "coloca")
+    )
+    return escrever or git or email or evento
 
 
 def ferramenta_esperada(texto):
@@ -275,6 +355,14 @@ def ferramenta_esperada(texto):
         alvo in limpo for alvo in ("arquivo", ".txt", ".md", ".py")
     ):
         return "escrever_arquivo"
+    if ("e-mail" in limpo or "email" in limpo) and any(
+        v in limpo for v in ("manda", "envia", "escreve")
+    ):
+        return "enviar_email"
+    if any(a in limpo for a in ("agenda", "evento", "compromisso")) and any(
+        v in limpo for v in ("cria", "marca", "agenda", "adiciona", "coloca")
+    ):
+        return "criar_evento"
     if "push" in limpo or "github" in limpo:
         return "git_push"
     if "commit" in limpo:

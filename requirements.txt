@@ -40,3 +40,5 @@ nvidia-cublas-cu12; sys_platform == "win32"
 nvidia-cudnn-cu12; sys_platform == "win32"
 piper-tts
 pypdf
+google-api-python-client
+google-auth-oauthlib

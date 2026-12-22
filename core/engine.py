@@ -76,8 +76,10 @@ class Engine:
                     "role": "system",
                     "content": (
                         "Você tem ferramentas para olhar o computador e o Git do "
-                        "Erasmo: listar_pasta, ler_arquivo, git_status, git_log (leitura) e "
-                        "escrever_arquivo, git_commit, git_push (escrita, com "
+                        "Erasmo: listar_pasta, ler_arquivo, git_status, git_log, ler_emails, "
+                        "proximos_eventos (leitura) e "
+                        "escrever_arquivo, git_commit, git_push, enviar_email, "
+                        "criar_evento (escrita, com "
                         "confirmação dele na tela). Use-as para agir de verdade; "
                         "nunca diga que não tem acesso. Se uma ação ficar pendente "
                         "de confirmação, avise o Erasmo para confirmar na tela."
@@ -194,6 +196,8 @@ class Engine:
             ),
             "git_commit": '{"mensagem": "mensagem do commit"}',
             "git_push": "{}",
+            "enviar_email": '{"para": "destinatario@email.com", "assunto": "...", "texto": "..."}',
+            "criar_evento": '{"titulo": "...", "inicio": "2026-12-23T14:00:00-03:00", "descricao": ""}',
         }
         try:
             resposta = ollama.chat(
