@@ -212,6 +212,14 @@ DEFINICOES = [
     {
         "type": "function",
         "function": {
+            "name": "controlar_pc",
+            "description": "Controla volume, mídia e bloqueio do PC do Erasmo. Ações: aumentar_volume, diminuir_volume, mudo, pausar, tocar, proxima, anterior, bloquear. Exige confirmação dele.",
+            "parameters": {"type": "object", "properties": {"acao": {"type": "string"}}, "required": ["acao"]},
+        },
+    },
+    {
+        "type": "function",
+        "function": {
             "name": "abrir_site",
             "description": "Abre um site conhecido ou endereço no navegador do Erasmo. Exige confirmação dele.",
             "parameters": {"type": "object", "properties": {"endereco": {"type": "string"}}, "required": ["endereco"]},
@@ -221,7 +229,7 @@ DEFINICOES = [
 
 
 # Ferramentas que mudam alguma coisa: nunca executam sem confirmação.
-ESCRITA = {"escrever_arquivo", "git_commit", "git_push", "enviar_email", "criar_evento", "abrir_programa", "abrir_site"}
+ESCRITA = {"escrever_arquivo", "git_commit", "git_push", "enviar_email", "criar_evento", "abrir_programa", "abrir_site", "controlar_pc"}
 
 # Argumentos sem os quais a ação não faz sentido (modelo às vezes chama vazio).
 OBRIGATORIOS = {
@@ -231,6 +239,7 @@ OBRIGATORIOS = {
     "criar_evento": ["titulo", "inicio"],
     "abrir_programa": ["nome"],
     "abrir_site": ["endereco"],
+    "controlar_pc": ["acao"],
 }
 
 
@@ -347,6 +356,8 @@ def descrever_acao(nome, argumentos):
         return f"Abrir o programa: {argumentos.get('nome', '')}"
     if nome == "abrir_site":
         return f"Abrir o site: {argumentos.get('endereco', '')}"
+    if nome == "controlar_pc":
+        return f"Controlar o PC: {argumentos.get('acao', '')}"
     if nome == "criar_evento":
         return f"Criar evento na agenda: {argumentos.get('titulo')} em {argumentos.get('inicio')}"
     return nome
@@ -433,6 +444,33 @@ def abrir_site(endereco):
     return f"Site aberto: {url}"
 
 
+_TECLAS_MIDIA = {
+    "aumentar_volume": 0xAF, "diminuir_volume": 0xAE, "mudo": 0xAD,
+    "pausar": 0xB3, "tocar": 0xB3, "proxima": 0xB0, "anterior": 0xB1,
+}
+
+
+def controlar_pc(acao):
+    """Volume, mídia e bloqueio via teclas do Windows. Escrita: confirmação."""
+    import ctypes
+    import sys
+
+    if sys.platform != "win32":
+        return "Controle do PC só funciona no Windows."
+    chave = acao.strip().lower().replace(" ", "_")
+    if chave == "bloquear":
+        ctypes.windll.user32.LockWorkStation()
+        return "PC bloqueado."
+    tecla = _TECLAS_MIDIA.get(chave)
+    if tecla is None:
+        return f"Ação desconhecida: {acao}. Conheço: {', '.join(sorted(_TECLAS_MIDIA))}, bloquear."
+    vezes = 5 if "volume" in chave else 1
+    for _ in range(vezes):
+        ctypes.windll.user32.keybd_event(tecla, 0, 0, 0)
+        ctypes.windll.user32.keybd_event(tecla, 0, 2, 0)
+    return f"Feito: {chave.replace('_', ' ')}."
+
+
 _FUNCOES = {
     "listar_pasta": listar_pasta,
     "ler_arquivo": ler_arquivo,
@@ -447,6 +485,7 @@ _FUNCOES = {
     "criar_evento": google_contas.criar_evento,
     "abrir_programa": abrir_programa,
     "abrir_site": abrir_site,
+    "controlar_pc": controlar_pc,
     "listar_repositorios": github_conta.listar_repositorios,
     "ler_repositorio": github_conta.ler_repositorio,
 }
@@ -496,7 +535,8 @@ def intencao_de_escrita(texto):
         v in limpo for v in ("cria", "marca", "agenda", "adiciona", "coloca")
     )
     abrir = any(v in limpo for v in ("abre", "abra", "abrir", "inicia", "iniciar"))
-    return escrever or git or email or evento or abrir
+    pc = any(a in limpo for a in ("volume", "mudo", "pausa", "pausar", "toca a música", "próxima música", "proxima musica", "música anterior", "musica anterior", "bloqueia o pc", "bloquear o pc", "tranca o pc"))
+    return escrever or git or email or evento or abrir or pc
 
 
 def ferramenta_esperada(texto):
@@ -514,6 +554,8 @@ def ferramenta_esperada(texto):
         v in limpo for v in ("cria", "marca", "agenda", "adiciona", "coloca")
     ):
         return "criar_evento"
+    if any(a in limpo for a in ("volume", "mudo", "pausa", "pausar", "música", "musica", "bloqueia", "bloquear", "tranca")):
+        return "controlar_pc"
     if any(v in limpo for v in ("abre", "abra", "abrir", "inicia", "iniciar")):
         if any(s in limpo for s in ("site", "youtube", "gmail", "whatsapp", "linkedin", "http", ".com", ".br")):
             return "abrir_site"

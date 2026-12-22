@@ -226,6 +226,7 @@ class Engine:
             "criar_evento": '{"titulo": "...", "inicio": "2026-12-23T14:00:00-03:00", "descricao": ""}',
             "abrir_programa": '{"nome": "nome do programa"}',
             "abrir_site": '{"endereco": "nome ou endereco do site"}',
+            "controlar_pc": '{"acao": "aumentar_volume|diminuir_volume|mudo|pausar|tocar|proxima|anterior|bloquear"}',
         }
         try:
             resposta = ollama.chat(
