@@ -87,7 +87,7 @@ class Engine:
                         "proximos_eventos (leitura) e "
                         "escrever_arquivo, git_commit, git_push, enviar_email, "
                         "criar_evento (escrita, com "
-                        "confirmação dele na tela). Use-as para agir de verdade; "
+                        "confirmação dele na tela). Os outros projetos do Erasmo ficam ao lado ""do ENDRE: listar_pasta(\"..\") mostra todos e git_status/git_log aceitam ""caminho, ex.: ../cadastro-fullstack. Para analisar um projeto, liste a ""pasta dele e leia os arquivos principais antes de responder; nunca peça ""credenciais nem invente testes genéricos. Use-as para agir de verdade; "
                         "nunca diga que não tem acesso. Se uma ação ficar pendente "
                         "de confirmação, avise o Erasmo para confirmar na tela."
                     ),

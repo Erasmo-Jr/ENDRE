@@ -28,7 +28,7 @@ DEFINICOES = [
         "type": "function",
         "function": {
             "name": "listar_pasta",
-            "description": "Lista os arquivos e pastas de um caminho no computador do Erasmo.",
+            "description": "Lista os arquivos e pastas de um caminho no computador do Erasmo. Os projetos dele ficam ao lado do ENDRE: use .. para ver todos, ou ../nome-do-projeto para um específico.",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -58,22 +58,23 @@ DEFINICOES = [
         "type": "function",
         "function": {
             "name": "git_status",
-            "description": "Mostra o estado do Git do projeto ENDRE (branch e arquivos alterados).",
-            "parameters": {"type": "object", "properties": {}},
+            "description": "Mostra o estado do Git de um projeto (branch e arquivos alterados). Sem caminho, é o ENDRE; com caminho, outro projeto do Erasmo, ex.: ../cadastro-fullstack.",
+            "parameters": {"type": "object", "properties": {"caminho": {"type": "string", "description": "Pasta do projeto, relativa ao ENDRE ou absoluta. Opcional."}}},
         },
     },
     {
         "type": "function",
         "function": {
             "name": "git_log",
-            "description": "Mostra os commits mais recentes do projeto ENDRE.",
+            "description": "Mostra os commits mais recentes de um projeto. Sem caminho, é o ENDRE; com caminho, outro projeto do Erasmo.",
             "parameters": {
                 "type": "object",
                 "properties": {
                     "quantidade": {
                         "type": "integer",
                         "description": "Quantos commits mostrar (padrão 5).",
-                    }
+                    },
+                    "caminho": {"type": "string", "description": "Pasta do projeto. Opcional."}
                 },
             },
         },
@@ -232,10 +233,10 @@ def ler_arquivo(caminho):
     return texto
 
 
-def _git(*args, timeout=15):
+def _git(*args, timeout=15, cwd=None):
     resultado = subprocess.run(
         ["git", *args],
-        cwd=RAIZ_PROJETO,
+        cwd=cwd or RAIZ_PROJETO,
         capture_output=True,
         text=True,
         encoding="utf-8",
@@ -245,12 +246,21 @@ def _git(*args, timeout=15):
     return (resultado.stdout or resultado.stderr).strip() or "(sem saída)"
 
 
-def git_status():
-    return _git("status", "--short", "--branch")
+def _pasta_projeto(caminho):
+    if not caminho:
+        return RAIZ_PROJETO
+    return _caminho_seguro(caminho)
 
 
-def git_log(quantidade=5):
-    return _git("log", "--oneline", f"-{max(1, min(int(quantidade or 5), 20))}")
+def git_status(caminho=None):
+    return _git("status", "--short", "--branch", cwd=_pasta_projeto(caminho))
+
+
+def git_log(quantidade=5, caminho=None):
+    return _git(
+        "log", "--oneline", f"-{max(1, min(int(quantidade or 5), 20))}",
+        cwd=_pasta_projeto(caminho),
+    )
 
 
 def escrever_arquivo(caminho, conteudo):
@@ -412,7 +422,7 @@ _PISTAS = (
     "lista os", "listar", "lê o", "le o", "ler o", "abre o arquivo",
     "o que tem na", "status do", "cria", "escreve", "salva", "edita",
     "push", "github", "manda pro", "anota", "e-mail", "email", "gmail",
-    "agenda", "compromisso", "evento", "reunião", "abre", "abra", "abrir", "programa", "site", "youtube", "reuniao",
+    "agenda", "compromisso", "evento", "reunião", "abre", "abra", "abrir", "programa", "site", "youtube", "reuniao", "analise", "analisa", "analisar", "repositório", "repositorio", "cadastro",
 )
 
 
