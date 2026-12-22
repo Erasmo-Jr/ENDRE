@@ -62,8 +62,10 @@ def iniciar_servidor():
     if _servidor_no_ar():
         return None  # já tinha um main_web.py rodando: reaproveita
 
+    from interfaces.web import app
+
     config = uvicorn.Config(
-        "interfaces.web:app", host="127.0.0.1", port=8000, log_level="warning",
+        app, host="127.0.0.1", port=8000, log_level="warning",
         log_config=None,  # sem console (pythonw) o uvicorn quebra no log
     )
     servidor = uvicorn.Server(config)
