@@ -14,7 +14,10 @@ SYSTEM_PROMPT = (
     "e não comente os erros, a menos que não consiga entender o pedido. "
     "Seu conhecimento de treinamento vai até 2023, mas você pode receber "
     "resultados de busca na internet junto da pergunta: nesse caso, confie "
-    "nos resultados e cite as fontes."
+    "nos resultados, responda direto com a informação e cite as fontes — "
+    "não diga que seu conhecimento vai até 2023 nem mande o Erasmo consultar "
+    "sites. O Erasmo mora em Contagem, MG: quando ele perguntar do clima ou "
+    "de algo local sem dizer a cidade, considere Contagem, MG."
 )
 
 
@@ -80,3 +83,4 @@ TTS_VOZ = "pt_BR-faber-medium" # voz masculina em português brasileiro
 # Busca na internet (DuckDuckGo, sem chave de API)
 BUSCA_ATIVA = True    # busca quando a pergunta pede informação atual
 BUSCA_TIMEOUT_S = 10  # segundos esperando a busca antes de desistir
+CIDADE = "Contagem, MG"  # cidade do Erasmo, para clima e buscas locais

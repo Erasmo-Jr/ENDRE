@@ -41,8 +41,49 @@ def _limpar_html(trecho):
     return " ".join(html.unescape(re.sub(r"<[^>]+>", "", trecho)).split())
 
 
+def _buscar_brave(consulta, max_resultados):
+    """Plano B: Brave Search, quando o DuckDuckGo limita as buscas."""
+    url = "https://search.brave.com/search?q=" + urllib.parse.quote(consulta)
+    pedido = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
+            "Accept-Language": "pt-BR",
+        },
+    )
+    try:
+        with urllib.request.urlopen(pedido, timeout=config.BUSCA_TIMEOUT_S) as resposta:
+            pagina = resposta.read().decode("utf-8", "ignore")
+    except Exception:
+        return []
+
+    titulos = re.findall(
+        r'class="title search-snippet-title[^"]*"[^>]*>(.*?)</div>', pagina, re.DOTALL
+    )
+    trechos = re.findall(
+        r'class="generic-snippet[^"]*"><div class="content[^"]*">.*?<span[^>]*>(.*?)</span>',
+        pagina,
+        re.DOTALL,
+    )
+    sites = re.findall(
+        r'class="site-name-content[^"]*"><div[^>]*>(.*?)</div>', pagina, re.DOTALL
+    )
+    resultados = []
+    for titulo, trecho, site in zip(titulos, trechos, sites):
+        resultados.append(
+            {
+                "titulo": _limpar_html(titulo),
+                "url": _limpar_html(site),
+                "trecho": _limpar_html(trecho),
+            }
+        )
+        if len(resultados) >= max_resultados:
+            break
+    return resultados
+
+
 def buscar(consulta, max_resultados=5):
-    """Busca no DuckDuckGo e devolve [{titulo, url, trecho}]. Falha = []."""
+    """Busca no DuckDuckGo (plano B: Brave) e devolve [{titulo, url, trecho}]."""
     dados = urllib.parse.urlencode({"q": consulta, "kl": "br-pt"}).encode()
     pedido = urllib.request.Request(
         "https://lite.duckduckgo.com/lite/",
@@ -75,6 +116,8 @@ def buscar(consulta, max_resultados=5):
         )
         if len(resultados) >= max_resultados:
             break
+    if not resultados:
+        resultados = _buscar_brave(consulta, max_resultados)
     return resultados
 
 
@@ -92,3 +135,28 @@ def formatar_contexto(resultados):
         linhas.append(f"    {r['trecho']}")
         linhas.append(f"    Fonte: {r['url']}")
     return "\n".join(linhas)
+
+
+def montar_consulta(texto, anteriores=()):
+    """Monta a consulta de busca, aproveitando o contexto da conversa.
+
+    "contagem MG" sozinho não diz nada; junto da pergunta anterior
+    ("como está o clima?") vira uma busca de verdade. Pergunta de clima
+    sem cidade usa a cidade do Erasmo.
+    """
+    limpo = texto.lower()
+    consulta = texto
+    if len(texto.split()) <= 4 and anteriores:
+        consulta = f"{anteriores[-1]} {texto}"
+    if ("clima" in limpo or "previsão do tempo" in limpo or "previsao do tempo" in limpo) \
+            and config.CIDADE.split(",")[0].lower() not in limpo:
+        consulta = f"previsão do tempo {config.CIDADE.replace(',', '')} hoje temperatura agora"
+    return consulta
+
+
+def precisa_buscar_contexto(texto, anteriores=()):
+    """Como precisa_buscar, mas uma resposta curta a uma pergunta atual
+    também busca (ex.: 'contagem MG' depois de 'como está o clima?')."""
+    if precisa_buscar(texto):
+        return True
+    return len(texto.split()) <= 4 and bool(anteriores) and precisa_buscar(anteriores[-1])

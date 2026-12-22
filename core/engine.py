@@ -45,9 +45,10 @@ class Engine:
         mensagens = self.history
         fontes = 0
         busca_s = 0.0
-        if config.BUSCA_ATIVA and busca.precisa_buscar(prompt):
+        anteriores = [m["content"] for m in self.history if m["role"] == "user"][:-1]
+        if config.BUSCA_ATIVA and busca.precisa_buscar_contexto(prompt, anteriores):
             inicio_busca = time.perf_counter()
-            resultados = busca.buscar(prompt)
+            resultados = busca.buscar(busca.montar_consulta(prompt, anteriores))
             busca_s = round(time.perf_counter() - inicio_busca, 2)
             fontes = len(resultados)
             if resultados:
