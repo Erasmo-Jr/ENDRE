@@ -1154,7 +1154,7 @@ setInterval(() => {
     : respondendo ? ["programando", "Programando"]
     : escutaLigada ? ["ouvindo", "Ouvindo"]
     : ["ocioso", "Ocioso"];
-  for (const [id, rotulo] of [["avatar-endre", "estado-endre"], ["avatar-grande", "estado-grande"]]) {
+  for (const [id, rotulo] of [["avatar-grande", "estado-grande"]]) {
     const caixa = document.getElementById(id);
     if (!caixa) continue;
     caixa.className = "avatar-" + estado[0];
@@ -1162,3 +1162,41 @@ setInterval(() => {
     if (texto) texto.textContent = estado[1];
   }
 }, 400);
+
+
+// Bolinha do topo: orbe com ondas conforme o estado.
+function desenharBolinha(tempo) {
+  const canvas = document.getElementById("cara");
+  if (canvas) {
+    const ctx = canvas.getContext("2d");
+    const centro = canvas.width / 2;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const velocidade = falando ? 0.01 : respondendo ? 0.006 : escutaLigada ? 0.004 : 0.0012;
+    const forca = falando ? 0.16 : respondendo ? 0.07 : escutaLigada ? 0.1 : 0.04;
+    const base = centro * 0.52;
+    for (let anel = 3; anel >= 1; anel--) {
+      ctx.beginPath();
+      for (let i = 0; i <= 60; i++) {
+        const angulo = (i / 60) * Math.PI * 2;
+        const onda = Math.sin(angulo * 3 + tempo * velocidade * 3 + anel) * forca;
+        const raio = base * (0.72 + anel * 0.16) * (1 + onda);
+        const x = centro + Math.cos(angulo) * raio;
+        const y = centro + Math.sin(angulo) * raio;
+        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      ctx.strokeStyle = `rgba(47, 111, 214, ${0.16 + anel * 0.14})`;
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+    }
+    const gradiente = ctx.createRadialGradient(centro, centro, 2, centro, centro, base);
+    gradiente.addColorStop(0, "#7db4ff");
+    gradiente.addColorStop(1, "rgba(47, 111, 214, 0.05)");
+    ctx.beginPath();
+    ctx.arc(centro, centro, base, 0, Math.PI * 2);
+    ctx.fillStyle = gradiente;
+    ctx.fill();
+  }
+  requestAnimationFrame(desenharBolinha);
+}
+requestAnimationFrame(desenharBolinha);
