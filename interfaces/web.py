@@ -98,6 +98,21 @@ def create_app(engine=None, ouvido=None, conversas=None, boca=None):
     def pagina():
         return FileResponse(PASTA_STATIC / "index.html")
 
+    @app.get("/api/preferencias")
+    def ler_preferencias():
+        from core import preferencias
+
+        return preferencias.ler()
+
+    @app.post("/api/preferencias")
+    def salvar_preferencias(entrada: dict):
+        from core import preferencias
+
+        return preferencias.salvar(
+            chamar_por_voz=entrada.get("chamar_por_voz"),
+            respostas_faladas=entrada.get("respostas_faladas"),
+        )
+
     @app.get("/api/status")
     def status():
         return {

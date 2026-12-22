@@ -553,6 +553,7 @@ vozEl.addEventListener("click", async () => {
   }
   vozLigada = !vozLigada;
   localStorage.setItem("endre-voz", vozLigada ? "ligada" : "desligada");
+  pedirJson("/api/preferencias", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ respostas_faladas: vozLigada }) }).catch(() => {});
   atualizarBotaoVoz();
 });
 atualizarBotaoVoz();
@@ -808,6 +809,7 @@ function mostrarEscuta() {
 async function definirEscuta(ligar) {
   escutaLigada = ligar;
   localStorage.setItem("endre-escuta", ligar ? "1" : "0");
+  pedirJson("/api/preferencias", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chamar_por_voz: ligar }) }).catch(() => {});
   mostrarEscuta();
   try {
     await pedirJson(`/api/ativacao/${ligar ? "ligar" : "desligar"}`, { method: "POST" });
@@ -815,7 +817,13 @@ async function definirEscuta(ligar) {
 }
 botaoAtivacao.addEventListener("click", () => definirEscuta(!escutaLigada));
 mostrarEscuta();
-if (escutaLigada) definirEscuta(true);
+// Preferências salvas no disco mandam (pywebview não guarda localStorage).
+pedirJson("/api/preferencias").then((prefs) => {
+  vozLigada = !!prefs.respostas_faladas;
+  atualizarBotaoVoz();
+  if (prefs.chamar_por_voz && !escutaLigada) definirEscuta(true);
+  else { escutaLigada = !!prefs.chamar_por_voz; atualizarBotaoAtivacao(); }
+}).catch(() => { if (escutaLigada) definirEscuta(true); });
 setInterval(async () => {
   if (!escutaLigada) return;
   try {
