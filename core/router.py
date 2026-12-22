@@ -48,8 +48,9 @@ def choose_model(prompt: str):
     start = time.perf_counter()
     keyword_model = keyword_choice(prompt)
 
-    if len(prompt) > config.LONG_PROMPT_CHARS:
-        model, method = config.HEAVY_MODEL, "tamanho"
+    if keyword_model == config.HEAVY_MODEL:
+        # Pedido de código/análise vai direto ao pesado; o leve erra aqui.
+        model, method = config.HEAVY_MODEL, "palavras-chave"
     else:
         model = classify_with_llm(prompt) if config.ROUTER_USE_LLM else None
         method = "llm"
