@@ -286,16 +286,15 @@ function desenharMensagemEndre(texto, modelo, metricas) {
   preencherTexto(corpo, texto);
   caixa.appendChild(corpo);
 
-  if (metricas && metricas.total_s != null) {
+  const extras = [];
+  if (metricas && metricas.fontes) extras.push(`${metricas.fontes} fontes da internet`);
+  if (metricas && metricas.ferramentas && metricas.ferramentas.length) {
+    extras.push(metricas.ferramentas.join(", "));
+  }
+  if (extras.length) {
     const linha = document.createElement("div");
     linha.className = "metricas";
-    linha.textContent =
-      `${metricas.total_s}s total · 1º token ${metricas.first_token_s}s · ` +
-      `${metricas.tokens_per_s} tok/s · contexto ${metricas.context_tokens}` +
-      (metricas.fontes ? ` · 🌐 ${metricas.fontes} fontes da internet` : "") +
-      (metricas.ferramentas && metricas.ferramentas.length
-        ? ` · 🛠️ ${metricas.ferramentas.join(", ")}`
-        : "");
+    linha.textContent = extras.join(" · ");
     caixa.appendChild(linha);
   }
 

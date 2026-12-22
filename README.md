@@ -286,8 +286,8 @@ autorização expira em 7 dias: é só clicar no botão e autorizar de novo.
 - [x] Voz faber definitiva (cadu e jeff testadas e reprovadas em 22/12/2026)
 - [x] A cara do ENDRE: orbe azul com ondas que reage ao estado (parado, ouvindo, pensando, falando), no topo e na tela inicial
 - [x] Captura de tela pega os dois monitores
-- [ ] Publicar o app no Google quando o ENDRE estiver pronto (autorização para de expirar em 7 dias)
-- [ ] Tirar as informações de velocidade das respostas (total, 1º token, tok/s, contexto) quando o ENDRE estiver pronto — hoje elas ajudam a medir o desempenho
+- [x] Publicar o app no Google (em produção desde 22/12/2026; autorização não expira mais)
+- [x] Tirar as informações de velocidade das respostas (ficaram só fontes da internet e ferramentas usadas)
 - [ ] API local (FastAPI) para outros clientes
 - [ ] App Android como cliente do núcleo no PC; mini PC sempre ligado
 
