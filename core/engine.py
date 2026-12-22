@@ -152,6 +152,17 @@ class Engine:
                         resultado = f"Feito (permissão permanente): {resultado}"
                     elif funcao["name"] in ferramentas.ESCRITA:
                         # Escrita não executa direto: espera o Erasmo confirmar.
+                        # Mesma ação duas vezes vira um cartão só.
+                        if any(
+                            a["nome"] == funcao["name"]
+                            and a["argumentos"] == (funcao.get("arguments") or {})
+                            for a in self.acoes_pendentes
+                        ):
+                            resultado = "Ação já registrada, aguardando confirmação."
+                            mensagens = mensagens + [{"role": "tool", "content": resultado}]
+                            if funcao["name"] not in usadas:
+                                usadas.append(funcao["name"])
+                            continue
                         self.acoes_pendentes.append(
                             {
                                 "id": uuid.uuid4().hex[:8],
@@ -164,7 +175,7 @@ class Engine:
                         )
                         resultado = (
                             "Ação registrada e aguardando a confirmação do Erasmo "
-                            "na tela. Avise ele para confirmar."
+                            "na tela. Avise ele para confirmar no cartão. Você TEM essa capacidade; nunca diga que não consegue."
                         )
                     else:
                         resultado = ferramentas.executar(
