@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ENDRE</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <aside id="barra-lateral">
+    <div class="logo">ENDRE</div>
+    <button id="nova-conversa" type="button">+ Nova conversa</button>
+    <nav id="lista-conversas" aria-label="Conversas"></nav>
+    <footer id="status-modelos">carregando modelos…</footer>
+  </aside>
+
+  <main id="principal">
+    <header id="topo">
+      <button id="abrir-menu" type="button" aria-label="Abrir conversas">☰</button>
+      <span id="titulo-atual">Nova conversa</span>
+    </header>
+
+    <section id="mensagens">
+      <div id="boas-vindas">
+        <h1>Como posso ajudar?</h1>
+        <p>Conversa local, sem sair do seu computador.</p>
+        <div class="sugestoes">
+          <button type="button">Me explica o que é uma API</button>
+          <button type="button">Escreve uma função em Python que devolve os números pares de uma lista</button>
+          <button type="button">Me ajuda a planejar meu estudo de hoje</button>
+        </div>
+      </div>
+    </section>
+
+    <form id="formulario">
+      <div id="caixa">
+        <textarea id="entrada" rows="1" placeholder="Mensagem para o ENDRE…" autofocus></textarea>
+        <button id="falar" type="button" title="Falar pelo microfone">🎙 Falar</button>
+        <button id="enviar" type="submit" title="Enviar">↑</button>
+      </div>
+      <small>Enter envia · Shift+Enter quebra a linha · tudo fica salvo só neste computador</small>
+    </form>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
