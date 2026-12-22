@@ -42,3 +42,4 @@ piper-tts
 pypdf
 google-api-python-client
 google-auth-oauthlib
+pillow

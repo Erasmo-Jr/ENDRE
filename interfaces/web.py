@@ -173,6 +173,15 @@ def create_app(engine=None, ouvido=None, conversas=None, boca=None):
                 ]
                 banco.adicionar_mensagem(conversa_id, "user", texto_completo)
 
+                from core import tela as modulo_tela
+
+                viu_tela = False
+                if not imagens and modulo_tela.pediu_tela(texto):
+                    try:
+                        imagens = [modulo_tela.capturar()]
+                        viu_tela = True
+                    except Exception:
+                        pass
                 modelo, stream = motor.ask(texto_completo, imagens=imagens or None)
                 yield json.dumps({"tipo": "modelo", "modelo": modelo}) + "\n"
 
@@ -181,6 +190,8 @@ def create_app(engine=None, ouvido=None, conversas=None, boca=None):
                     resposta += pedaco
                     yield json.dumps({"tipo": "trecho", "texto": pedaco}) + "\n"
 
+                if viu_tela:
+                    modulo_tela.apagar()
                 banco.adicionar_mensagem(conversa_id, "assistant", resposta, modelo=modelo)
                 if not conversa["mensagens"]:
                     titulo = motor.gerar_titulo(texto)
