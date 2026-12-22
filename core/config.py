@@ -35,6 +35,8 @@ ROUTER_PROMPT = (
 
 # Reconhecimento de fala (Whisper)
 WHISPER_MODEL = "small"
+WHISPER_DEVICE = "cuda"          # GPU (RTX 5080); se falhar, o Ouvido volta para CPU
+WHISPER_COMPUTE_TYPE = "float16" # formato dos números na GPU (na CPU era int8)
 WHISPER_BEAM_SIZE = 3   # candidatos por trecho (5 = preciso; 1 errou 'tupla' -> 'topling')
 
 # ATENÇÃO: este texto só deve ser usado junto com vad_filter=True.

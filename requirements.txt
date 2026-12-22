@@ -36,3 +36,5 @@ typing_extensions==4.16.0
 fastapi
 uvicorn
 pywebview
+nvidia-cublas-cu12; sys_platform == "win32"
+nvidia-cudnn-cu12; sys_platform == "win32"

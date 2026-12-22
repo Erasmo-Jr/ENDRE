@@ -1,9 +1,25 @@
+import glob
 import os
+import site
 from collections import deque
 
 import numpy as np
 import sounddevice as sd
 
+
+def _preparar_dlls_cuda():
+    """No Windows, mostra ao sistema onde estão as DLLs CUDA instaladas via pip
+    (nvidia-cublas-cu12 e nvidia-cudnn-cu12). Sem isso, o Whisper na GPU
+    quebra com 'cublas64_12.dll not found', mesmo com tudo instalado."""
+    if os.name != "nt":
+        return
+    for pasta in site.getsitepackages():
+        for binario in glob.glob(os.path.join(pasta, "nvidia", "*", "bin")):
+            if binario not in os.environ.get("PATH", ""):
+                os.environ["PATH"] = binario + os.pathsep + os.environ.get("PATH", "")
+
+
+_preparar_dlls_cuda()
 os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
 from faster_whisper import WhisperModel
 
@@ -12,7 +28,19 @@ from . import config
 
 class Ouvido:
     def __init__(self):
-        self.modelo = WhisperModel(config.WHISPER_MODEL, device="cpu", compute_type="int8")
+        # Tenta a GPU (transcrição em décimos de segundo); se algo faltar,
+        # volta para a CPU em vez de quebrar o ENDRE.
+        try:
+            self.modelo = WhisperModel(
+                config.WHISPER_MODEL,
+                device=config.WHISPER_DEVICE,
+                compute_type=config.WHISPER_COMPUTE_TYPE,
+            )
+            self.dispositivo = config.WHISPER_DEVICE
+        except Exception as erro:
+            print(f"Whisper na GPU falhou ({erro}); usando CPU.")
+            self.modelo = WhisperModel(config.WHISPER_MODEL, device="cpu", compute_type="int8")
+            self.dispositivo = "cpu"
         self.ultimo = {}
 
     def escutar(self):
