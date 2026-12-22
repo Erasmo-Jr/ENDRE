@@ -6,17 +6,16 @@ from pathlib import Path
 PASTA = Path(__file__).resolve().parent.parent / "data"
 ARQUIVO = PASTA / "tela-atual.png"
 
-_PEDIDOS = (
-    "vê minha tela", "ve minha tela", "olha minha tela", "olha a tela",
-    "o que tem na tela", "o que está na tela", "o que esta na tela",
-    "o que você está vendo", "o que voce esta vendo", "vê a tela",
-    "ve a tela", "olha meu monitor", "o que tem no monitor",
+_PADRAO = re.compile(
+    r"(olha|olhe|vê|ve|veja|mostra|mostre|enxerga|descreve|descreva)"
+    r"[^.?!]{0,20}\b(tela|monitor)\b"
+    r"|o que (tem|está|esta|há) (na|no) (tela|monitor)"
+    r"|o que você (está|esta) vendo|o que voce (está|esta) vendo"
 )
 
 
 def pediu_tela(texto):
-    minusculo = texto.lower()
-    return any(pedido in minusculo for pedido in _PEDIDOS)
+    return bool(_PADRAO.search(texto.lower()))
 
 
 def capturar():
