@@ -107,10 +107,44 @@ def main():
     # estiver ligada; clique manual abre a janela na tela.
     if "--minimizado" in sys.argv and preferencias.ler().get("iniciar_minimizado", True):
         janela.events.loaded += lambda: (time.sleep(1), janela.minimize())
+    _bandeja(janela)
     try:
         webview.start(icon=str(RAIZ / "endre.ico"))
     except TypeError:
         webview.start()
+
+
+def _bandeja(janela):
+    """Ícone na bandeja do Windows (perto do relógio), como Muse e Claude.
+
+    Clique abre a janela; menu tem Abrir e Sair. Fechar a janela só
+    esconde para a bandeja — sair de verdade é pelo menu.
+    """
+    try:
+        import pystray
+        from PIL import Image
+    except ImportError:
+        return  # sem pystray, segue sem bandeja
+
+    def abrir(icon=None, item=None):
+        janela.show()
+        janela.restore()
+
+    def sair(icon, item):
+        icon.stop()
+        janela.destroy()
+
+    icone = pystray.Icon(
+        "ENDRE",
+        Image.open(RAIZ / "endre.ico"),
+        "ENDRE",
+        menu=pystray.Menu(
+            pystray.MenuItem("Abrir o ENDRE", abrir, default=True),
+            pystray.MenuItem("Sair", sair),
+        ),
+    )
+    threading.Thread(target=icone.run, daemon=True).start()
+    janela.events.closing += lambda: (janela.hide(), False)[1]
 
 
 if __name__ == "__main__":
