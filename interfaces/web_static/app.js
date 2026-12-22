@@ -30,8 +30,27 @@ function atualizarBotaoVoz() {
   vozEl.classList.toggle("ligada", vozLigada);
 }
 
+const noCelular = !["127.0.0.1", "localhost"].includes(location.hostname);
+
 async function falarResposta(texto, forcar = false) {
   if ((!vozLigada && !forcar) || !texto.trim()) return;
+  if (noCelular && "speechSynthesis" in window) {
+    // No celular, quem fala é o próprio celular.
+    falando = true;
+    atualizarBotaoVoz();
+    const fala = new SpeechSynthesisUtterance(texto.replace(/ENDRE/g, "Endre"));
+    fala.lang = "pt-BR";
+    const vozPt = speechSynthesis.getVoices().find((v) => v.lang.startsWith("pt"));
+    if (vozPt) fala.voice = vozPt;
+    await new Promise((pronto) => {
+      fala.onend = pronto;
+      fala.onerror = pronto;
+      speechSynthesis.speak(fala);
+    });
+    falando = false;
+    atualizarBotaoVoz();
+    return;
+  }
   falando = true;
   atualizarBotaoVoz();
   try {
@@ -60,6 +79,7 @@ function falarFrase(frase) {
 }
 function calar() {
   geracaoFala += 1;
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
   pedirJson("/api/parar-fala", { method: "POST" }).catch(() => {});
 }
 
