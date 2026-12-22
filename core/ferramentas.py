@@ -431,7 +431,7 @@ def intencao_de_escrita(texto):
     evento = any(a in limpo for a in ("agenda", "evento", "compromisso", "reunião")) and any(
         v in limpo for v in ("cria", "marca", "agenda", "adiciona", "coloca")
     )
-    abrir = any(v in limpo for v in ("abre", "abrir", "inicia", "iniciar"))
+    abrir = any(v in limpo for v in ("abre", "abra", "abrir", "inicia", "iniciar"))
     return escrever or git or email or evento or abrir
 
 
@@ -450,7 +450,7 @@ def ferramenta_esperada(texto):
         v in limpo for v in ("cria", "marca", "agenda", "adiciona", "coloca")
     ):
         return "criar_evento"
-    if any(v in limpo for v in ("abre", "abrir", "inicia", "iniciar")):
+    if any(v in limpo for v in ("abre", "abra", "abrir", "inicia", "iniciar")):
         if any(s in limpo for s in ("site", "youtube", "gmail", "whatsapp", "linkedin", "http", ".com", ".br")):
             return "abrir_site"
         return "abrir_programa"
