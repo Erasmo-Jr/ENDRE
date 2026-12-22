@@ -27,8 +27,8 @@ function atualizarBotaoVoz() {
   vozEl.classList.toggle("ligada", vozLigada);
 }
 
-async function falarResposta(texto) {
-  if (!vozLigada || !texto.trim()) return;
+async function falarResposta(texto, forcar = false) {
+  if ((!vozLigada && !forcar) || !texto.trim()) return;
   falando = true;
   atualizarBotaoVoz();
   try {
@@ -349,7 +349,7 @@ function novaConversa() {
 
 // ---------- Enviar mensagem (com streaming) ----------
 
-async function enviar(texto) {
+async function enviar(texto, porVoz = false) {
   if (respondendo || (!texto.trim() && !anexosPendentes.length)) return;
   const anexosDaMensagem = anexosPendentes;
   anexosPendentes = [];
@@ -410,7 +410,7 @@ async function enviar(texto) {
     const conversa = await pedirJson(`/api/conversas/${conversaAtual}`);
     tituloEl.textContent = conversa.titulo;
     carregarLista();
-    falarResposta(respostaCompleta);
+    falarResposta(respostaCompleta, porVoz);
     mostrarAcoesPendentes();
   } catch (erro) {
     desenharMensagemEndre(`Ops, deu um erro: ${erro.message}. O Ollama está rodando?`, null, null);
@@ -534,7 +534,11 @@ async function mostrarAcoesPendentes() {
     const recusar = document.createElement("button");
     recusar.className = "recusar";
     recusar.textContent = "❌ Recusar";
+    const sempre = document.createElement("button");
+    sempre.className = "sempre";
+    sempre.textContent = "♾️ Permitir sempre";
     botoes.appendChild(confirmar);
+    botoes.appendChild(sempre);
     botoes.appendChild(recusar);
     cartao.appendChild(botoes);
 
@@ -545,6 +549,20 @@ async function mostrarAcoesPendentes() {
           method: "POST",
         });
         descricao.textContent = "✅ Feito: " + resposta.resultado;
+      } catch (erro) {
+        descricao.textContent = "Erro ao executar a ação.";
+      }
+      botoes.remove();
+    });
+    sempre.addEventListener("click", async () => {
+      confirmar.disabled = recusar.disabled = sempre.disabled = true;
+      try {
+        const resposta = await pedirJson(`/api/acoes/${acao.id}/confirmar?sempre=true`, {
+          method: "POST",
+        });
+        descricao.textContent =
+          "✅ Feito: " + resposta.resultado +
+          "\n♾️ Permissão permanente ligada para esta ação (dá para tirar nas configurações ⚙️).";
       } catch (erro) {
         descricao.textContent = "Erro ao executar a ação.";
       }
@@ -712,6 +730,43 @@ setInterval(async () => {
   if (!escutaLigada) return;
   try {
     const resposta = await pedirJson("/api/ativacao/comando");
-    if (resposta.comando) enviar(resposta.comando);
+    if (resposta.comando) enviar(resposta.comando, true);
   } catch (erro) {}
 }, 1500);
+
+
+// ---------- Configurações: permissões permanentes ----------
+const painelConfig = document.getElementById("painel-config");
+document.getElementById("config").addEventListener("click", async () => {
+  painelConfig.hidden = false;
+  const lista = document.getElementById("lista-permissoes");
+  lista.textContent = "Carregando…";
+  try {
+    const dados = await pedirJson("/api/permissoes");
+    lista.textContent = "";
+    if (!dados.permissoes.length) {
+      lista.textContent = "Nenhuma permissão permanente. Toda ação pede confirmação.";
+    }
+    for (const nome of dados.permissoes) {
+      const linha = document.createElement("div");
+      linha.className = "linha-permissao";
+      const rotulo = document.createElement("span");
+      rotulo.textContent = "♾️ " + nome;
+      const tirar = document.createElement("button");
+      tirar.className = "recusar";
+      tirar.textContent = "Tirar permissão";
+      tirar.addEventListener("click", async () => {
+        await pedirJson(`/api/permissoes/${nome}`, { method: "DELETE" });
+        linha.remove();
+      });
+      linha.appendChild(rotulo);
+      linha.appendChild(tirar);
+      lista.appendChild(linha);
+    }
+  } catch (erro) {
+    lista.textContent = "Erro ao carregar permissões.";
+  }
+});
+document.getElementById("config-fechar").addEventListener("click", () => {
+  painelConfig.hidden = true;
+});

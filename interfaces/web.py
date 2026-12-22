@@ -256,8 +256,8 @@ def create_app(engine=None, ouvido=None, conversas=None, boca=None):
         }
 
     @app.post("/api/acoes/{acao_id}/confirmar")
-    def confirmar_acao(acao_id: str):
-        resultado = pegar_engine().confirmar_acao(acao_id)
+    def confirmar_acao(acao_id: str, sempre: bool = False):
+        resultado = pegar_engine().confirmar_acao(acao_id, sempre=sempre)
         if resultado is None:
             raise HTTPException(status_code=404, detail="Ação não encontrada")
         return {"resultado": resultado}
@@ -267,6 +267,18 @@ def create_app(engine=None, ouvido=None, conversas=None, boca=None):
         if not pegar_engine().recusar_acao(acao_id):
             raise HTTPException(status_code=404, detail="Ação não encontrada")
         return {"ok": True}
+
+    @app.get("/api/permissoes")
+    def listar_permissoes():
+        from core import permissoes
+
+        return {"permissoes": permissoes.listar()}
+
+    @app.delete("/api/permissoes/{nome}")
+    def revogar_permissao(nome: str):
+        from core import permissoes
+
+        return {"permissoes": permissoes.revogar(nome)}
 
     @app.post("/api/parar-fala")
     async def parar_fala():

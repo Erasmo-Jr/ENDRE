@@ -4,7 +4,7 @@ import uuid
 
 import ollama
 
-from . import busca, config, ferramentas, localizacao
+from . import busca, config, ferramentas, localizacao, permissoes
 from .logger import log_interaction
 from .router import choose_model
 
@@ -133,6 +133,15 @@ class Engine:
                             "Você chamou a ferramenta sem os argumentos. "
                             "Chame de novo preenchendo todos os campos."
                         )
+                    elif funcao["name"] in ferramentas.ESCRITA and permissoes.permitida(funcao["name"]):
+                        # Permissão permanente: executa direto, com log.
+                        resultado = ferramentas.executar(
+                            funcao["name"], funcao.get("arguments")
+                        )
+                        ferramentas.registrar_log(
+                            funcao["name"], funcao.get("arguments"), resultado
+                        )
+                        resultado = f"Feito (permissão permanente): {resultado}"
                     elif funcao["name"] in ferramentas.ESCRITA:
                         # Escrita não executa direto: espera o Erasmo confirmar.
                         self.acoes_pendentes.append(
@@ -282,11 +291,13 @@ class Engine:
         self.history.append({"role": "assistant", "content": reply})
         log_interaction({"prompt": prompt, **self.last_stats})
 
-    def confirmar_acao(self, acao_id):
+    def confirmar_acao(self, acao_id, sempre=False):
         """Executa uma ação pendente que o Erasmo confirmou, com log."""
         for acao in list(self.acoes_pendentes):
             if acao["id"] == acao_id:
                 self.acoes_pendentes.remove(acao)
+                if sempre:
+                    permissoes.permitir(acao["nome"])
                 resultado = ferramentas.executar(acao["nome"], acao["argumentos"])
                 ferramentas.registrar_log(acao["nome"], acao["argumentos"], resultado)
                 return resultado

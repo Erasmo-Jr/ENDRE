@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ENDRE</title>
-  <link rel="stylesheet" href="/static/style.css?v=ativacao1">
+  <link rel="stylesheet" href="/static/style.css?v=perm1">
 </head>
 <body>
   <aside id="barra-lateral">
@@ -19,6 +19,7 @@
       <button id="abrir-menu" type="button" aria-label="Abrir conversas">☰</button>
       <span id="titulo-atual">Nova conversa</span>
       <span class="botoes-topo">
+        <button id="config" type="button" title="Configurações e permissões">⚙️</button>
         <button id="ativacao" type="button" title="Chamar ENDRE por voz, sem clicar">👂 Escuta desligada</button>
         <button id="google" type="button" title="Conectar Gmail e Agenda">📧 Google</button>
         <button id="voz" type="button" title="Ele fala as respostas em voz alta">🔇 Voz desligada</button>
@@ -82,6 +83,17 @@
       <p id="google-resultado"></p>
     </div>
   </div>
-  <script src="/static/app.js?v=ativacao1"></script>
+  <div id="painel-config" hidden>
+    <div class="cartao-google">
+      <h2>⚙️ Configurações</h2>
+      <p><strong>Permissões permanentes</strong> — ações que o ENDRE pode fazer
+      sem pedir confirmação (continuam registradas no log):</p>
+      <div id="lista-permissoes"></div>
+      <div class="acao-botoes">
+        <button id="config-fechar" class="recusar" type="button">Fechar</button>
+      </div>
+    </div>
+  </div>
+  <script src="/static/app.js?v=perm1"></script>
 </body>
 </html>
