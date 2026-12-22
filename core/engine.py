@@ -75,7 +75,8 @@ class Engine:
                 },
                 mensagens[-1],
             ]
-            for _ in range(3):
+            insistencias = 0
+            for _ in range(5):
                 resposta = ollama.chat(
                     model=model,
                     messages=mensagens,
@@ -86,6 +87,27 @@ class Engine:
                 mensagem = resposta["message"]
                 chamadas = mensagem.get("tool_calls") or []
                 if not chamadas:
+                    # Pedido de escrita sem chamar ferramenta = ele inventaria
+                    # que fez. Insiste até ele chamar de verdade.
+                    if (
+                        ferramentas.intencao_de_escrita(prompt)
+                        and not any(u in ferramentas.ESCRITA for u in usadas)
+                        and insistencias < 2
+                    ):
+                        insistencias += 1
+                        mensagens = mensagens + [
+                            mensagem,
+                            {
+                                "role": "user",
+                                "content": (
+                                    "Você não chamou nenhuma ferramenta, então nada "
+                                    "foi feito. Chame agora a ferramenta certa "
+                                    "(escrever_arquivo, git_commit ou git_push) "
+                                    "para executar o pedido de verdade."
+                                ),
+                            },
+                        ]
+                        continue
                     break
                 mensagens = mensagens + [mensagem]
                 for chamada in chamadas:

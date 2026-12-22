@@ -244,3 +244,14 @@ _PISTAS = (
 def parece_precisar_ferramenta(texto):
     limpo = texto.lower()
     return any(pista in limpo for pista in _PISTAS)
+
+
+_VERBOS_ESCRITA = ("cria", "escreve", "salva", "edita", "commit", "push", "anota")
+
+
+def intencao_de_escrita(texto):
+    """Pedido claro de ação: criar/escrever arquivo, commit ou push."""
+    limpo = texto.lower()
+    return any(verbo in limpo for verbo in _VERBOS_ESCRITA) and any(
+        alvo in limpo for alvo in ("arquivo", ".txt", ".md", ".py", "git", "github", "commit", "push")
+    )
