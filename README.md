@@ -233,9 +233,22 @@ ENDRE/
 - A localização é só a cidade aproximada do IP — sem GPS, sem endereço, sem histórico — consultada uma vez por dia e guardada em cache local. Dá para desligar com `LOCALIZACAO_ATIVA = False`.
 - Ferramentas de escrita nunca executam sem confirmação na tela, e cada ação confirmada vai para `logs/acoes.log`.
 
+## Gmail e Agenda
+
+Login pelo navegador, como nos outros assistentes: botão **📧 Google** no
+topo do aplicativo → **Entrar com o Google pelo navegador**. Para isso o
+ENDRE precisa estar registrado uma vez no Google Cloud (projeto ENDRE,
+Gmail API e Google Calendar API ativadas, tela de consentimento externa com
+o dono como usuário de teste, cliente OAuth "Aplicativo para computador"
+baixado como `credentials.json` na pasta do projeto — fora do Git).
+Alternativa sem registro: e-mail + senha de app do Google, na mesma tela.
+Leitura de e-mails e agenda é livre; enviar e-mail e criar evento passam
+pelo cartão de confirmação e ficam no log. O token fica em
+`data/google_token.json`, só neste computador. Em modo de teste a
+autorização expira em 7 dias: é só clicar no botão e autorizar de novo.
+
 ## Próximos passos
 
-- [ ] Contas: Gmail e Google Agenda pelas APIs oficiais, leitura livre e envio/criação com confirmação
 - [ ] Voz: palavra de ativação; falar frase por frase durante a geração
 - [ ] "ENDRE vê minha tela" para ajudar a entender código e erros
 - [ ] Abrir programas e sites a pedido
