@@ -39,9 +39,10 @@ def iniciar_servidor():
     fio = threading.Thread(target=servidor.run, daemon=True)
     fio.start()
 
-    # Espera o servidor aceitar conexões antes de abrir a janela.
-    for _ in range(50):
-        if servidor.started:
+    # Espera o servidor responder de verdade antes de abrir a janela
+    # (no boot do Windows ele demora mais; janela antes da hora = tela cinza).
+    for _ in range(300):
+        if _servidor_no_ar():
             break
         time.sleep(0.1)
     return servidor
@@ -66,7 +67,7 @@ def main():
         background_color="#202329",  # mesmo fundo escuro da interface
     )
     if "--minimizado" in sys.argv:
-        janela.events.loaded += lambda: janela.minimize()
+        janela.events.loaded += lambda: (time.sleep(1), janela.minimize())
     try:
         webview.start(icon="endre.ico")
     except TypeError:
