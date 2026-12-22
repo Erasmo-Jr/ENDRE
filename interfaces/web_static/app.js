@@ -667,3 +667,17 @@ pedirJson("/api/google/status")
     }
   })
   .catch(() => {});
+
+document.getElementById("google-oauth").addEventListener("click", async () => {
+  const resultado = document.getElementById("google-resultado");
+  resultado.textContent = "Abrindo o navegador para você entrar na sua conta…";
+  try {
+    const resposta = await pedirJson("/api/google/oauth", { method: "POST" });
+    resultado.textContent = "✅ " + resposta.mensagem;
+    document.getElementById("google").textContent = "📧 Google conectado";
+    setTimeout(() => (painelGoogle.hidden = true), 1500);
+  } catch (erro) {
+    resultado.textContent =
+      "❌ " + erro.message + " Ou conecte com a senha de app aqui embaixo.";
+  }
+});

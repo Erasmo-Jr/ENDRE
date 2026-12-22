@@ -23,6 +23,14 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
 CONTA = RAIZ / "data" / "google_conta.json"
+CREDENCIAIS = RAIZ / "credentials.json"
+TOKEN = RAIZ / "data" / "google_token.json"
+ESCOPOS = [
+    "https://www.googleapis.com/auth/gmail.readonly",
+    "https://www.googleapis.com/auth/gmail.send",
+    "https://www.googleapis.com/auth/calendar.readonly",
+    "https://www.googleapis.com/auth/calendar.events",
+]
 
 
 def _conta():
@@ -34,7 +42,40 @@ def _conta():
 
 
 def conectado():
-    return CONTA.exists()
+    return CONTA.exists() or TOKEN.exists()
+
+
+def conectar_pelo_navegador():
+    """Login pelo navegador (OAuth), igual aos outros assistentes.
+
+    Precisa do credentials.json do projeto ENDRE no Google Cloud uma
+    única vez: é o registro do aplicativo perante o Google. Depois disso,
+    o botão abre o navegador, ele entra na conta e autoriza.
+    """
+    if not CREDENCIAIS.exists():
+        raise RuntimeError(
+            "Falta o credentials.json (registro do ENDRE no Google Cloud). "
+            "Sem ele, use a senha de app aqui embaixo."
+        )
+    from google_auth_oauthlib.flow import InstalledAppFlow
+
+    fluxo = InstalledAppFlow.from_client_secrets_file(str(CREDENCIAIS), ESCOPOS)
+    credenciais = fluxo.run_local_server(port=0)
+    TOKEN.parent.mkdir(parents=True, exist_ok=True)
+    TOKEN.write_text(credenciais.to_json(), encoding="utf-8")
+    return "Google conectado pelo navegador!"
+
+
+def _servico_api(nome, versao):
+    from google.auth.transport.requests import Request
+    from google.oauth2.credentials import Credentials
+    from googleapiclient.discovery import build
+
+    credenciais = Credentials.from_authorized_user_file(str(TOKEN), ESCOPOS)
+    if credenciais.expired and credenciais.refresh_token:
+        credenciais.refresh(Request())
+        TOKEN.write_text(credenciais.to_json(), encoding="utf-8")
+    return build(nome, versao, credentials=credenciais, cache_discovery=False)
 
 
 def conectar(endereco_email, senha_app, url_agenda=""):
@@ -67,6 +108,8 @@ def _decodificar(texto):
 
 def ler_emails(quantidade=5, busca=""):
     """E-mails recentes da caixa de entrada: remetente, assunto e prévia."""
+    if TOKEN.exists():
+        return _ler_emails_api(quantidade, busca)
     conta = _conta()
     linhas = []
     with imaplib.IMAP4_SSL("imap.gmail.com") as caixa:
@@ -98,6 +141,17 @@ def ler_emails(quantidade=5, busca=""):
 
 def enviar_email(para, assunto, texto):
     """Envia um e-mail. Ferramenta de escrita: só com confirmação."""
+    if TOKEN.exists():
+        import base64
+
+        mensagem = EmailMessage()
+        mensagem["To"] = para
+        mensagem["Subject"] = assunto
+        mensagem.set_content(texto)
+        bruto = base64.urlsafe_b64encode(mensagem.as_bytes()).decode()
+        gmail = _servico_api("gmail", "v1")
+        gmail.users().messages().send(userId="me", body={"raw": bruto}).execute()
+        return f"E-mail enviado para {para}: {assunto}"
     conta = _conta()
     mensagem = EmailMessage()
     mensagem["From"] = conta["email"]
@@ -111,7 +165,29 @@ def enviar_email(para, assunto, texto):
 
 
 def proximos_eventos(dias=7):
-    """Eventos da agenda pelo endereço secreto iCal, se conectado."""
+    """Eventos da agenda: API oficial (login pelo navegador) ou iCal."""
+    if TOKEN.exists():
+        from datetime import timezone
+
+        agenda = _servico_api("calendar", "v3")
+        agora = datetime.now(timezone.utc)
+        eventos = (
+            agenda.events()
+            .list(
+                calendarId="primary",
+                timeMin=agora.isoformat(),
+                timeMax=(agora + timedelta(days=max(1, min(int(dias or 7), 60)))).isoformat(),
+                singleEvents=True,
+                orderBy="startTime",
+            )
+            .execute()
+            .get("items", [])
+        )
+        linhas = []
+        for evento in eventos:
+            inicio = evento["start"].get("dateTime") or evento["start"].get("date")
+            linhas.append(f"- {inicio}: {evento.get('summary', '(sem título)')}")
+        return "\n".join(linhas) or "Nenhum evento no período."
     conta = _conta()
     url = conta.get("url_agenda")
     if not url:
@@ -145,9 +221,58 @@ def proximos_eventos(dias=7):
 
 
 def criar_evento(titulo, inicio, fim=None, descricao=""):
-    """Criar evento exige a API oficial; por iCal a agenda é só leitura."""
+    """Cria evento pela API oficial (login pelo navegador)."""
+    if TOKEN.exists():
+        if not fim:
+            fim = (datetime.fromisoformat(inicio) + timedelta(hours=1)).isoformat()
+        agenda = _servico_api("calendar", "v3")
+        evento = (
+            agenda.events()
+            .insert(
+                calendarId="primary",
+                body={
+                    "summary": titulo,
+                    "description": descricao,
+                    "start": {"dateTime": inicio, "timeZone": "America/Sao_Paulo"},
+                    "end": {"dateTime": fim, "timeZone": "America/Sao_Paulo"},
+                },
+            )
+            .execute()
+        )
+        return f"Evento criado: {titulo} em {inicio} ({evento.get('htmlLink', '')})"
     return (
         "Ainda não consigo criar evento: a agenda conectada por iCal é só "
         "leitura. Posso te lembrar do compromisso por aqui, ou criamos a "
         "conexão oficial do Google depois."
     )
+
+
+def _ler_emails_api(quantidade=5, busca=""):
+    gmail = _servico_api("gmail", "v1")
+    lista = (
+        gmail.users()
+        .messages()
+        .list(userId="me", q=busca or "in:inbox",
+              maxResults=max(1, min(int(quantidade or 5), 20)))
+        .execute()
+    )
+    linhas = []
+    for item in lista.get("messages", []):
+        mensagem = (
+            gmail.users()
+            .messages()
+            .get(userId="me", id=item["id"], format="metadata",
+                 metadataHeaders=["From", "Subject", "Date"])
+            .execute()
+        )
+        cabecalhos = {
+            h["name"]: h["value"]
+            for h in mensagem.get("payload", {}).get("headers", [])
+        }
+        linhas.append(
+            f"De: {cabecalhos.get('From', '?')}\n"
+            f"Assunto: {cabecalhos.get('Subject', '(sem assunto)')}\n"
+            f"Data: {cabecalhos.get('Date', '')}\n"
+            f"Prévia: {mensagem.get('snippet', '')}"
+        )
+    return "\n\n".join(linhas) or "Nenhum e-mail encontrado."

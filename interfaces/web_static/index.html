@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ENDRE</title>
-  <link rel="stylesheet" href="/static/style.css?v=google2">
+  <link rel="stylesheet" href="/static/style.css?v=google3">
 </head>
 <body>
   <aside id="barra-lateral">
@@ -54,6 +54,11 @@
   <div id="painel-google" hidden>
     <div class="cartao-google">
       <h2>Conectar Gmail e Agenda</h2>
+      <div class="acao-botoes">
+        <button id="google-oauth" class="confirmar" type="button">🌐 Entrar com o Google pelo navegador</button>
+      </div>
+      <p class="ajuda">O login pelo navegador precisa do <em>credentials.json</em> do projeto
+      ENDRE no Google Cloud (registro do aplicativo, uma vez só). Sem ele, use a senha de app:</p>
       <p>Use uma <strong>senha de app</strong> do Google (não é a sua senha principal):
       em <em>myaccount.google.com/apppasswords</em>, crie uma senha para o ENDRE
       e cole aqui. Fica guardada só neste computador, fora do Git, e você pode
@@ -76,6 +81,6 @@
       <p id="google-resultado"></p>
     </div>
   </div>
-  <script src="/static/app.js?v=google2"></script>
+  <script src="/static/app.js?v=google3"></script>
 </body>
 </html>

@@ -216,6 +216,15 @@ def create_app(engine=None, ouvido=None, conversas=None, boca=None):
             raise HTTPException(status_code=401, detail=f"Não consegui entrar: {erro}")
         return {"mensagem": mensagem}
 
+    @app.post("/api/google/oauth")
+    async def google_oauth():
+        """Login pelo navegador: abre a tela do Google para autorizar."""
+        try:
+            mensagem = await asyncio.to_thread(google_contas.conectar_pelo_navegador)
+        except Exception as erro:
+            raise HTTPException(status_code=400, detail=str(erro))
+        return {"mensagem": mensagem}
+
     @app.post("/api/voz")
     async def ouvir_uma_fala():
         """Botão de falar: escuta uma fala no microfone e devolve o texto."""
