@@ -61,7 +61,7 @@ def main():
         width=1200,
         height=800,
         min_size=(760, 520),
-        background_color="#101318",  # mesmo fundo escuro da interface
+        background_color="#1b232e",  # mesmo fundo escuro da interface
     )
     webview.start()
 
