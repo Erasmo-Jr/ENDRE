@@ -1,6 +1,6 @@
 # Modelos
 LIGHT_MODEL = "qwen2.5:3b"    # leve, sempre residente na VRAM
-HEAVY_MODEL = "qwen3:14b"     # pesado, carregado sob demanda (teste 22/12/2026; antes qwen2.5:14b)
+HEAVY_MODEL = "qwen2.5:14b"   # pesado, carregado sob demanda (Qwen3 14b testado em 22/12/2026 e reprovado)
 
 # Quanto tempo cada modelo fica na VRAM depois do último uso
 LIGHT_KEEP_ALIVE = -1         # inteiro, sem aspas: nunca descarrega
