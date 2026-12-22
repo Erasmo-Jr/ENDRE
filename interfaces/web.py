@@ -304,7 +304,9 @@ def create_app(engine=None, ouvido=None, conversas=None, boca=None):
     async def falar_resposta(entrada: MensagemEntrada):
         """Fala um texto nos alto-falantes. Só responde quando a fala termina,
         para a página saber quando ele parou de falar."""
+        _migalha("falar: " + entrada.texto[:80])
         await asyncio.to_thread(lambda: pegar_boca().falar(entrada.texto))
+        _migalha("falou")
         return {"ok": True}
 
     @app.get("/api/acoes-pendentes")
