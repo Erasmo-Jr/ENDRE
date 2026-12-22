@@ -630,3 +630,12 @@ body { background: #1c1c1e; font-size: 15px; }
 @media (max-width: 640px) {
   .menu-config { width: 150px; }
 }
+
+.subtitulo-config { margin: 22px 0 8px; font-size: 14px; color: #b9b9c2; }
+.linha-adicionar { display: flex; gap: 8px; margin: 10px 0 16px; }
+.linha-adicionar input, #memoria-instrucoes {
+  flex: 1; background: #1c1c1e; border: 1px solid #33333a; border-radius: 12px;
+  color: #e9ebee; padding: 10px 12px; font: inherit; resize: vertical;
+}
+#memoria-instrucoes { width: 100%; margin-bottom: 12px; }
+#exportar-memoria { text-decoration: none; text-align: center; }

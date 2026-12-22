@@ -286,6 +286,66 @@ def create_app(engine=None, ouvido=None, conversas=None, boca=None):
 
         return {"permissoes": permissoes.revogar(nome)}
 
+    @app.get("/api/memoria")
+    def obter_memoria():
+        from core import memoria
+
+        return memoria.ler()
+
+    @app.post("/api/memoria")
+    def salvar_memoria(dados: dict):
+        from core import memoria
+
+        return memoria.salvar(
+            instrucoes=dados.get("instrucoes"), gerar=dados.get("gerar")
+        )
+
+    @app.post("/api/memoria/fatos")
+    def adicionar_fato(dados: dict):
+        from core import memoria
+
+        return memoria.adicionar_fato(dados.get("fato", ""))
+
+    @app.delete("/api/memoria/fatos/{indice}")
+    def remover_fato(indice: int):
+        from core import memoria
+
+        return memoria.remover_fato(indice)
+
+    @app.get("/api/memoria/exportar")
+    def exportar_memoria():
+        from fastapi.responses import PlainTextResponse
+
+        from core import memoria
+
+        return PlainTextResponse(
+            memoria.exportar_markdown(),
+            media_type="text/markdown",
+            headers={"Content-Disposition": "attachment; filename=memoria-endre.md"},
+        )
+
+    @app.get("/api/acesso")
+    def obter_acesso():
+        from core import acesso
+
+        return acesso.ler()
+
+    @app.post("/api/acesso")
+    def salvar_acesso(dados: dict):
+        from core import acesso
+
+        if "ativo" in dados:
+            return acesso.definir_ativo(dados["ativo"])
+        if dados.get("pasta"):
+            return acesso.adicionar_pasta(dados["pasta"])
+        return acesso.ler()
+
+    @app.delete("/api/acesso/pastas/{indice}")
+    def remover_pasta(indice: int):
+        from core import acesso
+
+        return acesso.remover_pasta(indice)
+
     @app.post("/api/parar-fala")
     async def parar_fala():
         if estado["boca"] is not None:

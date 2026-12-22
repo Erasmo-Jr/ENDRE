@@ -4,7 +4,7 @@ import uuid
 
 import ollama
 
-from . import busca, config, ferramentas, localizacao, permissoes
+from . import busca, config, ferramentas, localizacao, memoria, permissoes
 from .logger import log_interaction
 from .router import choose_model
 
@@ -47,7 +47,12 @@ class Engine:
         )
 
         # A data muda com o tempo: renova o prompt do sistema a cada pergunta.
-        self.history[0] = {"role": "system", "content": config.prompt_sistema(localizacao.obter_cidade())}
+        sistema = config.prompt_sistema(localizacao.obter_cidade())
+        conhecimento = memoria.contexto()
+        if conhecimento:
+            sistema += "\n\n" + conhecimento
+        self.history[0] = {"role": "system", "content": sistema}
+        memoria.capturar_da_frase(prompt)
         mensagem_usuario = {"role": "user", "content": prompt}
         if imagens:
             mensagem_usuario["images"] = imagens

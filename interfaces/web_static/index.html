@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ENDRE</title>
-  <link rel="stylesheet" href="/static/style.css?v=muse1">
+  <link rel="stylesheet" href="/static/style.css?v=memoria1">
 </head>
 <body>
   <aside id="barra-lateral">
@@ -88,6 +88,8 @@
         <button class="aba-config" data-aba="voz" type="button">◉&nbsp; Voz</button>
         <button class="aba-config" data-aba="conta" type="button">◎&nbsp; Conta Google</button>
         <button class="aba-config" data-aba="permissoes" type="button">◇&nbsp; Permissões</button>
+        <button class="aba-config" data-aba="acesso" type="button">▤&nbsp; Acesso ao sistema</button>
+        <button class="aba-config" data-aba="memoria" type="button">♡&nbsp; Memória</button>
       </aside>
       <section class="conteudo-config">
         <button id="config-fechar" class="fechar-config" type="button" aria-label="Fechar">✕</button>
@@ -139,9 +141,47 @@
             </div>
           </div>
         </div>
+        <div class="pagina-config" data-pagina="acesso" hidden>
+          <h3>Acesso ao sistema de arquivos</h3>
+          <div class="opcao-linha">
+            <span>Acesso a arquivos<br><small>Permite ver e gerenciar arquivos neste PC.
+            Alterações pedem confirmação, salvo permissão permanente.</small></span>
+            <button id="acesso-ativo" class="interruptor" type="button">Ligado</button>
+          </div>
+          <h4 class="subtitulo-config">Pastas bloqueadas</h4>
+          <p class="texto-config">O ENDRE não pode ver nem usar as pastas que você adicionar aqui.</p>
+          <div id="lista-pastas"></div>
+          <div class="linha-adicionar">
+            <input id="nova-pasta" type="text" placeholder="Ex.: Documentos/Financeiro">
+            <button id="adicionar-pasta" class="interruptor" type="button">Adicionar pasta</button>
+          </div>
+        </div>
+
+        <div class="pagina-config" data-pagina="memoria" hidden>
+          <h3>Memória</h3>
+          <h4 class="subtitulo-config">Instruções</h4>
+          <p class="texto-config">O ENDRE considera estas instruções em todas as conversas.</p>
+          <textarea id="memoria-instrucoes" rows="3"
+            placeholder="Ex.: manter explicações breves e diretas"></textarea>
+          <div class="opcao-linha">
+            <span>Gerar memória a partir de conversas<br>
+            <small>Guarda o que você pedir com "lembra que..."</small></span>
+            <button id="memoria-gerar" class="interruptor" type="button">Ligado</button>
+          </div>
+          <h4 class="subtitulo-config">Conhecimento salvo sobre você</h4>
+          <div id="lista-fatos"></div>
+          <div class="linha-adicionar">
+            <input id="novo-fato" type="text" placeholder="Adicionar um fato sobre você">
+            <button id="adicionar-fato" class="interruptor" type="button">Adicionar</button>
+          </div>
+          <div class="opcao-linha">
+            <span>Exportar memória<br><small>Baixe como arquivo Markdown</small></span>
+            <a id="exportar-memoria" class="interruptor" href="/api/memoria/exportar">Exportar</a>
+          </div>
+        </div>
       </section>
     </div>
   </div>
-  <script src="/static/app.js?v=muse1"></script>
+  <script src="/static/app.js?v=memoria1"></script>
 </body>
 </html>

@@ -14,6 +14,8 @@ import subprocess
 from datetime import datetime
 from pathlib import Path
 
+from . import acesso
+
 from . import google_contas
 
 RAIZ_PROJETO = Path(__file__).resolve().parent.parent
@@ -204,6 +206,8 @@ def _caminho_seguro(caminho):
     alvo = alvo.resolve()
     if PASTA_USUARIO.resolve() not in alvo.parents and alvo != PASTA_USUARIO.resolve():
         raise ValueError("caminho fora da pasta do usuário")
+    if acesso.caminho_bloqueado(alvo):
+        raise ValueError("acesso ao sistema desligado ou pasta bloqueada nas configurações")
     if any(parte in str(alvo).lower() for parte in _BLOQUEADOS):
         raise ValueError("arquivo de credencial: leitura recusada")
     return alvo

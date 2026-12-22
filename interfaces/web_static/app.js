@@ -813,3 +813,98 @@ for (const aba of document.querySelectorAll(".aba-config")) {
 const statusModelos = document.getElementById("status-modelos");
 const configModelos = document.getElementById("config-modelos");
 if (statusModelos && configModelos) configModelos.textContent = statusModelos.textContent;
+
+
+// ---------- Acesso ao sistema + Memória ----------
+function interruptor(el, ligado) {
+  el.textContent = ligado ? "Ligado" : "Desligado";
+  el.classList.toggle("ligado", ligado);
+}
+async function carregarAcessoMemoria() {
+  try {
+    const acesso = await pedirJson("/api/acesso");
+    interruptor(document.getElementById("acesso-ativo"), acesso.ativo);
+    const lista = document.getElementById("lista-pastas");
+    lista.textContent = "";
+    acesso.pastas_bloqueadas.forEach((pasta, indice) => {
+      const linha = document.createElement("div");
+      linha.className = "linha-permissao";
+      const rotulo = document.createElement("span");
+      rotulo.textContent = pasta;
+      const tirar = document.createElement("button");
+      tirar.className = "recusar";
+      tirar.textContent = "Remover";
+      tirar.addEventListener("click", async () => {
+        await pedirJson(`/api/acesso/pastas/${indice}`, { method: "DELETE" });
+        carregarAcessoMemoria();
+      });
+      linha.append(rotulo, tirar);
+      lista.appendChild(linha);
+    });
+  } catch (erro) {}
+  try {
+    const memoria = await pedirJson("/api/memoria");
+    document.getElementById("memoria-instrucoes").value = memoria.instrucoes || "";
+    interruptor(document.getElementById("memoria-gerar"), memoria.gerar);
+    const lista = document.getElementById("lista-fatos");
+    lista.textContent = memoria.fatos.length ? "" : "Nada salvo ainda. Diga \"lembra que...\" numa conversa.";
+    memoria.fatos.forEach((fato, indice) => {
+      const linha = document.createElement("div");
+      linha.className = "linha-permissao";
+      const rotulo = document.createElement("span");
+      rotulo.textContent = fato;
+      const tirar = document.createElement("button");
+      tirar.className = "recusar";
+      tirar.textContent = "Excluir";
+      tirar.addEventListener("click", async () => {
+        await pedirJson(`/api/memoria/fatos/${indice}`, { method: "DELETE" });
+        carregarAcessoMemoria();
+      });
+      linha.append(rotulo, tirar);
+      lista.appendChild(linha);
+    });
+  } catch (erro) {}
+}
+document.getElementById("config").addEventListener("click", carregarAcessoMemoria);
+document.getElementById("acesso-ativo").addEventListener("click", async (evento) => {
+  const ligado = evento.currentTarget.textContent !== "Ligado";
+  await pedirJson("/api/acesso", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ativo: ligado }),
+  });
+  carregarAcessoMemoria();
+});
+document.getElementById("adicionar-pasta").addEventListener("click", async () => {
+  const campo = document.getElementById("nova-pasta");
+  if (!campo.value.trim()) return;
+  await pedirJson("/api/acesso", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ pasta: campo.value.trim() }),
+  });
+  campo.value = "";
+  carregarAcessoMemoria();
+});
+document.getElementById("memoria-gerar").addEventListener("click", async (evento) => {
+  const ligado = evento.currentTarget.textContent !== "Ligado";
+  await pedirJson("/api/memoria", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ gerar: ligado }),
+  });
+  carregarAcessoMemoria();
+});
+document.getElementById("memoria-instrucoes").addEventListener("change", async (evento) => {
+  await pedirJson("/api/memoria", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ instrucoes: evento.currentTarget.value }),
+  });
+});
+document.getElementById("adicionar-fato").addEventListener("click", async () => {
+  const campo = document.getElementById("novo-fato");
+  if (!campo.value.trim()) return;
+  await pedirJson("/api/memoria/fatos", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ fato: campo.value.trim() }),
+  });
+  campo.value = "";
+  carregarAcessoMemoria();
+});
