@@ -60,7 +60,7 @@ flowchart LR
 - [x] Permissões permanentes: confirmar uma vez, permitir sempre ou recusar; revogar e redefinir (com dupla confirmação) nas configurações
 - [x] Interface estilo Claude/Muse: lateral com Criar, Procurar, Projetos, Sua biblioteca, Plugins e Fixados; configurações com menu lateral (Geral, Voz, Conta Google, Permissões, Acesso ao sistema, Memória), sem emoji colorido
 - [x] Acesso ao sistema configurável: interruptor de acesso a arquivos e pastas bloqueadas que ele nunca vê
-- [x] Aplicativo de verdade no Windows: ícone próprio (bola azul), inicia com o Windows minimizado (`instalar_autostart.py`, opção liga/desliga em configurações → Voz), executável `dist/ENDRE.exe` (`gerar_exe.py`) e trava de instância única — clicar de novo traz a janela que já está aberta para frente, em vez de abrir outra
+- [x] Aplicativo de verdade no Windows: ícone próprio (bola azul), inicia com o Windows minimizado (`instalar_autostart.py`, opção liga/desliga em configurações → Voz), executável `dist/ENDRE.exe` (`gerar_exe.py`), trava de instância única (clicar de novo traz a janela que já está aberta para frente), ícone na bandeja do Windows perto do relógio (fechar no X só esconde; sair é pelo menu da bandeja), interruptores **Iniciar com o Windows** e **Iniciar minimizado** nas configurações e botão ■ para parar uma resposta no meio
 - [x] Memória sobre o dono: instruções permanentes, "lembra que...", ver/excluir/exportar
 - [x] Plugins: ligar/desligar grupos de ferramentas (Arquivos, Git, Google, Abrir)
 - [x] Outros projetos: lê, edita, commita e dá push nos projetos vizinhos e lê os repositórios públicos do GitHub — teste completo no `cadastro-fullstack` (criou `notas.txt`, commit `7473750`, push na `main`)
@@ -170,7 +170,7 @@ Com o ambiente virtual ativado, dentro da pasta do projeto:
 
 Na primeira abertura, o modelo leve, o ouvido e a voz aquecem em segundo plano — pode levar alguns segundos até ficar tudo pronto.
 
-No Windows, para ele nascer sozinho minimizado ao ligar o PC: `python instalar_autostart.py` (a opção **Iniciar minimizado** fica em configurações → Voz; clique manual sempre abre a janela na tela). Para gerar o executável: `pip install pyinstaller` e `python gerar_exe.py` — sai em `dist/ENDRE.exe`, com a bola azul de ícone e sem console. O .exe usa a mesma pasta do projeto para `data/`, `logs/` e `modelos/` (`core/caminhos.py`), então conversas, memória, permissões e a conta do Google são as mesmas do modo Python.
+No Windows, para ele nascer sozinho minimizado ao ligar o PC: `python instalar_autostart.py` (a opção **Iniciar minimizado** fica em configurações → Voz; clique manual sempre abre a janela na tela). Para gerar o executável: `pip install pyinstaller pystray` e `python gerar_exe.py` — sai em `dist/ENDRE.exe`, com a bola azul de ícone, sem console e com ícone na bandeja. Feche o ENDRE antes de gerar de novo, senão o Windows bloqueia sobrescrever o .exe em uso. O .exe usa a mesma pasta do projeto para `data/`, `logs/` e `modelos/` (`core/caminhos.py`), então conversas, memória, permissões e a conta do Google são as mesmas do modo Python.
 
 ### 6. Usando no dia a dia
 
@@ -210,7 +210,7 @@ O segundo comando só faz diferença quando entra alguma dependência nova.
 - **Resposta muito lenta ou erro de memória na GPU:** a placa pode não ter VRAM para o modelo pesado/visão; troque por modelos menores em `core/config.py`.
 - **Push pedindo login:** na primeira vez que ele der `git push`, o Git abre a tela de login do GitHub — é só entrar uma vez que fica salvo.
 - **Porta 8000 ocupada:** já existe um ENDRE aberto; feche a outra janela ou use a que já está rodando (o aplicativo reaproveita o servidor). Abrir o aplicativo de novo não duplica: ele traz a janela existente para frente.
-- **Não abriu no boot / abriu e sumiu:** o erro de abertura fica gravado em `logs/app.log`. Minimizado, ele fica na barra de tarefas (bola azul), não na bandeja do sistema.
+- **Não abriu no boot / abriu e sumiu:** o erro de abertura fica gravado em `logs/app.log`. Minimizado, ele fica na barra de tarefas (bola azul); fechado no X, fica na bandeja perto do relógio — clique na bolinha para voltar, ou **Sair** no menu dela para encerrar de verdade.
 
 ## Estrutura do projeto
 
