@@ -18,7 +18,10 @@
     <header id="topo">
       <button id="abrir-menu" type="button" aria-label="Abrir conversas">☰</button>
       <span id="titulo-atual">Nova conversa</span>
-      <button id="voz" type="button" title="Ele fala as respostas em voz alta">🔇 Voz desligada</button>
+      <span class="botoes-topo">
+        <button id="google" type="button" title="Conectar Gmail e Agenda">📧 Google</button>
+        <button id="voz" type="button" title="Ele fala as respostas em voz alta">🔇 Voz desligada</button>
+      </span>
     </header>
 
     <section id="mensagens">
@@ -49,5 +52,30 @@
   </main>
 
   <script src="/static/app.js"></script>
+  <div id="painel-google" hidden>
+    <div class="cartao-google">
+      <h2>Conectar Gmail e Agenda</h2>
+      <p>Use uma <strong>senha de app</strong> do Google (não é a sua senha principal):
+      em <em>myaccount.google.com/apppasswords</em>, crie uma senha para o ENDRE
+      e cole aqui. Fica guardada só neste computador, fora do Git, e você pode
+      revogar quando quiser.</p>
+      <label>Seu e-mail
+        <input id="google-email" type="email" placeholder="voce@gmail.com">
+      </label>
+      <label>Senha de app (16 letras)
+        <input id="google-senha" type="password" placeholder="xxxx xxxx xxxx xxxx">
+      </label>
+      <label>Endereço secreto iCal da agenda (opcional)
+        <input id="google-agenda" type="url" placeholder="https://calendar.google.com/calendar/ical/...">
+      </label>
+      <p class="ajuda">O endereço iCal fica em Google Agenda → Configurações → sua agenda →
+      "Endereço secreto no formato iCal".</p>
+      <div class="acao-botoes">
+        <button id="google-conectar" class="confirmar" type="button">Conectar</button>
+        <button id="google-fechar" class="recusar" type="button">Fechar</button>
+      </div>
+      <p id="google-resultado"></p>
+    </div>
+  </div>
 </body>
 </html>

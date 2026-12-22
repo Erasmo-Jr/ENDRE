@@ -628,3 +628,42 @@ document.addEventListener("drop", (evento) => {
   evento.preventDefault();
   for (const arquivo of evento.dataTransfer.files) anexarArquivo(arquivo);
 });
+
+
+// ---------- Conectar Gmail e Agenda ----------
+
+const painelGoogle = document.getElementById("painel-google");
+document.getElementById("google").addEventListener("click", () => {
+  painelGoogle.hidden = false;
+});
+document.getElementById("google-fechar").addEventListener("click", () => {
+  painelGoogle.hidden = true;
+});
+document.getElementById("google-conectar").addEventListener("click", async () => {
+  const resultado = document.getElementById("google-resultado");
+  resultado.textContent = "Conectando…";
+  try {
+    const resposta = await pedirJson("/api/google/conectar", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: document.getElementById("google-email").value,
+        senha_app: document.getElementById("google-senha").value,
+        url_agenda: document.getElementById("google-agenda").value,
+      }),
+    });
+    resultado.textContent = "✅ " + resposta.mensagem;
+    document.getElementById("google").textContent = "📧 Google conectado";
+    setTimeout(() => (painelGoogle.hidden = true), 1500);
+  } catch (erro) {
+    resultado.textContent =
+      "❌ Não consegui entrar. Confira o e-mail e a senha de app (não é a senha principal).";
+  }
+});
+pedirJson("/api/google/status")
+  .then((status) => {
+    if (status.conectado) {
+      document.getElementById("google").textContent = "📧 Google conectado";
+    }
+  })
+  .catch(() => {});

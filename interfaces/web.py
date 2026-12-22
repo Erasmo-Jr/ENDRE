@@ -20,6 +20,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from core import anexos as modulo_anexos
+from core import google_contas
 from core import config
 from core.conversas import Conversas
 
@@ -29,6 +30,12 @@ PASTA_STATIC = Path(__file__).resolve().parent / "web_static"
 class MensagemEntrada(BaseModel):
     texto: str
     anexos: list = []  # [{nome, caminho, eh_imagem}] vindos de /api/anexos
+
+
+class GoogleEntrada(BaseModel):
+    email: str
+    senha_app: str
+    url_agenda: str = ""
 
 
 class AnexoEntrada(BaseModel):
@@ -193,6 +200,21 @@ def create_app(engine=None, ouvido=None, conversas=None, boca=None):
         if not caminho.is_file():
             raise HTTPException(status_code=404, detail="Anexo não encontrado")
         return FileResponse(caminho)
+
+    @app.get("/api/google/status")
+    def google_status():
+        return {"conectado": google_contas.conectado()}
+
+    @app.post("/api/google/conectar")
+    def google_conectar(entrada: GoogleEntrada):
+        """Login direto no app: e-mail + senha de app do Google, guardados localmente."""
+        try:
+            mensagem = google_contas.conectar(
+                entrada.email.strip(), entrada.senha_app, entrada.url_agenda.strip()
+            )
+        except Exception as erro:
+            raise HTTPException(status_code=401, detail=f"Não consegui entrar: {erro}")
+        return {"mensagem": mensagem}
 
     @app.post("/api/voz")
     async def ouvir_uma_fala():
