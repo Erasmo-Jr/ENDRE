@@ -178,6 +178,22 @@ DEFINICOES = [
 # Ferramentas que mudam alguma coisa: nunca executam sem confirmação.
 ESCRITA = {"escrever_arquivo", "git_commit", "git_push", "enviar_email", "criar_evento", "abrir_programa", "abrir_site"}
 
+# Argumentos sem os quais a ação não faz sentido (modelo às vezes chama vazio).
+OBRIGATORIOS = {
+    "escrever_arquivo": ["caminho", "conteudo"],
+    "git_commit": ["mensagem"],
+    "enviar_email": ["para", "assunto", "texto"],
+    "criar_evento": ["titulo", "inicio"],
+    "abrir_programa": ["nome"],
+    "abrir_site": ["endereco"],
+}
+
+
+def argumentos_validos(nome, argumentos):
+    obrigatorios = OBRIGATORIOS.get(nome, [])
+    argumentos = argumentos or {}
+    return all(str(argumentos.get(campo) or "").strip() for campo in obrigatorios)
+
 
 def _caminho_seguro(caminho):
     """Resolve o caminho e garante que fica na pasta do usuário, sem credenciais."""

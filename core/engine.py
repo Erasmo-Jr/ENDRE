@@ -36,6 +36,8 @@ class Engine:
         """
         if imagens:
             model, route = config.MODELO_VISAO, {"rota": "visao"}
+        elif ferramentas.intencao_de_escrita(prompt):
+            model, route = config.HEAVY_MODEL, {"rota": "acao"}
         else:
             model, route = choose_model(prompt)
         keep_alive = (
@@ -124,7 +126,14 @@ class Engine:
                 mensagens = mensagens + [mensagem]
                 for chamada in chamadas:
                     funcao = chamada["function"]
-                    if funcao["name"] in ferramentas.ESCRITA:
+                    if funcao["name"] in ferramentas.ESCRITA and not ferramentas.argumentos_validos(
+                        funcao["name"], funcao.get("arguments")
+                    ):
+                        resultado = (
+                            "Você chamou a ferramenta sem os argumentos. "
+                            "Chame de novo preenchendo todos os campos."
+                        )
+                    elif funcao["name"] in ferramentas.ESCRITA:
                         # Escrita não executa direto: espera o Erasmo confirmar.
                         self.acoes_pendentes.append(
                             {
@@ -144,7 +153,10 @@ class Engine:
                         resultado = ferramentas.executar(
                             funcao["name"], funcao.get("arguments")
                         )
-                    usadas.append(funcao["name"])
+                    if ferramentas.argumentos_validos(
+                        funcao["name"], funcao.get("arguments")
+                    ) or funcao["name"] not in ferramentas.ESCRITA:
+                        usadas.append(funcao["name"])
                     mensagens = mensagens + [{"role": "tool", "content": resultado}]
 
             # Plano B: se mesmo insistindo ele não chamou a ferramenta certa,
