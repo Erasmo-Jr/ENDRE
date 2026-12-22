@@ -547,7 +547,8 @@ document.querySelectorAll(".sugestoes button").forEach((botao) => {
 falarEl.addEventListener("click", async () => {
   falarEl.disabled = true;
   falarEl.classList.add("ouvindo");
-  falarEl.textContent = "🎙 Ouvindo… fale agora";
+  falarEl.textContent = "●";
+  entradaEl.placeholder = "Ouvindo… fale agora";
   try {
     const resultado = await pedirJson("/api/voz", { method: "POST" });
     if (resultado.texto) {
@@ -561,7 +562,8 @@ falarEl.addEventListener("click", async () => {
   } finally {
     falarEl.disabled = false;
     falarEl.classList.remove("ouvindo");
-    falarEl.textContent = "🎙 Falar";
+    falarEl.textContent = "◉";
+    entradaEl.placeholder = "Mensagem";
     entradaEl.focus();
   }
 });
