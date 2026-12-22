@@ -35,7 +35,12 @@
 
     <form id="formulario">
       <div id="caixa">
-        <textarea id="entrada" rows="1" placeholder="Mensagem para o ENDRE…" autofocus></textarea>
+        <button id="anexar" type="button" title="Anexar arquivo ou print">📎</button>
+        <input id="arquivo" type="file" multiple hidden>
+        <div id="coluna-entrada">
+          <div id="anexos"></div>
+          <textarea id="entrada" rows="1" placeholder="Mensagem para o ENDRE… (cole um print com Ctrl+V)" autofocus></textarea>
+        </div>
         <button id="falar" type="button" title="Falar pelo microfone">🎙 Falar</button>
         <button id="enviar" type="submit" title="Enviar">↑</button>
       </div>

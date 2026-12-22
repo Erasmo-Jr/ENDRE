@@ -29,9 +29,15 @@ class Engine:
             pass
         return round(time.perf_counter() - start, 2)
 
-    def ask(self, prompt: str):
-        """Escolhe o modelo e devolve (nome_do_modelo, gerador_da_resposta)."""
-        model, route = choose_model(prompt)
+    def ask(self, prompt: str, imagens=None):
+        """Escolhe o modelo e devolve (nome_do_modelo, gerador_da_resposta).
+
+        Com imagens anexadas, quem responde é o modelo de visão.
+        """
+        if imagens:
+            model, route = config.MODELO_VISAO, "visao"
+        else:
+            model, route = choose_model(prompt)
         keep_alive = (
             config.LIGHT_KEEP_ALIVE
             if model == config.LIGHT_MODEL
@@ -40,7 +46,10 @@ class Engine:
 
         # A data muda com o tempo: renova o prompt do sistema a cada pergunta.
         self.history[0] = {"role": "system", "content": config.prompt_sistema(localizacao.obter_cidade())}
-        self.history.append({"role": "user", "content": prompt})
+        mensagem_usuario = {"role": "user", "content": prompt}
+        if imagens:
+            mensagem_usuario["images"] = imagens
+        self.history.append(mensagem_usuario)
         self._trim_history()
 
         # Pergunta sobre algo atual: busca na internet e entrega as fontes
@@ -49,7 +58,7 @@ class Engine:
         fontes = 0
         busca_s = 0.0
         anteriores = [m["content"] for m in self.history if m["role"] == "user"][:-1]
-        if config.BUSCA_ATIVA and busca.precisa_buscar_contexto(prompt, anteriores):
+        if not imagens and config.BUSCA_ATIVA and busca.precisa_buscar_contexto(prompt, anteriores):
             inicio_busca = time.perf_counter()
             resultados = busca.buscar(busca.montar_consulta(prompt, anteriores))
             busca_s = round(time.perf_counter() - inicio_busca, 2)
@@ -61,7 +70,7 @@ class Engine:
         # Pedido que mexe no PC/Git: o modelo pode chamar ferramentas
         # (só leitura por enquanto) e recebe o resultado como contexto.
         usadas = []
-        if config.FERRAMENTAS_ATIVAS and ferramentas.parece_precisar_ferramenta(prompt):
+        if not imagens and config.FERRAMENTAS_ATIVAS and ferramentas.parece_precisar_ferramenta(prompt):
             mensagens = mensagens[:-1] + [
                 {
                     "role": "system",

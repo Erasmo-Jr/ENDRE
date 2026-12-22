@@ -19,6 +19,7 @@ from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
+from core import anexos as modulo_anexos
 from core import config
 from core.conversas import Conversas
 
@@ -27,6 +28,12 @@ PASTA_STATIC = Path(__file__).resolve().parent / "web_static"
 
 class MensagemEntrada(BaseModel):
     texto: str
+    anexos: list = []  # [{nome, caminho, eh_imagem}] vindos de /api/anexos
+
+
+class AnexoEntrada(BaseModel):
+    nome: str
+    dados_base64: str
 
 
 class TituloEntrada(BaseModel):
@@ -129,8 +136,24 @@ def create_app(engine=None, ouvido=None, conversas=None, boca=None):
         if conversa is None:
             raise HTTPException(status_code=404, detail="Conversa não encontrada")
         texto = entrada.texto.strip()
-        if not texto:
+        if not texto and not entrada.anexos:
             raise HTTPException(status_code=422, detail="Mensagem vazia")
+        if not texto:
+            texto = "O que tem neste anexo?"
+
+        # Imagens vão para o modelo de visão; textos entram como contexto.
+        imagens = []
+        partes_anexo = []
+        for anexo in entrada.anexos:
+            if anexo.get("eh_imagem"):
+                imagens.append(anexo["caminho"])
+                partes_anexo.append(f"📎 {anexo['nome']} (imagem)")
+            else:
+                conteudo = modulo_anexos.extrair_texto(anexo["caminho"])
+                partes_anexo.append(f"📎 {anexo['nome']}:\n{conteudo}")
+        texto_completo = texto
+        if partes_anexo:
+            texto_completo = texto + "\n\n" + "\n\n".join(partes_anexo)
 
         def gerar():
             with trava:
@@ -141,9 +164,9 @@ def create_app(engine=None, ouvido=None, conversas=None, boca=None):
                     {"role": mensagem["papel"], "content": mensagem["conteudo"]}
                     for mensagem in conversa["mensagens"]
                 ]
-                banco.adicionar_mensagem(conversa_id, "user", texto)
+                banco.adicionar_mensagem(conversa_id, "user", texto_completo)
 
-                modelo, stream = motor.ask(texto)
+                modelo, stream = motor.ask(texto_completo, imagens=imagens or None)
                 yield json.dumps({"tipo": "modelo", "modelo": modelo}) + "\n"
 
                 resposta = ""
@@ -155,6 +178,13 @@ def create_app(engine=None, ouvido=None, conversas=None, boca=None):
                 yield json.dumps({"tipo": "fim", "metricas": motor.last_stats}) + "\n"
 
         return StreamingResponse(gerar(), media_type="application/x-ndjson")
+
+    @app.post("/api/anexos")
+    def receber_anexo(entrada: AnexoEntrada):
+        """Recebe um arquivo (print colado ou escolhido) e guarda em data/anexos."""
+        if len(entrada.dados_base64) > 28_000_000:  # ~20 MB de arquivo
+            raise HTTPException(status_code=413, detail="Arquivo maior que 20 MB")
+        return modulo_anexos.salvar(entrada.nome, entrada.dados_base64)
 
     @app.post("/api/voz")
     async def ouvir_uma_fala():

@@ -8,6 +8,10 @@ const enviarEl = document.getElementById("enviar");
 const falarEl = document.getElementById("falar");
 const tituloEl = document.getElementById("titulo-atual");
 const vozEl = document.getElementById("voz");
+const anexarEl = document.getElementById("anexar");
+const arquivoEl = document.getElementById("arquivo");
+const anexosEl = document.getElementById("anexos");
+let anexosPendentes = []; // arquivos já enviados ao servidor, aguardando a mensagem
 
 let conversaAtual = null; // id da conversa aberta, ou null numa conversa nova
 let respondendo = false;
@@ -31,7 +35,7 @@ async function falarResposta(texto) {
     await pedirJson("/api/falar", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ texto }),
+      body: JSON.stringify({ texto, anexos: anexosDaMensagem }),
     });
   } catch (erro) {
     // Sem voz, a conversa continua em texto.
@@ -315,7 +319,10 @@ function novaConversa() {
 // ---------- Enviar mensagem (com streaming) ----------
 
 async function enviar(texto) {
-  if (respondendo || !texto.trim()) return;
+  if (respondendo || (!texto.trim() && !anexosPendentes.length)) return;
+  const anexosDaMensagem = anexosPendentes;
+  anexosPendentes = [];
+  desenharAnexos();
   respondendo = true;
   enviarEl.disabled = true;
 
@@ -325,7 +332,11 @@ async function enviar(texto) {
       conversaAtual = conversa.id;
     }
 
-    desenharMensagemUsuario(texto);
+    desenharMensagemUsuario(
+      texto + (anexosDaMensagem.length
+        ? "\n📎 " + anexosDaMensagem.map((a) => a.nome).join(", ")
+        : "")
+    );
     const corpo = desenharMensagemEndre("", null, null);
     let respostaCompleta = "";
     let modelo = null;
@@ -334,7 +345,7 @@ async function enviar(texto) {
     const resposta = await fetch(`/api/conversas/${conversaAtual}/mensagens`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ texto }),
+      body: JSON.stringify({ texto, anexos: anexosDaMensagem }),
     });
     if (!resposta.ok) throw new Error(`Erro ${resposta.status} ao enviar`);
 
@@ -521,3 +532,73 @@ async function mostrarAcoesPendentes() {
   }
   if (dados.acoes.length) rolarParaBaixo();
 }
+
+
+// ---------- Anexos: botão, colar print e arrastar ----------
+
+function desenharAnexos() {
+  anexosEl.textContent = "";
+  anexosPendentes.forEach((anexo, indice) => {
+    const chip = document.createElement("span");
+    chip.className = "chip-anexo";
+    if (anexo.previa) {
+      const img = document.createElement("img");
+      img.src = anexo.previa;
+      chip.appendChild(img);
+    }
+    chip.appendChild(document.createTextNode(anexo.nome));
+    const tirar = document.createElement("button");
+    tirar.type = "button";
+    tirar.textContent = "✕";
+    tirar.title = "Tirar anexo";
+    tirar.addEventListener("click", () => {
+      anexosPendentes.splice(indice, 1);
+      desenharAnexos();
+    });
+    chip.appendChild(tirar);
+    anexosEl.appendChild(chip);
+  });
+}
+
+async function anexarArquivo(arquivo) {
+  const dados = await arquivo.arrayBuffer();
+  let binario = "";
+  const bytes = new Uint8Array(dados);
+  for (let i = 0; i < bytes.length; i += 32768) {
+    binario += String.fromCharCode.apply(null, bytes.subarray(i, i + 32768));
+  }
+  const salvo = await pedirJson("/api/anexos", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ nome: arquivo.name, dados_base64: btoa(binario) }),
+  });
+  if (arquivo.type.startsWith("image/")) {
+    salvo.previa = URL.createObjectURL(arquivo);
+  }
+  anexosPendentes.push(salvo);
+  desenharAnexos();
+  entradaEl.focus();
+}
+
+anexarEl.addEventListener("click", () => arquivoEl.click());
+arquivoEl.addEventListener("change", () => {
+  for (const arquivo of arquivoEl.files) anexarArquivo(arquivo);
+  arquivoEl.value = "";
+});
+
+// Colar um print (Ctrl+V) direto na caixa de mensagem.
+entradaEl.addEventListener("paste", (evento) => {
+  for (const item of evento.clipboardData.items) {
+    if (item.kind === "file") {
+      evento.preventDefault();
+      anexarArquivo(item.getAsFile());
+    }
+  }
+});
+
+// Arrastar arquivos para a janela.
+document.addEventListener("dragover", (evento) => evento.preventDefault());
+document.addEventListener("drop", (evento) => {
+  evento.preventDefault();
+  for (const arquivo of evento.dataTransfer.files) anexarArquivo(arquivo);
+});

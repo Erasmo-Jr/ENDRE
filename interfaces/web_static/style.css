@@ -343,3 +343,36 @@ body {
 .acao-botoes .confirmar { background: #2563eb; color: #fff; }
 .acao-botoes .recusar { background: #2c323c; color: #e9ebee; }
 .acao-botoes button:disabled { opacity: 0.5; cursor: default; }
+
+/* ---------- Anexos ---------- */
+#coluna-entrada { flex: 1; display: flex; flex-direction: column; }
+#anexos { display: flex; flex-wrap: wrap; gap: 6px; }
+#anexos:not(:empty) { padding: 4px 0 8px; }
+.chip-anexo {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: #1a1d22;
+  border: 1px solid #3a414d;
+  border-radius: 10px;
+  padding: 4px 8px;
+  font-size: 13px;
+  color: #b3b8c0;
+}
+.chip-anexo img { height: 34px; border-radius: 6px; }
+.chip-anexo button {
+  background: none;
+  border: none;
+  color: #959ca6;
+  cursor: pointer;
+  font-size: 13px;
+  padding: 0;
+}
+#anexar {
+  background: none;
+  border: none;
+  font-size: 19px;
+  cursor: pointer;
+  padding: 6px 4px;
+  align-self: flex-end;
+}

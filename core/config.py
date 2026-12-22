@@ -91,3 +91,4 @@ BUSCA_TIMEOUT_S = 10  # segundos esperando a busca antes de desistir
 CIDADE = "Contagem, MG"  # cidade do Erasmo, para clima e buscas locais
 LOCALIZACAO_ATIVA = True  # cidade aproximada pelo IP (sem GPS), com cache de 1 dia
 FERRAMENTAS_ATIVAS = True  # ele pode olhar arquivos e o Git (só leitura)
+MODELO_VISAO = "qwen2.5vl:7b"  # enxerga prints e imagens (ollama pull qwen2.5vl:7b)
