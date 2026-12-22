@@ -68,7 +68,9 @@ def main():
     )
     from core import preferencias
 
-    if "--minimizado" in sys.argv or preferencias.ler().get("iniciar_minimizado", True):
+    # Minimizado só na abertura pelo Windows (--minimizado) e se a opção
+    # estiver ligada; clique manual abre a janela na tela.
+    if "--minimizado" in sys.argv and preferencias.ler().get("iniciar_minimizado", True):
         janela.events.loaded += lambda: (time.sleep(1), janela.minimize())
     try:
         webview.start(icon="endre.ico")
