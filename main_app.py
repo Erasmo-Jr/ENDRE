@@ -32,7 +32,8 @@ def iniciar_servidor():
         return None  # já tinha um main_web.py rodando: reaproveita
 
     config = uvicorn.Config(
-        "interfaces.web:app", host="127.0.0.1", port=8000, log_level="warning"
+        "interfaces.web:app", host="127.0.0.1", port=8000, log_level="warning",
+        log_config=None,  # sem console (pythonw) o uvicorn quebra no log
     )
     servidor = uvicorn.Server(config)
     fio = threading.Thread(target=servidor.run, daemon=True)
