@@ -49,7 +49,13 @@ async function falarResposta(texto) {
 
 async function pedirJson(url, opcoes) {
   const resposta = await fetch(url, opcoes);
-  if (!resposta.ok) throw new Error(`Erro ${resposta.status} em ${url}`);
+  if (!resposta.ok) {
+    let detalhe = "";
+    try {
+      detalhe = (await resposta.json()).detail || "";
+    } catch (erro) {}
+    throw new Error(detalhe || `Erro ${resposta.status} em ${url}`);
+  }
   return resposta.json();
 }
 
