@@ -376,3 +376,11 @@ body {
   padding: 6px 4px;
   align-self: flex-end;
 }
+
+.miniatura-anexo {
+  display: block;
+  max-width: 320px;
+  max-height: 240px;
+  border-radius: 12px;
+  margin-bottom: 8px;
+}

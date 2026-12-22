@@ -147,7 +147,7 @@ def create_app(engine=None, ouvido=None, conversas=None, boca=None):
         for anexo in entrada.anexos:
             if anexo.get("eh_imagem"):
                 imagens.append(anexo["caminho"])
-                partes_anexo.append(f"📎 {anexo['nome']} (imagem)")
+                partes_anexo.append(f"📎 {anexo['nome']} (imagem) [arquivo:{Path(anexo['caminho']).name}]")
             else:
                 conteudo = modulo_anexos.extrair_texto(anexo["caminho"])
                 partes_anexo.append(f"📎 {anexo['nome']}:\n{conteudo}")
@@ -185,6 +185,14 @@ def create_app(engine=None, ouvido=None, conversas=None, boca=None):
         if len(entrada.dados_base64) > 28_000_000:  # ~20 MB de arquivo
             raise HTTPException(status_code=413, detail="Arquivo maior que 20 MB")
         return modulo_anexos.salvar(entrada.nome, entrada.dados_base64)
+
+    @app.get("/api/anexos/arquivo/{nome}")
+    def servir_anexo(nome: str):
+        """Serve um anexo salvo, para a miniatura aparecer na conversa."""
+        caminho = modulo_anexos.PASTA_ANEXOS / Path(nome).name
+        if not caminho.is_file():
+            raise HTTPException(status_code=404, detail="Anexo não encontrado")
+        return FileResponse(caminho)
 
     @app.post("/api/voz")
     async def ouvir_uma_fala():

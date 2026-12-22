@@ -211,16 +211,40 @@ function esconderBoasVindas() {
   if (boasVindas) boasVindas.remove();
 }
 
-function desenharMensagemUsuario(texto) {
+function desenharMensagemUsuario(texto, anexos = []) {
   esconderBoasVindas();
   const caixa = document.createElement("div");
   caixa.className = "mensagem usuario";
   const balao = document.createElement("div");
   balao.className = "balao";
-  balao.textContent = texto;
+
+  // Miniaturas dos anexos (print colado, imagem escolhida).
+  for (const anexo of anexos) {
+    if (anexo.eh_imagem) {
+      const img = document.createElement("img");
+      img.className = "miniatura-anexo";
+      img.src = anexo.previa || `/api/anexos/arquivo/${encodeURIComponent(anexo.arquivo)}`;
+      img.title = anexo.nome;
+      balao.appendChild(img);
+    }
+  }
+  const textoLimpo = texto.replace(/\[arquivo:[^\]]+\]/g, "").trim();
+  if (textoLimpo) balao.appendChild(document.createTextNode(textoLimpo));
+
   caixa.appendChild(balao);
   mensagensEl.appendChild(caixa);
   rolarParaBaixo();
+}
+
+// No histórico, os anexos vêm anotados no texto: 📎 nome (imagem) [arquivo:...]
+function anexosDoHistorico(conteudo) {
+  const anexos = [];
+  const padrao = /📎 (.+?) \(imagem\) \[arquivo:([^\]]+)\]/g;
+  let achado;
+  while ((achado = padrao.exec(conteudo)) !== null) {
+    anexos.push({ nome: achado[1], arquivo: achado[2], eh_imagem: true });
+  }
+  return anexos;
 }
 
 function desenharMensagemEndre(texto, modelo, metricas) {
@@ -296,7 +320,8 @@ async function abrirConversa(id) {
   tituloEl.textContent = conversa.titulo;
   mensagensEl.textContent = "";
   for (const mensagem of conversa.mensagens) {
-    if (mensagem.papel === "user") desenharMensagemUsuario(mensagem.conteudo);
+    if (mensagem.papel === "user")
+      desenharMensagemUsuario(mensagem.conteudo, anexosDoHistorico(mensagem.conteudo));
     else desenharMensagemEndre(mensagem.conteudo, mensagem.modelo, null);
   }
   document.getElementById("barra-lateral").classList.remove("aberta");
@@ -335,7 +360,8 @@ async function enviar(texto) {
     desenharMensagemUsuario(
       texto + (anexosDaMensagem.length
         ? "\n📎 " + anexosDaMensagem.map((a) => a.nome).join(", ")
-        : "")
+        : ""),
+      anexosDaMensagem
     );
     const corpo = desenharMensagemEndre("", null, null);
     let respostaCompleta = "";

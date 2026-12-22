@@ -35,7 +35,7 @@ class Engine:
         Com imagens anexadas, quem responde é o modelo de visão.
         """
         if imagens:
-            model, route = config.MODELO_VISAO, "visao"
+            model, route = config.MODELO_VISAO, {"rota": "visao"}
         else:
             model, route = choose_model(prompt)
         keep_alive = (
