@@ -170,7 +170,7 @@ Com o ambiente virtual ativado, dentro da pasta do projeto:
 
 Na primeira abertura, o modelo leve, o ouvido e a voz aquecem em segundo plano — pode levar alguns segundos até ficar tudo pronto.
 
-No Windows, para ele nascer sozinho minimizado ao ligar o PC: `python instalar_autostart.py` (a opção **Iniciar minimizado** fica em configurações → Voz; clique manual sempre abre a janela na tela). Para gerar o executável: `pip install pyinstaller pystray` e `python gerar_exe.py` — sai em `dist/ENDRE.exe`, com a bola azul de ícone, sem console e com ícone na bandeja. Feche o ENDRE antes de gerar de novo, senão o Windows bloqueia sobrescrever o .exe em uso. O .exe usa a mesma pasta do projeto para `data/`, `logs/` e `modelos/` (`core/caminhos.py`), então conversas, memória, permissões e a conta do Google são as mesmas do modo Python.
+No Windows, para ele nascer sozinho minimizado ao ligar o PC: `python instalar_autostart.py` (a opção **Iniciar minimizado** fica em configurações → Voz; clique manual sempre abre a janela na tela). Para gerar o executável: `pip install pyinstaller pystray` e `python gerar_exe.py` — sai em `dist/ENDRE.exe`, com a bola azul de ícone, sem console e com ícone na bandeja. Feche o ENDRE antes de gerar de novo, senão o Windows bloqueia sobrescrever o .exe em uso. O .exe usa a mesma pasta do projeto para `data/`, `logs/` e `modelos/` (`core/caminhos.py`), então conversas, memória, permissões e a conta do Google são as mesmas do modo Python. Para um atalho na área de trabalho com a bola azul: `python criar_atalho.py`.
 
 ### 6. Usando no dia a dia
 
