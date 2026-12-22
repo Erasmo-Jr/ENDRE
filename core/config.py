@@ -107,7 +107,9 @@ def _remoto():
     from pathlib import Path
 
     try:
-        dados = json.loads((Path(__file__).parent.parent / "data" / "remoto.json").read_text(encoding="utf-8"))
+        from .caminhos import RAIZ
+
+        dados = json.loads((RAIZ / "data" / "remoto.json").read_text(encoding="utf-8"))
         return bool(dados.get("ativo")), dados.get("token", "")
     except Exception:
         return False, ""
