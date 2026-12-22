@@ -7,8 +7,11 @@ PASTA = Path(__file__).resolve().parent.parent / "data"
 ARQUIVO = PASTA / "tela-atual.png"
 
 _PADRAO = re.compile(
-    r"(olha|olhe|vê|ve|veja|mostra|mostre|enxerga|descreve|descreva)"
-    r"[^.?!]{0,20}\b(tela|monitor)\b"
+    r"(olha|olhe|olhadinha|vê|ve|veja|mostra|mostre|enxerga|descreve|descreva|"
+    r"captura|capture|tira|tire|dar|dá|da|faz|faça|pega|pegue|bate)"
+    r"[^.?!]{0,25}\b(tela|monitor|print|captura de tela|screenshot)\b"
+    r"|\b(print|screenshot)\b[^.?!]{0,20}\b(tela|monitor|aí|ai|disso|nisso)\b"
+    r"|dá uma olhadinha|da uma olhadinha"
     r"|o que (tem|está|esta|há) (na|no) (tela|monitor)"
     r"|o que você (está|esta) vendo|o que voce (está|esta) vendo"
 )
