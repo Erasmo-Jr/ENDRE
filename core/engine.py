@@ -336,8 +336,16 @@ class Engine:
                 keep_alive=config.LIGHT_KEEP_ALIVE,
                 options={"num_ctx": 2048},
             )
-            dados = json.loads(resultado["message"]["content"])
-            sugestoes = dados.get("sugestoes") or []
-            return [str(s).strip()[:60] for s in sugestoes if str(s).strip()][:3]
+            conteudo = resultado["message"]["content"]
+            try:
+                dados = json.loads(conteudo)
+                sugestoes = dados.get("sugestoes") or []
+            except Exception:
+                sugestoes = [
+                    linha.strip("-• ").strip()
+                    for linha in conteudo.splitlines() if linha.strip()
+                ]
+            limpas = [str(s).strip()[:60] for s in sugestoes if str(s).strip()][:3]
+            return limpas or ["Explica melhor isso", "Me dá um exemplo prático"]
         except Exception:
-            return []
+            return ["Explica melhor isso", "Me dá um exemplo prático"]
