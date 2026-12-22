@@ -26,11 +26,14 @@ def capturar():
     from PIL import ImageGrab
 
     PASTA.mkdir(exist_ok=True)
-    imagem = ImageGrab.grab()
+    try:
+        imagem = ImageGrab.grab(all_screens=True)  # os dois monitores
+    except TypeError:
+        imagem = ImageGrab.grab()
     # Reduz telas muito grandes para o modelo de visão não engasgar.
-    if imagem.width > 1920:
-        altura = int(imagem.height * 1920 / imagem.width)
-        imagem = imagem.resize((1920, altura))
+    if imagem.width > 2560:
+        altura = int(imagem.height * 2560 / imagem.width)
+        imagem = imagem.resize((2560, altura))
     imagem.save(ARQUIVO)
     return str(ARQUIVO)
 
