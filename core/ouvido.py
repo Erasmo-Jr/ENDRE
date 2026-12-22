@@ -42,6 +42,26 @@ class Ouvido:
             self.modelo = WhisperModel(config.WHISPER_MODEL, device="cpu", compute_type="int8")
             self.dispositivo = "cpu"
         self.ultimo = {}
+        if self.dispositivo == "cuda":
+            self._aquecer()
+
+    def _aquecer(self):
+        """Primeira transcrição na GPU paga o aquecimento do CUDA (~8s medidos).
+
+        Paga essa conta já na abertura, transcrevendo 1s de áudio sintético,
+        para a primeira fala de verdade já sair em décimos de segundo.
+        """
+        try:
+            tempo = np.arange(config.AUDIO_SAMPLE_RATE, dtype=np.float32)
+            audio = 0.1 * np.sin(2 * np.pi * 220 * tempo / config.AUDIO_SAMPLE_RATE)
+            segmentos, _ = self.modelo.transcribe(
+                audio.astype(np.float32),
+                language="pt",
+                beam_size=config.WHISPER_BEAM_SIZE,
+            )
+            list(segmentos)  # consome o gerador: é aqui que a GPU trabalha
+        except Exception:
+            pass  # aquecimento é otimização; se falhar, a primeira fala paga
 
     def escutar(self):
         """Fica ouvindo até alguém falar e devolve o áudio da fala (array de floats)."""

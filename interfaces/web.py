@@ -35,14 +35,17 @@ class TituloEntrada(BaseModel):
 def create_app(engine=None, ouvido=None, conversas=None):
     """Cria o app. Os parâmetros são para teste, com objetos falsos.
 
-    Sem passar nada, o Engine e o Ouvido de verdade só são criados quando
-    usados pela primeira vez — assim abrir a página não carrega o Whisper
-    à toa, e o modelo leve aquece em segundo plano.
+    Sem passar nada, o Engine só é criado no primeiro uso e o modelo leve
+    aquece em segundo plano. O Ouvido também carrega em segundo plano já na
+    abertura: na GPU, a primeira transcrição paga ~8s de aquecimento do
+    CUDA, e é melhor pagar isso enquanto a página abre do que na primeira
+    vez que o Erasmo clicar em Falar.
     """
     app = FastAPI(title="ENDRE")
     banco = conversas or Conversas()
     estado = {"engine": engine, "ouvido": ouvido}
     trava = threading.Lock()  # uma resposta por vez, como nas outras interfaces
+    trava_ouvido = threading.Lock()  # o pré-carregamento e o clique não criam dois
 
     def pegar_engine():
         if estado["engine"] is None:
@@ -53,11 +56,15 @@ def create_app(engine=None, ouvido=None, conversas=None):
         return estado["engine"]
 
     def pegar_ouvido():
-        if estado["ouvido"] is None:
-            from core.ouvido import Ouvido
+        with trava_ouvido:
+            if estado["ouvido"] is None:
+                from core.ouvido import Ouvido
 
-            estado["ouvido"] = Ouvido()
+                estado["ouvido"] = Ouvido()
         return estado["ouvido"]
+
+    if ouvido is None:
+        threading.Thread(target=pegar_ouvido, daemon=True).start()
 
     @app.get("/")
     def pagina():
