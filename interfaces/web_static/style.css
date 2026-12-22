@@ -727,3 +727,13 @@ body { background: #1c1c1e; font-size: 15px; }
 /* A cara do ENDRE */
 #cara { width: 34px; height: 34px; vertical-align: middle; margin-right: 8px; }
 #cara-grande { width: 150px; height: 150px; display: block; margin: 0 auto 10px; }
+
+/* Perfil do Erasmo no pé da lateral, como o do Muse */
+#perfil {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 14px; border-top: 1px solid #26262b; margin-top: auto;
+}
+#perfil img { width: 34px; height: 34px; border-radius: 999px; object-fit: cover; }
+#perfil span { font-weight: 600; font-size: 14px; }
+#barra-lateral { display: flex; flex-direction: column; }
+#lista-conversas { flex: 1; overflow-y: auto; }
