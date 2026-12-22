@@ -12,7 +12,7 @@ A ideia central é a **otimização**: em vez de usar um modelo grande para tudo
 
 ```mermaid
 flowchart LR
-    U[Você] --> CLI[Interface CLI]
+    U[Você] --> CLI[Interface CLI / Voz]
     CLI --> E[Engine]
     E --> R{Roteador}
     R -->|pedido simples| L["qwen2.5:3b<br/>sempre na VRAM"]
@@ -23,6 +23,7 @@ flowchart LR
 - **Roteador:** o modelo leve classifica o pedido como simples ou complexa. Pedidos muito longos vão direto ao modelo pesado e, se a classificação falhar, entram as palavras-chave como plano B.
 - **Engine:** mantém o histórico da conversa, responde em streaming e mede o tempo de cada resposta.
 - **Interface:** separada do núcleo, para que voz, API e app Android sejam apenas novas interfaces usando o mesmo `core`.
+- **Ouvido:** escuta o microfone, detecta o início e o fim da fala e transcreve com o Whisper rodando localmente na CPU. Um filtro de confiança descarta ruídos e textos inventados pelo reconhecimento de fala.
 
 ## O que já funciona
 
@@ -35,6 +36,8 @@ flowchart LR
 - [x] Roteador inteligente: o modelo leve classifica a dificuldade do pedido
 - [x] Aquecimento do modelo leve ao iniciar
 - [x] Scripts para avaliar o roteador e comparar as respostas dos modelos
+- [x] Ouvido: fala para texto com Whisper `small` na CPU, com filtro contra ruído e invenção
+- [x] Conversa por voz de ponta a ponta (`main_voz.py`), ainda respondendo em texto; encerra falando "sair" ou com Ctrl+C
 
 ## Resultados medidos
 
@@ -56,6 +59,18 @@ Em 25 pedidos classificados por mim (o gabarito indica se o modelo leve basta ou
 
 Todos os erros do roteador inteligente mandaram pedidos simples ao modelo pesado (custa tempo, não qualidade). O método de palavras-chave errou nos dois sentidos, e quatro vezes mandou pedidos difíceis ao modelo leve.
 
+### Voz de ponta a ponta (22/12/2026)
+
+Teste com três pedidos falados, um de cada tipo:
+
+| Pedido | Transcrição | Modelo escolhido | Tempo de resposta |
+|---|---|---|---|
+| Conversa curta ("tudo bem com você hoje?") | 1,61 s, fiel | qwen2.5:3b | 0,13 s |
+| Explicação técnica (lista x tupla no Python) | 1,86 s, fiel | qwen2.5:14b | 7,49 s (2,56 s foi a carga do modelo) |
+| Pedido de código (função de números pares) | 1,91 s, com um erro ("derrove" em vez de "devolve") | qwen2.5:14b | 1,9 s |
+
+O roteador acertou os três casos. O erro de transcrição não atrapalhou: o prompt do sistema avisa o modelo de que a mensagem pode vir de reconhecimento de voz e pede para interpretar pela intenção. Por isso, por enquanto fica o Whisper `small` — o `medium` transcreveria um pouco melhor, mas deixaria a resposta mais lenta para corrigir erros que não estão atrapalhando. A transcrição leva de 1,6 a 1,9 s; reduzir essa latência é um dos próximos passos.
+
 ## Como rodar
 
 Requisitos: Python 3.12 e [Ollama](https://ollama.com) instalado.
@@ -73,6 +88,8 @@ ollama pull qwen2.5:14b
 python main.py
 ```
 
+Para conversar por voz (precisa de microfone), rode `python main_voz.py` em vez do `main.py`.
+
 O modelo pesado precisa de cerca de 10 GB de VRAM. Em placas menores, troque os modelos em `core/config.py`.
 
 ## Estrutura do projeto
@@ -83,18 +100,22 @@ ENDRE/
 │   ├── config.py    # modelos, keep_alive, contexto, prompt do sistema
 │   ├── router.py    # escolhe o modelo leve ou o pesado
 │   ├── engine.py    # histórico, chamada ao Ollama e métricas
+│   ├── ouvido.py    # microfone + transcrição com Whisper
 │   └── logger.py    # grava o log local
 ├── interfaces/
-│   └── cli.py       # interface de texto no terminal
-├── main.py
+│   ├── cli.py       # interface de texto no terminal
+│   └── voz.py       # interface de voz (escuta, transcreve, pergunta)
+├── main.py          # entrada da interface de texto
+├── main_voz.py      # entrada da interface de voz
 ├── avaliar_roteador.py  # mede o acerto do roteador contra um gabarito
 ├── comparar_modelos.py  # mostra as respostas dos dois modelos lado a lado
+├── testar_ouvido.py     # testa só a escuta e a transcrição
 └── requirements.txt
 ```
 
 ## Próximos passos
 
-- [ ] Voz: palavra de ativação, fala para texto e resposta falada
+- [ ] Voz: reduzir a latência, palavra de ativação e resposta falada
 - [ ] "ENDRE vê minha tela" para ajudar a entender código e erros
 - [ ] Ferramentas para controlar o PC, sempre com confirmação e log
 - [ ] API local (FastAPI) para outros clientes
