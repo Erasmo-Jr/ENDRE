@@ -326,7 +326,7 @@ class Engine:
                     "content": (
                         "O Erasmo pediu: " + pedido[:400] + "\n"
                         "Você respondeu: " + resposta[:800] + "\n\n"
-                        "Sugira de 2 a 3 próximos passos curtos que ele poderia "
+                        "Sugira de 2 a 3 próximos passos BEM curtos (no máximo 5 palavras, frase completa) que ele poderia "
                         "pedir agora, escritos como ele falaria (ex.: \"Atualizar "
                         "o README\", \"Explica melhor isso\"). Responda só JSON: "
                         '{"sugestoes": ["...", "..."]}'
@@ -346,7 +346,7 @@ class Engine:
                     for linha in conteudo.splitlines() if linha.strip()
                 ]
             limpas = [str(s).strip()[:60] for s in sugestoes if str(s).strip()][:3]
-            return limpas or ["Explica melhor isso", "Me dá um exemplo prático"]
+            return [s for s in limpas if len(s.split()) <= 7] or ["Explica melhor isso", "Me dá um exemplo"]
         except Exception:
             return ["Explica melhor isso", "Me dá um exemplo prático"]
 
