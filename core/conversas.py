@@ -5,6 +5,7 @@ lista de mensagens (suas e do ENDRE), igual ao histórico lateral do
 ChatGPT/Claude. Tudo fica no seu computador; a pasta data/ fica fora do Git.
 """
 
+import re
 import sqlite3
 from datetime import datetime
 from pathlib import Path
