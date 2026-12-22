@@ -1,0 +1,153 @@
+"""Interface web do ENDRE, no estilo ChatGPT/Claude, rodando 100% local.
+
+Um servidor FastAPI na sua máquina serve a página (HTML/CSS/JS em
+web_static/) e conversa com o mesmo núcleo das outras interfaces:
+Engine para responder, Ouvido para o botão de falar e Conversas para
+guardar o histórico em SQLite.
+
+Rode com: python main_web.py  ->  http://127.0.0.1:8000
+"""
+
+import asyncio
+import json
+import threading
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
+
+from core import config
+from core.conversas import Conversas
+
+PASTA_STATIC = Path(__file__).resolve().parent / "web_static"
+
+
+class MensagemEntrada(BaseModel):
+    texto: str
+
+
+class TituloEntrada(BaseModel):
+    titulo: str
+
+
+def create_app(engine=None, ouvido=None, conversas=None):
+    """Cria o app. Os parâmetros são para teste, com objetos falsos.
+
+    Sem passar nada, o Engine e o Ouvido de verdade só são criados quando
+    usados pela primeira vez — assim abrir a página não carrega o Whisper
+    à toa, e o modelo leve aquece em segundo plano.
+    """
+    app = FastAPI(title="ENDRE")
+    banco = conversas or Conversas()
+    estado = {"engine": engine, "ouvido": ouvido}
+    trava = threading.Lock()  # uma resposta por vez, como nas outras interfaces
+
+    def pegar_engine():
+        if estado["engine"] is None:
+            from core.engine import Engine
+
+            estado["engine"] = Engine()
+            threading.Thread(target=estado["engine"].warm_up, daemon=True).start()
+        return estado["engine"]
+
+    def pegar_ouvido():
+        if estado["ouvido"] is None:
+            from core.ouvido import Ouvido
+
+            estado["ouvido"] = Ouvido()
+        return estado["ouvido"]
+
+    @app.get("/")
+    def pagina():
+        return FileResponse(PASTA_STATIC / "index.html")
+
+    @app.get("/api/status")
+    def status():
+        return {
+            "modelo_leve": config.LIGHT_MODEL,
+            "modelo_pesado": config.HEAVY_MODEL,
+        }
+
+    @app.get("/api/conversas")
+    def listar_conversas():
+        return banco.listar()
+
+    @app.post("/api/conversas")
+    def criar_conversa():
+        return banco.criar()
+
+    @app.get("/api/conversas/{conversa_id}")
+    def obter_conversa(conversa_id: int):
+        conversa = banco.obter(conversa_id)
+        if conversa is None:
+            raise HTTPException(status_code=404, detail="Conversa não encontrada")
+        return conversa
+
+    @app.patch("/api/conversas/{conversa_id}")
+    def renomear_conversa(conversa_id: int, entrada: TituloEntrada):
+        if banco.obter(conversa_id) is None:
+            raise HTTPException(status_code=404, detail="Conversa não encontrada")
+        return banco.renomear(conversa_id, entrada.titulo)
+
+    @app.delete("/api/conversas/{conversa_id}")
+    def apagar_conversa(conversa_id: int):
+        banco.apagar(conversa_id)
+        return {"ok": True}
+
+    @app.post("/api/conversas/{conversa_id}/mensagens")
+    def enviar_mensagem(conversa_id: int, entrada: MensagemEntrada):
+        """Responde em streaming: uma linha JSON por pedaço da resposta.
+
+        Linhas: {"tipo": "modelo", ...}, depois vários {"tipo": "trecho", ...}
+        e no fim {"tipo": "fim", "metricas": {...}}. A página vai montando
+        o texto conforme os pedaços chegam, igual ao ChatGPT.
+        """
+        conversa = banco.obter(conversa_id)
+        if conversa is None:
+            raise HTTPException(status_code=404, detail="Conversa não encontrada")
+        texto = entrada.texto.strip()
+        if not texto:
+            raise HTTPException(status_code=422, detail="Mensagem vazia")
+
+        def gerar():
+            with trava:
+                motor = pegar_engine()
+                # Recarrega o histórico desta conversa no Engine, para ele
+                # lembrar do que já foi falado aqui (e só aqui).
+                motor.history = [{"role": "system", "content": config.SYSTEM_PROMPT}] + [
+                    {"role": mensagem["papel"], "content": mensagem["conteudo"]}
+                    for mensagem in conversa["mensagens"]
+                ]
+                banco.adicionar_mensagem(conversa_id, "user", texto)
+
+                modelo, stream = motor.ask(texto)
+                yield json.dumps({"tipo": "modelo", "modelo": modelo}) + "\n"
+
+                resposta = ""
+                for pedaco in stream:
+                    resposta += pedaco
+                    yield json.dumps({"tipo": "trecho", "texto": pedaco}) + "\n"
+
+                banco.adicionar_mensagem(conversa_id, "assistant", resposta, modelo=modelo)
+                yield json.dumps({"tipo": "fim", "metricas": motor.last_stats}) + "\n"
+
+        return StreamingResponse(gerar(), media_type="application/x-ndjson")
+
+    @app.post("/api/voz")
+    async def ouvir_uma_fala():
+        """Botão de falar: escuta uma fala no microfone e devolve o texto."""
+        def escutar_e_transcrever():
+            ouvido_local = pegar_ouvido()
+            audio = ouvido_local.escutar()
+            return ouvido_local.transcrever(audio)
+
+        texto = await asyncio.to_thread(escutar_e_transcrever)
+        return {"texto": texto}
+
+    app.mount("/static", StaticFiles(directory=PASTA_STATIC), name="static")
+    return app
+
+
+app = create_app()

@@ -38,6 +38,7 @@ flowchart LR
 - [x] Scripts para avaliar o roteador e comparar as respostas dos modelos
 - [x] Ouvido: fala para texto com Whisper `small` na CPU, com filtro contra ruído e invenção
 - [x] Conversa por voz de ponta a ponta (`main_voz.py`), ainda respondendo em texto; encerra falando "sair" ou com Ctrl+C
+- [x] Interface web local estilo ChatGPT/Claude (`main_web.py`): barra lateral com conversas salvas em SQLite (`data/endre.db`, fora do Git), resposta em streaming, métricas por resposta e botão de falar pelo microfone
 
 ## Resultados medidos
 
@@ -90,6 +91,8 @@ python main.py
 
 Para conversar por voz (precisa de microfone), rode `python main_voz.py` em vez do `main.py`.
 
+Para usar a interface web, rode `python main_web.py` e abra http://127.0.0.1:8000 no navegador. As conversas ficam salvas em `data/endre.db`, só neste computador.
+
 O modelo pesado precisa de cerca de 10 GB de VRAM. Em placas menores, troque os modelos em `core/config.py`.
 
 ## Estrutura do projeto
@@ -101,12 +104,16 @@ ENDRE/
 │   ├── router.py    # escolhe o modelo leve ou o pesado
 │   ├── engine.py    # histórico, chamada ao Ollama e métricas
 │   ├── ouvido.py    # microfone + transcrição com Whisper
+│   ├── conversas.py # histórico das conversas em SQLite
 │   └── logger.py    # grava o log local
 ├── interfaces/
 │   ├── cli.py       # interface de texto no terminal
-│   └── voz.py       # interface de voz (escuta, transcreve, pergunta)
+│   ├── voz.py       # interface de voz (escuta, transcreve, pergunta)
+│   ├── web.py       # servidor da interface web (FastAPI)
+│   └── web_static/  # página da interface web (HTML, CSS e JS)
 ├── main.py          # entrada da interface de texto
 ├── main_voz.py      # entrada da interface de voz
+├── main_web.py      # entrada da interface web
 ├── avaliar_roteador.py  # mede o acerto do roteador contra um gabarito
 ├── comparar_modelos.py  # mostra as respostas dos dois modelos lado a lado
 ├── testar_ouvido.py     # testa só a escuta e a transcrição
