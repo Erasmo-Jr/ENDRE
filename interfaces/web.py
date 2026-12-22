@@ -182,6 +182,10 @@ def create_app(engine=None, ouvido=None, conversas=None, boca=None):
                     yield json.dumps({"tipo": "trecho", "texto": pedaco}) + "\n"
 
                 banco.adicionar_mensagem(conversa_id, "assistant", resposta, modelo=modelo)
+                if not conversa["mensagens"]:
+                    titulo = motor.gerar_titulo(texto)
+                    if titulo:
+                        banco.renomear(conversa_id, titulo)
                 sugestoes = motor.sugerir_proximos_passos(texto, resposta)
                 yield json.dumps(
                     {"tipo": "fim", "metricas": motor.last_stats, "sugestoes": sugestoes}

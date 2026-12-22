@@ -349,3 +349,28 @@ class Engine:
             return limpas or ["Explica melhor isso", "Me dá um exemplo prático"]
         except Exception:
             return ["Explica melhor isso", "Me dá um exemplo prático"]
+
+
+    def gerar_titulo(self, pedido):
+        """Título pelo assunto, não pelas primeiras palavras. Ex.: Dúvidas sobre API."""
+        try:
+            resultado = ollama.chat(
+                model=config.LIGHT_MODEL,
+                messages=[{
+                    "role": "user",
+                    "content": (
+                        "Dê um título curto (2 a 5 palavras) pelo ASSUNTO desta "
+                        "mensagem, como numa lista de conversas. Exemplos: "
+                        "\"me explica o que é uma API\" -> Dúvidas sobre API; "
+                        "\"abre o youtube\" -> Abrir YouTube; \"como está o "
+                        "clima?\" -> Clima em Contagem. Responda só o título, "
+                        "sem aspas.\n\nMensagem: " + pedido[:300]
+                    ),
+                }],
+                keep_alive=config.LIGHT_KEEP_ALIVE,
+                options={"num_ctx": 1024},
+            )
+            titulo = resultado["message"]["content"].strip().strip('"').splitlines()[0]
+            return titulo[:48] if titulo else None
+        except Exception:
+            return None
