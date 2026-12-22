@@ -628,7 +628,14 @@ body { background: #1c1c1e; font-size: 15px; }
 .valor-config { color: #8e8e96; font-size: 13.5px; text-align: right; }
 .texto-config { color: #b9b9c2; }
 @media (max-width: 640px) {
-  .menu-config { width: 150px; }
+  .janela-config { flex-direction: column; height: 94vh; }
+  .menu-config {
+    width: auto; flex-direction: row; flex-wrap: wrap; align-items: center;
+    padding: 14px 12px 8px; border-right: none; border-bottom: 1px solid #2c2c32;
+  }
+  .menu-config h2 { width: 100%; margin: 0 4px 8px; }
+  .aba-config { padding: 7px 10px; font-size: 13.5px; }
+  .conteudo-config { padding: 16px; }
 }
 
 .subtitulo-config { margin: 22px 0 8px; font-size: 14px; color: #b9b9c2; }
