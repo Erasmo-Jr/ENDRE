@@ -112,8 +112,7 @@ def main():
         webview.start(
             icon=str(RAIZ / "endre.ico"),
             gui="edgechromium",
-            private_mode=False,
-            storage_path=str(RAIZ / "data" / "webview"),
+            private_mode=True,
         )
     except TypeError:
         webview.start()
