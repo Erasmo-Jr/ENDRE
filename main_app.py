@@ -109,7 +109,12 @@ def main():
         janela.events.loaded += lambda: (time.sleep(1), janela.minimize())
     _bandeja(janela)
     try:
-        webview.start(icon=str(RAIZ / "endre.ico"))
+        webview.start(
+            icon=str(RAIZ / "endre.ico"),
+            gui="edgechromium",
+            private_mode=False,
+            storage_path=str(RAIZ / "data" / "webview"),
+        )
     except TypeError:
         webview.start()
 
