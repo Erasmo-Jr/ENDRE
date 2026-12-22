@@ -71,7 +71,7 @@ class Ouvido:
         segmentos, _ = self.modelo.transcribe(
             audio,
             language="pt",
-            beam_size=5,
+            beam_size=config.WHISPER_BEAM_SIZE,
             initial_prompt=config.WHISPER_PROMPT,
             vad_filter=True,
         )
