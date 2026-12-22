@@ -23,7 +23,7 @@ class Engine:
                 model=config.LIGHT_MODEL,
                 messages=[],
                 keep_alive=config.LIGHT_KEEP_ALIVE,
-                options={"num_ctx": config.NUM_CTX},
+                options={"num_ctx": config.NUM_CTX, "repeat_penalty": 1.15, "num_predict": 1024},
             )
         except Exception:
             pass
@@ -101,7 +101,7 @@ class Engine:
                     messages=mensagens,
                     tools=ferramentas.definicoes_ativas(),
                     keep_alive=keep_alive,
-                    options={"num_ctx": config.NUM_CTX},
+                    options={"num_ctx": config.NUM_CTX, "repeat_penalty": 1.15, "num_predict": 1024},
                 )
                 mensagem = resposta["message"]
                 chamadas = mensagem.get("tool_calls") or []
@@ -210,7 +210,7 @@ class Engine:
             messages=mensagens,
             stream=True,
             keep_alive=keep_alive,
-            options={"num_ctx": config.NUM_CTX},
+            options={"num_ctx": config.NUM_CTX, "repeat_penalty": 1.15, "num_predict": 1024},
         )
         return model, self._track(prompt, model, route, stream, start, fontes, busca_s, usadas)
 
@@ -242,7 +242,7 @@ class Engine:
                 ],
                 format="json",
                 keep_alive=keep_alive,
-                options={"num_ctx": config.NUM_CTX},
+                options={"num_ctx": config.NUM_CTX, "repeat_penalty": 1.15, "num_predict": 1024},
             )
             return json.loads(resposta["message"]["content"])
         except Exception:
