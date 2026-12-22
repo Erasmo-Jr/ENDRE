@@ -78,7 +78,11 @@ def create_app(engine=None, ouvido=None, conversas=None, boca=None):
                 estado["ouvido"] = Ouvido()
         return estado["ouvido"]
 
-    if ouvido is None:
+    import sys
+
+    # No .exe, pré-carregar Whisper/Piper (bibliotecas nativas) derruba o
+    # processo; lá eles só carregam quando a voz é usada de verdade.
+    if ouvido is None and not getattr(sys, "frozen", False):
         threading.Thread(target=pegar_ouvido, daemon=True).start()
 
     trava_boca = threading.Lock()
@@ -91,7 +95,7 @@ def create_app(engine=None, ouvido=None, conversas=None, boca=None):
                 estado["boca"] = Boca()
         return estado["boca"]
 
-    if boca is None and config.TTS_ATIVO:
+    if boca is None and config.TTS_ATIVO and not getattr(sys, "frozen", False):
         threading.Thread(target=pegar_boca, daemon=True).start()
 
     @app.get("/")
