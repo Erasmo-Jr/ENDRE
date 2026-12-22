@@ -29,7 +29,9 @@ flowchart LR
 - **Ouvido:** escuta o microfone, detecta o início e o fim da fala e transcreve com o Whisper rodando localmente na GPU (com volta automática para a CPU se algo faltar). Um filtro de confiança descarta ruídos e textos inventados pelo reconhecimento de fala.
 - **Boca:** fala as respostas com o Piper, voz local em português brasileiro (`pt_BR-faber-medium`, baixada uma vez para `modelos/vozes/`, fora do Git). O texto é limpo antes de falar: Markdown sai e bloco de código vira um aviso curto.
 - **Internet:** o prompt do sistema leva a data de hoje e a cidade atual (aproximada pelo IP, com cache de um dia), então ele não acha que está em 2023. Perguntas atuais (clima, preço, notícias, lançamentos) disparam uma busca no DuckDuckGo — Brave como plano B — e a resposta cita as fontes. A busca usa o contexto da conversa: "contagem MG" depois de "como está o clima?" também busca.
-- **Ferramentas:** o modelo pode agir no PC por ferramentas (`core/ferramentas.py`). Leitura é livre: listar pastas, ler arquivos, `git status`/`git log`. Escrita — escrever arquivo, commit e push — só executa depois da minha confirmação num cartão na tela, e tudo fica registrado em `logs/acoes.log`. Arquivos de credencial são recusados até em leitura, e a escrita fica dentro da pasta do projeto. Como o modelo local às vezes *narra* a ação em vez de chamar a ferramenta, o Engine insiste e, se precisar, monta a ação pedindo os argumentos em JSON — a confirmação continua sendo minha.
+- **Ferramentas:** o modelo pode agir no PC por ferramentas (`core/ferramentas.py`). Leitura é livre: listar pastas, ler arquivos, `git status`/`git log` de qualquer projeto meu e os repositórios públicos da minha conta no GitHub. Escrita — escrever arquivo em qualquer projeto meu, commit, push, abrir programa/site, enviar e-mail, criar evento — só executa depois da minha confirmação num cartão na tela (ou com permissão permanente que eu concedo e posso revogar nas configurações), e tudo fica registrado em `logs/acoes.log`. Arquivos de credencial são recusados até em leitura. Como o modelo local às vezes *narra* a ação em vez de chamar a ferramenta, o Engine insiste e, se precisar, monta as ações pedindo os argumentos em JSON — pedido com várias ações (criar + commit + push) gera todos os cartões.
+- **Memória:** conhecimento salvo sobre mim (`core/memoria.py`, em `data/memoria.json`, fora do Git): instruções permanentes e fatos que ele guarda quando digo "lembra que...", valendo em todas as conversas. Dá para ver, excluir e exportar nas configurações.
+- **Palavra de ativação:** escuta local opcional (`core/ativacao.py`): chamar "ENDRE, ..." por voz executa o pedido e a resposta vem falada, sem clicar em nada.
 
 ## O que já funciona
 
@@ -52,6 +54,16 @@ flowchart LR
 - [x] Ferramentas de leitura: listar pastas, ler arquivos e olhar o Git do projeto
 - [x] Anexos: colar print (Ctrl+V), buscar arquivo (📎) ou arrastar para a janela; imagens vão para o modelo de visão `qwen2.5vl:7b` e arquivos de texto/PDF/DOCX têm o conteúdo lido na conversa
 - [x] Ferramentas de escrita com confirmação: escrever arquivo, commit e push, com log de ações — no primeiro teste completo, ele criou o `ideias.txt`, commitou e deu push neste repositório
+- [x] Gmail e Agenda conectados pelo navegador (OAuth), com leitura livre e envio/evento com confirmação
+- [x] Abrir programas e sites conhecidos a pedido, com confirmação
+- [x] Palavra de ativação: chamar "ENDRE" por voz, sem clicar; pedido por voz é respondido por voz
+- [x] Permissões permanentes: confirmar uma vez, permitir sempre ou recusar; revogar e redefinir (com dupla confirmação) nas configurações
+- [x] Interface estilo Claude/Muse: lateral com Criar, Procurar, Projetos, Sua biblioteca, Plugins e Fixados; configurações com menu lateral (Geral, Voz, Conta Google, Permissões, Acesso ao sistema, Memória), sem emoji colorido
+- [x] Acesso ao sistema configurável: interruptor de acesso a arquivos e pastas bloqueadas que ele nunca vê
+- [x] Memória sobre o dono: instruções permanentes, "lembra que...", ver/excluir/exportar
+- [x] Plugins: ligar/desligar grupos de ferramentas (Arquivos, Git, Google, Abrir)
+- [x] Outros projetos: lê, edita, commita e dá push nos projetos vizinhos e lê os repositórios públicos do GitHub — teste completo no `cadastro-fullstack` (criou `notas.txt`, commit `7473750`, push na `main`)
+- [x] Modelo pesado Qwen3 14b testado e reprovado em 22/12/2026; o pesado continua o Qwen2.5 14b
 
 ## Resultados medidos
 
@@ -156,10 +168,11 @@ Na primeira abertura, o modelo leve, o ouvido e a voz aquecem em segundo plano �
 ### 6. Usando no dia a dia
 
 - **Conversar:** digite e aperte Enter (Shift+Enter quebra a linha). As conversas ficam salvas na barra lateral.
-- **Falar:** botão **🎙 Falar** transcreve sua fala para a caixa de mensagem; o botão **Voz desligada/ligada** no topo faz ele falar as respostas.
-- **Anexar:** botão **📎**, colar um print com **Ctrl+V** ou arrastar o arquivo para a janela. Prints e imagens são analisados pelo modelo de visão; textos, código, PDF e DOCX têm o conteúdo lido.
+- **Falar:** o botão **◉** na caixa transcreve sua fala para a mensagem. Nas **configurações (engrenagem) → Voz** ficam os interruptores de chamar por voz ("ENDRE, ...") e de respostas faladas.
+- **Anexar:** botão **＋**, colar um print com **Ctrl+V** ou arrastar o arquivo para a janela. Prints e imagens são analisados pelo modelo de visão; textos, código, PDF e DOCX têm o conteúdo lido.
 - **Perguntas atuais:** clima, preço, notícias e afins ele busca na internet e cita as fontes.
-- **Agir no PC:** peça coisas como "como está o git do projeto?", "lê o README" ou "cria um arquivo notas.txt". Leitura ele faz direto; escrita (arquivo, commit, push) aparece num cartão para você **confirmar ou recusar** antes de executar.
+- **Agir no PC:** peça coisas como "como está o git do projeto?", "lê meu repositório cadastro-fullstack" ou "cria um arquivo notas.txt, depois faz commit e push". Leitura ele faz direto; escrita aparece num cartão para **confirmar, permitir sempre ou recusar** antes de executar.
+- **Memória:** diga "lembra que..." e ele guarda; veja e edite em **configurações → Memória**.
 
 ### 7. Atualizar para a versão mais nova
 
@@ -205,6 +218,13 @@ ENDRE/
 │   ├── localizacao.py # cidade aproximada pelo IP, com cache diário
 │   ├── ferramentas.py # ações no PC e no Git, com confirmação
 │   ├── anexos.py    # arquivos anexados: prints, textos, PDF e DOCX
+│   ├── ativacao.py  # palavra de ativação: chamar ENDRE por voz
+│   ├── permissoes.py # permissões permanentes (data/permissoes.json)
+│   ├── memoria.py   # conhecimento salvo sobre o dono (data/memoria.json)
+│   ├── acesso.py    # acesso a arquivos e pastas bloqueadas
+│   ├── plugins.py   # grupos de ferramentas ligáveis/desligáveis
+│   ├── github_conta.py # leitura dos repositórios públicos no GitHub
+│   ├── google_contas.py # Gmail e Agenda (OAuth pelo navegador)
 │   ├── conversas.py # histórico das conversas em SQLite
 │   └── logger.py    # grava o log local
 ├── interfaces/
@@ -231,12 +251,14 @@ ENDRE/
 - Conversas, voz, arquivos e logs ficam só neste computador (`data/`, `logs/` e `modelos/` estão fora do Git).
 - A busca na internet só acontece em perguntas atuais, e só a consulta sai do PC. Dá para desligar com `BUSCA_ATIVA = False` em `core/config.py`.
 - A localização é só a cidade aproximada do IP — sem GPS, sem endereço, sem histórico — consultada uma vez por dia e guardada em cache local. Dá para desligar com `LOCALIZACAO_ATIVA = False`.
-- Ferramentas de escrita nunca executam sem confirmação na tela, e cada ação confirmada vai para `logs/acoes.log`.
+- Ferramentas de escrita nunca executam sem confirmação na tela — salvo permissão permanente concedida pelo dono, revogável nas configurações — e cada ação vai para `logs/acoes.log`.
+- Memória, permissões, acesso, plugins e token do Google ficam em `data/`, fora do Git. Pastas bloqueadas nas configurações nunca são lidas nem escritas.
+- A escuta da palavra de ativação é 100% local (Whisper) e desligada por padrão; nada é gravado nem enviado.
 
 ## Gmail e Agenda
 
-Login pelo navegador, como nos outros assistentes: botão **📧 Google** no
-topo do aplicativo → **Entrar com o Google pelo navegador**. Para isso o
+Login pelo navegador, como nos outros assistentes: **engrenagem →
+Conta Google → Conectar → Entrar com o Google pelo navegador**. Para isso o
 ENDRE precisa estar registrado uma vez no Google Cloud (projeto ENDRE,
 Gmail API e Google Calendar API ativadas, tela de consentimento externa com
 o dono como usuário de teste, cliente OAuth "Aplicativo para computador"
@@ -249,12 +271,12 @@ autorização expira em 7 dias: é só clicar no botão e autorizar de novo.
 
 ## Próximos passos
 
-- [ ] Voz: palavra de ativação; falar frase por frase durante a geração
-- [ ] "ENDRE vê minha tela" para ajudar a entender código e erros
-- [ ] Abrir programas e sites a pedido
+- [ ] "ENDRE vê minha tela" para ajudar a entender código e erros (captura só quando pedido, sem guardar a imagem)
+- [ ] Falar frase por frase durante a geração
+- [ ] Interface visual ("a cara do ENDRE"): aparência robótica e ondas sonoras animadas quando ele responde falando
+- [ ] Publicar o app no Google quando o ENDRE estiver pronto (autorização para de expirar em 7 dias)
 - [ ] API local (FastAPI) para outros clientes
-- [ ] App Android como cliente do núcleo no PC
-- [ ] Interface visual ("a cara do ENDRE"): roda em segundo plano, com aparência robótica e ondas sonoras animadas quando ele responde falando
+- [ ] App Android como cliente do núcleo no PC; mini PC sempre ligado
 
 ## Sobre
 
