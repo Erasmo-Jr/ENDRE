@@ -53,20 +53,150 @@ function rolarParaBaixo() {
   mensagensEl.scrollTop = mensagensEl.scrollHeight;
 }
 
-// Transforma blocos ```codigo``` em <pre> e o resto em texto comum.
-// Usa textContent para o texto, então nada do modelo vira HTML de verdade.
+// Renderiza Markdown básico: títulos, negrito, itálico, código, listas,
+// tabelas, citações e links. Tudo é criado com createElement/textContent,
+// então nada do texto do modelo vira HTML de verdade (sem injeção).
+
+function acrescentarInline(elemento, texto) {
+  const padrao =
+    /(\*\*([^*]+)\*\*)|(\*([^*]+)\*)|(`([^`]+)`)|(\[([^\]]+)\]\((https?:\/\/[^)\s]+)\))/g;
+  let ultimo = 0;
+  let achado;
+  while ((achado = padrao.exec(texto)) !== null) {
+    if (achado.index > ultimo) {
+      elemento.appendChild(document.createTextNode(texto.slice(ultimo, achado.index)));
+    }
+    if (achado[2]) {
+      const forte = document.createElement("strong");
+      acrescentarInline(forte, achado[2]);
+      elemento.appendChild(forte);
+    } else if (achado[4]) {
+      const italico = document.createElement("em");
+      acrescentarInline(italico, achado[4]);
+      elemento.appendChild(italico);
+    } else if (achado[6]) {
+      const codigo = document.createElement("code");
+      codigo.className = "inline";
+      codigo.textContent = achado[6];
+      elemento.appendChild(codigo);
+    } else if (achado[8]) {
+      const link = document.createElement("a");
+      link.href = achado[9];
+      link.target = "_blank";
+      link.rel = "noopener";
+      link.textContent = achado[8];
+      elemento.appendChild(link);
+    }
+    ultimo = padrao.lastIndex;
+  }
+  if (ultimo < texto.length) {
+    elemento.appendChild(document.createTextNode(texto.slice(ultimo)));
+  }
+}
+
+function blocoComInline(tag, texto) {
+  const elemento = document.createElement(tag);
+  acrescentarInline(elemento, texto);
+  return elemento;
+}
+
 function preencherTexto(elemento, texto) {
   elemento.textContent = "";
   const partes = texto.split("```");
   partes.forEach((parte, indice) => {
     if (indice % 2 === 1) {
       const pre = document.createElement("pre");
-      const codigo = parte.replace(/^[a-zA-Z]+\n/, ""); // tira o nome da linguagem
-      pre.textContent = codigo.replace(/\n$/, "");
-      elemento.appendChild(pre);
-    } else if (parte) {
-      elemento.appendChild(document.createTextNode(parte));
+      const codigo = parte.replace(/^[a-zA-Z]+\n/, "").replace(/\n$/, "");
+      pre.textContent = codigo;
+      const copiar = document.createElement("button");
+      copiar.className = "copiar";
+      copiar.textContent = "Copiar";
+      copiar.addEventListener("click", () => {
+        navigator.clipboard.writeText(codigo);
+        copiar.textContent = "Copiado!";
+        setTimeout(() => (copiar.textContent = "Copiar"), 1500);
+      });
+      const caixaCodigo = document.createElement("div");
+      caixaCodigo.className = "caixa-codigo";
+      caixaCodigo.appendChild(copiar);
+      caixaCodigo.appendChild(pre);
+      elemento.appendChild(caixaCodigo);
+      return;
     }
+
+    const linhas = parte.split("\n");
+    let lista = null;
+    let paragrafo = [];
+    const fecharParagrafo = () => {
+      if (paragrafo.length) {
+        elemento.appendChild(blocoComInline("p", paragrafo.join(" ")));
+        paragrafo = [];
+      }
+    };
+    const fecharLista = () => {
+      lista = null;
+    };
+
+    for (let i = 0; i < linhas.length; i++) {
+      const linha = linhas[i];
+      const titulo = linha.match(/^(#{1,4})\s+(.*)$/);
+      const itemUl = linha.match(/^\s*[-*]\s+(.*)$/);
+      const itemOl = linha.match(/^\s*\d+[.)]\s+(.*)$/);
+      const citacao = linha.match(/^>\s?(.*)$/);
+      const ehTabela =
+        linha.trim().startsWith("|") &&
+        i + 1 < linhas.length &&
+        /^\|[\s:|-]+\|$/.test(linhas[i + 1].trim());
+
+      if (ehTabela) {
+        fecharParagrafo();
+        fecharLista();
+        const tabela = document.createElement("table");
+        const celulas = (l) =>
+          l.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+        const cabecalho = document.createElement("tr");
+        celulas(linha).forEach((c) => cabecalho.appendChild(blocoComInline("th", c)));
+        tabela.appendChild(cabecalho);
+        i += 2;
+        while (i < linhas.length && linhas[i].trim().startsWith("|")) {
+          const tr = document.createElement("tr");
+          celulas(linhas[i]).forEach((c) => tr.appendChild(blocoComInline("td", c)));
+          tabela.appendChild(tr);
+          i++;
+        }
+        i--;
+        elemento.appendChild(tabela);
+      } else if (titulo) {
+        fecharParagrafo();
+        fecharLista();
+        elemento.appendChild(
+          blocoComInline("h" + Math.min(titulo[1].length + 2, 6), titulo[2])
+        );
+      } else if (itemUl || itemOl) {
+        fecharParagrafo();
+        const tipo = itemUl ? "ul" : "ol";
+        if (!lista || lista.tagName.toLowerCase() !== tipo) {
+          lista = document.createElement(tipo);
+          elemento.appendChild(lista);
+        }
+        lista.appendChild(blocoComInline("li", (itemUl || itemOl)[1]));
+      } else if (citacao) {
+        fecharParagrafo();
+        fecharLista();
+        elemento.appendChild(blocoComInline("blockquote", citacao[1]));
+      } else if (/^\s*---\s*$/.test(linha)) {
+        fecharParagrafo();
+        fecharLista();
+        elemento.appendChild(document.createElement("hr"));
+      } else if (!linha.trim()) {
+        fecharParagrafo();
+        fecharLista();
+      } else {
+        fecharLista();
+        paragrafo.push(linha.trim());
+      }
+    }
+    fecharParagrafo();
   });
 }
 
@@ -100,6 +230,7 @@ function desenharMensagemEndre(texto, modelo, metricas) {
   caixa.appendChild(rotulo);
 
   const corpo = document.createElement("div");
+  corpo.className = "corpo";
   preencherTexto(corpo, texto);
   caixa.appendChild(corpo);
 

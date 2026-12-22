@@ -181,6 +181,53 @@ body {
   font-size: 14px;
 }
 .mensagem code { font-family: Consolas, "Courier New", monospace; }
+.mensagem .corpo { white-space: normal; }
+.mensagem .corpo p { margin: 0 0 10px; }
+.mensagem .corpo h3, .mensagem .corpo h4, .mensagem .corpo h5, .mensagem .corpo h6 {
+  margin: 16px 0 8px;
+  color: #e9ebee;
+}
+.mensagem .corpo ul, .mensagem .corpo ol { margin: 0 0 10px; padding-left: 24px; }
+.mensagem .corpo li { margin-bottom: 4px; }
+.mensagem .corpo blockquote {
+  border-left: 3px solid #2563eb;
+  margin: 0 0 10px;
+  padding: 2px 0 2px 14px;
+  color: #b3b8c0;
+}
+.mensagem .corpo a { color: #5eb1ff; }
+.mensagem .corpo code.inline {
+  background: #2c323c;
+  border-radius: 5px;
+  padding: 1px 6px;
+  font-size: 14px;
+}
+.mensagem .corpo table {
+  border-collapse: collapse;
+  margin: 0 0 12px;
+  font-size: 14.5px;
+}
+.mensagem .corpo th, .mensagem .corpo td {
+  border: 1px solid #3a414d;
+  padding: 6px 12px;
+  text-align: left;
+}
+.mensagem .corpo th { background: #262b33; }
+.mensagem .corpo hr { border: none; border-top: 1px solid #3a414d; margin: 14px 0; }
+.caixa-codigo { position: relative; }
+.caixa-codigo .copiar {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: #2c323c;
+  color: #b3b8c0;
+  border: 1px solid #3a414d;
+  border-radius: 7px;
+  padding: 3px 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.caixa-codigo .copiar:hover { color: #e9ebee; }
 
 /* ---------- Caixa de escrever ---------- */
 #formulario {
