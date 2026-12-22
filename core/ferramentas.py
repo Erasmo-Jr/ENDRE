@@ -83,7 +83,7 @@ DEFINICOES = [
         "type": "function",
         "function": {
             "name": "escrever_arquivo",
-            "description": "Cria ou sobrescreve um arquivo de texto dentro da pasta do projeto ENDRE. Exige confirmação do Erasmo.",
+            "description": "Cria ou sobrescreve um arquivo de texto num projeto do Erasmo (ENDRE ou vizinho, ex.: ../cadastro-fullstack/main.py). Exige confirmação dele.",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -98,11 +98,12 @@ DEFINICOES = [
         "type": "function",
         "function": {
             "name": "git_commit",
-            "description": "Faz commit de todas as alterações do projeto ENDRE. Exige confirmação do Erasmo.",
+            "description": "Faz commit de todas as alterações de um projeto (ENDRE ou vizinho via caminho, ex.: ../cadastro-fullstack). Exige confirmação do Erasmo.",
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "mensagem": {"type": "string", "description": "Mensagem do commit."}
+                    "mensagem": {"type": "string", "description": "Mensagem do commit."},
+                    "caminho": {"type": "string", "description": "Pasta do projeto. Opcional."}
                 },
                 "required": ["mensagem"],
             },
@@ -112,8 +113,8 @@ DEFINICOES = [
         "type": "function",
         "function": {
             "name": "git_push",
-            "description": "Envia os commits do projeto ENDRE para o GitHub. Exige confirmação do Erasmo.",
-            "parameters": {"type": "object", "properties": {}},
+            "description": "Envia os commits de um projeto para o GitHub. Exige confirmação do Erasmo.",
+            "parameters": {"type": "object", "properties": {"caminho": {"type": "string", "description": "Pasta do projeto. Opcional."}}},
         },
     },
     {
@@ -305,23 +306,25 @@ def git_log(quantidade=5, caminho=None):
 
 def escrever_arquivo(caminho, conteudo):
     alvo = _caminho_seguro(caminho)
-    if RAIZ_PROJETO.resolve() not in alvo.parents:
-        return "Escrita permitida só dentro da pasta do projeto ENDRE."
+    pasta_projetos = RAIZ_PROJETO.resolve().parent
+    if pasta_projetos not in alvo.parents:
+        return "Escrita permitida só dentro dos seus projetos (ao lado do ENDRE)."
     if any(parte in alvo.parts for parte in (".git", "data", "logs", "modelos")):
         return "Essa pasta é protegida e não pode ser escrita pelo ENDRE."
     alvo.parent.mkdir(parents=True, exist_ok=True)
     alvo.write_text(conteudo, encoding="utf-8")
-    return f"Arquivo escrito: {alvo.relative_to(RAIZ_PROJETO)} ({len(conteudo)} caracteres)"
+    return f"Arquivo escrito: {alvo.relative_to(pasta_projetos)} ({len(conteudo)} caracteres)"
 
 
-def git_commit(mensagem):
-    _git("add", "-A")
-    return _git("commit", "-m", mensagem)
+def git_commit(mensagem, caminho=None):
+    pasta = _pasta_projeto(caminho)
+    _git("add", "-A", cwd=pasta)
+    return _git("commit", "-m", mensagem, cwd=pasta)
 
 
-def git_push():
+def git_push(caminho=None):
     # Push pode abrir a tela de login do GitHub na primeira vez: espera mais.
-    return _git("push", timeout=180)
+    return _git("push", timeout=180, cwd=_pasta_projeto(caminho))
 
 
 def descrever_acao(nome, argumentos):
@@ -331,9 +334,9 @@ def descrever_acao(nome, argumentos):
         previa = (argumentos.get("conteudo") or "")[:300]
         return f"Escrever o arquivo {argumentos.get('caminho')}:\n{previa}"
     if nome == "git_commit":
-        return f"Fazer commit de tudo com a mensagem: {argumentos.get('mensagem')}"
+        return f"Fazer commit em {argumentos.get('caminho') or 'ENDRE'} com a mensagem: {argumentos.get('mensagem')}"
     if nome == "git_push":
-        return "Enviar os commits para o GitHub (git push)"
+        return f"Enviar os commits de {argumentos.get('caminho') or 'ENDRE'} para o GitHub (git push)"
     if nome == "enviar_email":
         return (
             f"Enviar e-mail para {argumentos.get('para')}\n"
