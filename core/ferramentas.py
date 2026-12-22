@@ -526,3 +526,22 @@ def ferramenta_esperada(texto):
 
 def definicoes_ativas():
     return [d for d in DEFINICOES if plugins.ferramenta_ativa(d["function"]["name"])]
+
+
+def acoes_esperadas(texto):
+    """Todas as ações que o pedido pede, em ordem (ex.: criar + commit + push)."""
+    limpo = texto.lower()
+    acoes = []
+    if any(v in limpo for v in ("cria", "escreve", "salva", "edita", "anota")) and any(
+        alvo in limpo for alvo in ("arquivo", ".txt", ".md", ".py")
+    ):
+        acoes.append("escrever_arquivo")
+    if "commit" in limpo:
+        acoes.append("git_commit")
+    if "push" in limpo or ("github" in limpo and "commit" in limpo):
+        acoes.append("git_push")
+    if not acoes:
+        unica = ferramenta_esperada(texto)
+        if unica:
+            acoes.append(unica)
+    return acoes

@@ -108,11 +108,14 @@ class Engine:
                 if not chamadas:
                     # Pedido de escrita sem chamar ferramenta = ele inventaria
                     # que fez. Insiste até ele chamar de verdade.
-                    esperada = ferramentas.ferramenta_esperada(prompt)
+                    faltando = [
+                        a for a in ferramentas.acoes_esperadas(prompt) if a not in usadas
+                    ]
+                    esperada = faltando[0] if faltando else None
                     if (
                         ferramentas.intencao_de_escrita(prompt)
-                        and esperada not in usadas
-                        and insistencias < 2
+                        and esperada
+                        and insistencias < 3
                     ):
                         insistencias += 1
                         mensagens = mensagens + [
@@ -176,12 +179,9 @@ class Engine:
             # Plano B: se mesmo insistindo ele não chamou a ferramenta certa,
             # o Engine monta a ação pedindo os argumentos em JSON. A ação
             # continua pendente: quem executa é a confirmação do Erasmo.
-            esperada = ferramentas.ferramenta_esperada(prompt)
-            if (
-                ferramentas.intencao_de_escrita(prompt)
-                and esperada
-                and esperada not in usadas
-            ):
+            for esperada in [
+                a for a in ferramentas.acoes_esperadas(prompt) if a not in usadas
+            ] if ferramentas.intencao_de_escrita(prompt) else []:
                 argumentos = self._argumentos_em_json(model, prompt, esperada, keep_alive)
                 if argumentos is not None:
                     self.acoes_pendentes.append(
@@ -218,7 +218,7 @@ class Engine:
         """Pede ao modelo só os argumentos da ação, em JSON puro."""
         formatos = {
             "escrever_arquivo": (
-                '{"caminho": "nome-do-arquivo.txt", "conteudo": "conteúdo completo"}'
+                '{"caminho": "../nome-do-projeto/arquivo.txt", "conteudo": "conteúdo completo"}'
             ),
             "git_commit": '{"mensagem": "mensagem do commit"}',
             "git_push": "{}",
