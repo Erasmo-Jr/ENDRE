@@ -98,3 +98,9 @@ CIDADE = "Contagem, MG"  # cidade do Erasmo, para clima e buscas locais
 LOCALIZACAO_ATIVA = True  # cidade aproximada pelo IP (sem GPS), com cache de 1 dia
 FERRAMENTAS_ATIVAS = True  # ele pode olhar arquivos e o Git (só leitura)
 MODELO_VISAO = "qwen2.5vl:7b"  # enxerga prints e imagens (ollama pull qwen2.5vl:7b)
+
+# Acesso de outros aparelhos (celular/Android depois): só pela rede privada
+# (Tailscale), nunca direto na internet. Com token definido, pedidos de fora
+# do próprio PC precisam mandar o cabeçalho X-Endre-Token.
+ACESSO_REMOTO = False   # True escuta também na rede local/Tailscale
+TOKEN_REMOTO = ""       # invente uma senha longa; vazio = sem acesso remoto

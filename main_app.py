@@ -65,7 +65,7 @@ def iniciar_servidor():
     from interfaces.web import app
 
     config = uvicorn.Config(
-        app, host="127.0.0.1", port=8000, log_level="warning",
+        app, host="0.0.0.0" if __import__("core.config", fromlist=["x"]).ACESSO_REMOTO else "127.0.0.1", port=8000, log_level="warning",
         log_config=None,  # sem console (pythonw) o uvicorn quebra no log
     )
     servidor = uvicorn.Server(config)

@@ -57,6 +57,17 @@ def create_app(engine=None, ouvido=None, conversas=None, boca=None):
     vez que o Erasmo clicar em Falar.
     """
     app = FastAPI(title="ENDRE")
+
+    @app.middleware("http")
+    async def _token_remoto(pedido, chamar):
+        # Do próprio PC entra direto; de outro aparelho, só com o token.
+        from fastapi.responses import JSONResponse
+
+        cliente = pedido.client.host if pedido.client else ""
+        if cliente not in ("127.0.0.1", "::1", "testclient"):
+            if not config.TOKEN_REMOTO or pedido.headers.get("x-endre-token") != config.TOKEN_REMOTO:
+                return JSONResponse({"detail": "Token inválido"}, status_code=401)
+        return await chamar(pedido)
     def _migalha(texto):
         from datetime import datetime
 
