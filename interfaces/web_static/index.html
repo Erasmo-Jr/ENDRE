@@ -4,12 +4,20 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ENDRE</title>
-  <link rel="stylesheet" href="/static/style.css?v=memoria1">
+  <link rel="stylesheet" href="/static/style.css?v=abas1">
 </head>
 <body>
   <aside id="barra-lateral">
     <div class="logo">ENDRE</div>
-    <button id="nova-conversa" type="button">+ Nova conversa</button>
+    <nav class="menu-lateral">
+      <button id="nova-conversa" type="button">＋&nbsp; Criar</button>
+      <button id="menu-procurar" type="button">⌕&nbsp; Procurar</button>
+      <button id="menu-projetos" type="button">▤&nbsp; Projetos</button>
+      <button id="menu-biblioteca" type="button">▦&nbsp; Sua biblioteca</button>
+      <button id="menu-plugins" type="button">◇&nbsp; Plugins</button>
+    </nav>
+    <input id="busca-conversas" type="search" placeholder="Procurar conversa…" hidden>
+    <div id="projetos-lista" hidden></div>
     <nav id="lista-conversas" aria-label="Conversas"></nav>
     <footer id="status-modelos">carregando modelos…</footer>
   </aside>
@@ -182,6 +190,15 @@
       </section>
     </div>
   </div>
-  <script src="/static/app.js?v=memoria1"></script>
+  <div id="painel-abas" hidden>
+    <div class="cartao-google">
+      <h2 id="abas-titulo"></h2>
+      <div id="abas-corpo"></div>
+      <div class="acao-botoes">
+        <button id="abas-fechar" class="recusar" type="button">Fechar</button>
+      </div>
+    </div>
+  </div>
+  <script src="/static/app.js?v=abas1"></script>
 </body>
 </html>

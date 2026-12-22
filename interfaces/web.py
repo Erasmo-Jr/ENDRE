@@ -346,6 +346,30 @@ def create_app(engine=None, ouvido=None, conversas=None, boca=None):
 
         return acesso.remover_pasta(indice)
 
+    @app.get("/api/plugins")
+    def obter_plugins():
+        from core import plugins
+
+        return plugins.ler()
+
+    @app.post("/api/plugins")
+    def salvar_plugin(dados: dict):
+        from core import plugins
+
+        return plugins.definir(dados.get("grupo", ""), dados.get("ativo", True))
+
+    @app.get("/api/biblioteca")
+    def biblioteca():
+        from core import anexos
+
+        pasta = anexos.PASTA_ANEXOS
+        itens = []
+        if pasta and pasta.exists():
+            for arquivo in sorted(pasta.iterdir(), key=lambda p: p.stat().st_mtime, reverse=True):
+                if arquivo.is_file():
+                    itens.append({"nome": arquivo.name, "tamanho": arquivo.stat().st_size})
+        return {"itens": itens[:100]}
+
     @app.post("/api/parar-fala")
     async def parar_fala():
         if estado["boca"] is not None:

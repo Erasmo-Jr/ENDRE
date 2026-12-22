@@ -290,10 +290,33 @@ function desenharMensagemEndre(texto, modelo, metricas) {
 
 // ---------- Barra lateral ----------
 
+let termoBusca = "";
+const fixadas = new Set(JSON.parse(localStorage.getItem("endre-fixadas") || "[]"));
 async function carregarLista() {
-  const conversas = await pedirJson("/api/conversas");
+  let conversas = await pedirJson("/api/conversas");
+  if (termoBusca) {
+    conversas = conversas.filter((c) =>
+      c.titulo.toLowerCase().includes(termoBusca.toLowerCase()));
+  }
+  conversas.sort((a, b) => (fixadas.has(b.id) ? 1 : 0) - (fixadas.has(a.id) ? 1 : 0));
   listaEl.textContent = "";
+  let cabecalhoFixadas = false;
+  let cabecalhoConversas = false;
   for (const conversa of conversas) {
+    if (fixadas.has(conversa.id) && !cabecalhoFixadas) {
+      const rotulo = document.createElement("div");
+      rotulo.className = "rotulo-lista";
+      rotulo.textContent = "Fixados";
+      listaEl.appendChild(rotulo);
+      cabecalhoFixadas = true;
+    }
+    if (!fixadas.has(conversa.id) && cabecalhoFixadas && !cabecalhoConversas) {
+      const rotulo = document.createElement("div");
+      rotulo.className = "rotulo-lista";
+      rotulo.textContent = "Conversas";
+      listaEl.appendChild(rotulo);
+      cabecalhoConversas = true;
+    }
     const item = document.createElement("div");
     item.className = "conversa" + (conversa.id === conversaAtual ? " ativa" : "");
 
@@ -305,7 +328,7 @@ async function carregarLista() {
 
     const apagar = document.createElement("button");
     apagar.className = "apagar";
-    apagar.textContent = "🗑";
+    apagar.textContent = "✕";
     apagar.title = "Apagar conversa";
     apagar.addEventListener("click", async (evento) => {
       evento.stopPropagation();
@@ -316,6 +339,19 @@ async function carregarLista() {
 mostrarAcoesPendentes();
     });
     item.appendChild(apagar);
+
+    const fixar = document.createElement("button");
+    fixar.className = "apagar fixar";
+    fixar.textContent = fixadas.has(conversa.id) ? "●" : "○";
+    fixar.title = fixadas.has(conversa.id) ? "Desfixar" : "Fixar no topo";
+    fixar.addEventListener("click", (evento) => {
+      evento.stopPropagation();
+      if (fixadas.has(conversa.id)) fixadas.delete(conversa.id);
+      else fixadas.add(conversa.id);
+      localStorage.setItem("endre-fixadas", JSON.stringify([...fixadas]));
+      carregarLista();
+    });
+    item.appendChild(fixar);
 
     item.addEventListener("click", () => abrirConversa(conversa.id));
     listaEl.appendChild(item);
@@ -907,4 +943,107 @@ document.getElementById("adicionar-fato").addEventListener("click", async () => 
   });
   campo.value = "";
   carregarAcessoMemoria();
+});
+
+
+// ---------- Abas da lateral, estilo Claude ----------
+const buscaEl = document.getElementById("busca-conversas");
+document.getElementById("menu-procurar").addEventListener("click", () => {
+  buscaEl.hidden = !buscaEl.hidden;
+  if (!buscaEl.hidden) buscaEl.focus();
+  else { termoBusca = ""; carregarLista(); }
+});
+buscaEl.addEventListener("input", () => { termoBusca = buscaEl.value; carregarLista(); });
+
+const projetosEl = document.getElementById("projetos-lista");
+function desenharProjetos() {
+  const projetos = JSON.parse(localStorage.getItem("endre-projetos") || "[]");
+  projetosEl.textContent = "";
+  for (const nome of projetos) {
+    const linha = document.createElement("div");
+    linha.className = "conversa";
+    linha.textContent = "▤ " + nome;
+    linha.title = "Projeto: conversas novas começam com este contexto no título";
+    linha.addEventListener("click", () => {
+      novaConversa();
+      tituloEl.textContent = nome;
+    });
+    projetosEl.appendChild(linha);
+  }
+  const novo = document.createElement("button");
+  novo.className = "menu-novo-projeto";
+  novo.textContent = "＋ Novo projeto";
+  novo.addEventListener("click", () => {
+    const nome = prompt("Nome do projeto:");
+    if (!nome) return;
+    projetos.push(nome);
+    localStorage.setItem("endre-projetos", JSON.stringify(projetos));
+    desenharProjetos();
+  });
+  projetosEl.appendChild(novo);
+}
+document.getElementById("menu-projetos").addEventListener("click", () => {
+  projetosEl.hidden = !projetosEl.hidden;
+  if (!projetosEl.hidden) desenharProjetos();
+});
+
+const painelAbas = document.getElementById("painel-abas");
+document.getElementById("abas-fechar").addEventListener("click", () => {
+  painelAbas.hidden = true;
+});
+function abrirPainelAbas(titulo) {
+  document.getElementById("abas-titulo").textContent = titulo;
+  const corpo = document.getElementById("abas-corpo");
+  corpo.textContent = "Carregando…";
+  painelAbas.hidden = false;
+  return corpo;
+}
+document.getElementById("menu-biblioteca").addEventListener("click", async () => {
+  const corpo = abrirPainelAbas("Sua biblioteca");
+  const dados = await pedirJson("/api/biblioteca");
+  corpo.textContent = dados.itens.length ? "" : "Nenhum arquivo ainda. Anexe um print ou arquivo numa conversa.";
+  for (const item of dados.itens) {
+    const linha = document.createElement("div");
+    linha.className = "linha-permissao";
+    const nome = document.createElement("span");
+    nome.textContent = item.nome;
+    const tamanho = document.createElement("small");
+    tamanho.textContent = Math.max(1, Math.round(item.tamanho / 1024)) + " KB";
+    linha.append(nome, tamanho);
+    corpo.appendChild(linha);
+  }
+});
+document.getElementById("menu-plugins").addEventListener("click", async () => {
+  const corpo = abrirPainelAbas("Plugins");
+  const plugins = await pedirJson("/api/plugins");
+  const nomes = {
+    arquivos: ["Arquivos", "Listar, ler e escrever arquivos"],
+    git: ["Git", "Status, log, commit e push"],
+    google: ["Google", "Gmail e Agenda"],
+    abrir: ["Abrir programas e sites", "Programas e sites conhecidos"],
+  };
+  corpo.textContent = "";
+  for (const [grupo, ligado] of Object.entries(plugins)) {
+    const linha = document.createElement("div");
+    linha.className = "opcao-linha";
+    const rotulo = document.createElement("span");
+    rotulo.innerHTML = "";
+    rotulo.textContent = nomes[grupo][0];
+    const detalhe = document.createElement("small");
+    detalhe.textContent = nomes[grupo][1];
+    rotulo.append(document.createElement("br"), detalhe);
+    const botao = document.createElement("button");
+    botao.className = "interruptor";
+    interruptor(botao, ligado);
+    botao.addEventListener("click", async () => {
+      const novoEstado = botao.textContent !== "Ligado";
+      await pedirJson("/api/plugins", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ grupo, ativo: novoEstado }),
+      });
+      interruptor(botao, novoEstado);
+    });
+    linha.append(rotulo, botao);
+    corpo.appendChild(linha);
+  }
 });

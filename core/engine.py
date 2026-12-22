@@ -99,7 +99,7 @@ class Engine:
                 resposta = ollama.chat(
                     model=model,
                     messages=mensagens,
-                    tools=ferramentas.DEFINICOES,
+                    tools=ferramentas.definicoes_ativas(),
                     keep_alive=keep_alive,
                     options={"num_ctx": config.NUM_CTX},
                 )

@@ -14,7 +14,7 @@ import subprocess
 from datetime import datetime
 from pathlib import Path
 
-from . import acesso
+from . import acesso, plugins
 
 from . import google_contas
 
@@ -467,3 +467,7 @@ def ferramenta_esperada(texto):
     if "commit" in limpo:
         return "git_commit"
     return None
+
+
+def definicoes_ativas():
+    return [d for d in DEFINICOES if plugins.ferramenta_ativa(d["function"]["name"])]
