@@ -275,9 +275,13 @@ autorização expira em 7 dias: é só clicar no botão e autorizar de novo.
 
 ## Próximos passos
 
-- [ ] "ENDRE vê minha tela" para ajudar a entender código e erros (captura só quando pedido, sem guardar a imagem)
-- [ ] Falar frase por frase durante a geração
+- [x] ENDRE vê a tela quando pedido ("dá um print aí", "olha a minha tela", "captura a tela"...): captura só na hora, sem guardar a imagem; por enquanto só o monitor principal
+- [x] Fala frase por frase durante a geração, sem esperar a resposta terminar
+- [x] Reações com emoji nas mensagens (só quando cabe) e código colorido estilo Claude
+- [x] Cartão de permissão estilo Muse e preferências de voz salvas em disco
+- [x] Voz faber definitiva (cadu e jeff testadas e reprovadas em 22/12/2026)
 - [ ] Interface visual ("a cara do ENDRE"): aparência robótica e ondas sonoras animadas quando ele responde falando
+- [ ] Ver os dois monitores na captura de tela
 - [ ] Publicar o app no Google quando o ENDRE estiver pronto (autorização para de expirar em 7 dias)
 - [ ] Tirar as informações de velocidade das respostas (total, 1º token, tok/s, contexto) quando o ENDRE estiver pronto — hoje elas ajudam a medir o desempenho
 - [ ] API local (FastAPI) para outros clientes
