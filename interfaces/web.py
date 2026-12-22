@@ -188,14 +188,14 @@ def create_app(engine=None, ouvido=None, conversas=None, boca=None):
 
     @app.post("/api/acoes/{acao_id}/confirmar")
     def confirmar_acao(acao_id: str):
-        resultado = obter_engine().confirmar_acao(acao_id)
+        resultado = pegar_engine().confirmar_acao(acao_id)
         if resultado is None:
             raise HTTPException(status_code=404, detail="Ação não encontrada")
         return {"resultado": resultado}
 
     @app.post("/api/acoes/{acao_id}/recusar")
     def recusar_acao(acao_id: str):
-        if not obter_engine().recusar_acao(acao_id):
+        if not pegar_engine().recusar_acao(acao_id):
             raise HTTPException(status_code=404, detail="Ação não encontrada")
         return {"ok": True}
 

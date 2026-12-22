@@ -89,9 +89,10 @@ class Engine:
                 if not chamadas:
                     # Pedido de escrita sem chamar ferramenta = ele inventaria
                     # que fez. Insiste até ele chamar de verdade.
+                    esperada = ferramentas.ferramenta_esperada(prompt)
                     if (
                         ferramentas.intencao_de_escrita(prompt)
-                        and not any(u in ferramentas.ESCRITA for u in usadas)
+                        and esperada not in usadas
                         and insistencias < 2
                     ):
                         insistencias += 1
@@ -100,10 +101,9 @@ class Engine:
                             {
                                 "role": "user",
                                 "content": (
-                                    "Você não chamou nenhuma ferramenta, então nada "
-                                    "foi feito. Chame agora a ferramenta certa "
-                                    "(escrever_arquivo, git_commit ou git_push) "
-                                    "para executar o pedido de verdade."
+                                    f"Você ainda não chamou {esperada}, então o pedido "
+                                    "não foi executado. Chame essa ferramenta agora, "
+                                    "com os argumentos certos."
                                 ),
                             },
                         ]

@@ -259,3 +259,17 @@ def intencao_de_escrita(texto):
         v in limpo for v in ("faz", "manda", "envia", "sobe", "commita")
     )
     return escrever or git
+
+
+def ferramenta_esperada(texto):
+    """Qual ferramenta de escrita o pedido pede, para não trocar as bolas."""
+    limpo = texto.lower()
+    if any(v in limpo for v in ("cria", "escreve", "salva", "edita", "anota")) and any(
+        alvo in limpo for alvo in ("arquivo", ".txt", ".md", ".py")
+    ):
+        return "escrever_arquivo"
+    if "push" in limpo or "github" in limpo:
+        return "git_push"
+    if "commit" in limpo:
+        return "git_commit"
+    return None
