@@ -390,10 +390,12 @@ class Engine:
                     "content": (
                         "Você é o ENDRE, parceiro do Erasmo. Ele acabou de "
                         "dizer: \"" + pedido[:300] + "\"\n"
-                        "Se a mensagem pede uma reação de emoji (conquista, "
-                        "humor, elogio, carinho, frustração, algo específico "
-                        "como comida/jogo/música), responda só o emoji. "
-                        "Se é um pedido comum de trabalho, responda: nada"
+                        "Exemplos: \"você é foda\" -> 🔥; \"consegui!\" -> 🎉; "
+                        "\"kkkkk\" -> 😂; \"tô cansado hoje\" -> 🫂; "
+                        "\"vou comer pizza\" -> 🍕. "
+                        "Pedido de trabalho ou pergunta técnica (código, "
+                        "explicação, abrir programa, commit) NÃO reage: "
+                        "responda: nada. Na dúvida, nada."
                     ),
                 }],
                 keep_alive=config.LIGHT_KEEP_ALIVE,

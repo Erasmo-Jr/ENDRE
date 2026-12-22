@@ -118,8 +118,15 @@ function preencherTexto(elemento, texto) {
   partes.forEach((parte, indice) => {
     if (indice % 2 === 1) {
       const pre = document.createElement("pre");
+      const linguagem = (parte.match(/^([a-zA-Z]+)\n/) || [])[1] || "";
       const codigo = parte.replace(/^[a-zA-Z]+\n/, "").replace(/\n$/, "");
-      pre.textContent = codigo;
+      if (linguagem) {
+        const rotulo = document.createElement("div");
+        rotulo.className = "linguagem-codigo";
+        rotulo.textContent = linguagem;
+        pre.appendChild(rotulo);
+      }
+      colorirCodigo(pre, codigo);
       const copiar = document.createElement("button");
       copiar.className = "copiar";
       copiar.textContent = "Copiar";
@@ -1085,3 +1092,26 @@ document.getElementById("menu-plugins").addEventListener("click", async () => {
     corpo.appendChild(linha);
   }
 });
+
+
+// Colore código como no Claude: verde para strings, azul/roxo para
+// palavras-chave, cinza para comentários, laranja para números.
+function colorirCodigo(pre, codigo) {
+  const padrao = /(#[^\n]*|\/\/[^\n]*)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|\b(def|class|return|if|elif|else|for|while|import|from|as|with|try|except|finally|raise|pass|break|continue|and|or|not|in|is|None|True|False|lambda|yield|async|await|function|const|let|var|new|typeof|print|self)\b|\b(\d+(?:\.\d+)?)\b/g;
+  let ultimo = 0;
+  let achado;
+  const trecho = (texto, classe) => {
+    if (!texto) return;
+    if (!classe) { pre.appendChild(document.createTextNode(texto)); return; }
+    const span = document.createElement("span");
+    span.className = classe;
+    span.textContent = texto;
+    pre.appendChild(span);
+  };
+  while ((achado = padrao.exec(codigo)) !== null) {
+    trecho(codigo.slice(ultimo, achado.index), null);
+    trecho(achado[0], achado[1] ? "tok-comentario" : achado[2] ? "tok-string" : achado[3] ? "tok-chave" : "tok-numero");
+    ultimo = achado.index + achado[0].length;
+  }
+  trecho(codigo.slice(ultimo), null);
+}

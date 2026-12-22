@@ -715,3 +715,11 @@ body { background: #1c1c1e; font-size: 15px; }
   padding: 1px 7px; font-size: 13px; line-height: 1.5;
   animation: surgir .25s ease both;
 }
+
+/* Código colorido estilo Claude */
+.mensagem pre { background: #141416; border-radius: 14px; }
+.linguagem-codigo { color: #8e8e96; font-size: 12px; margin-bottom: 8px; font-family: inherit; }
+.tok-chave { color: #c792ea; }
+.tok-string { color: #9ece6a; }
+.tok-comentario { color: #6b7280; font-style: italic; }
+.tok-numero { color: #f0a35e; }
