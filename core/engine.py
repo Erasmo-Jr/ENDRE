@@ -1,3 +1,4 @@
+import json
 import time
 import uuid
 
@@ -135,6 +136,37 @@ class Engine:
                     usadas.append(funcao["name"])
                     mensagens = mensagens + [{"role": "tool", "content": resultado}]
 
+            # Plano B: se mesmo insistindo ele não chamou a ferramenta certa,
+            # o Engine monta a ação pedindo os argumentos em JSON. A ação
+            # continua pendente: quem executa é a confirmação do Erasmo.
+            esperada = ferramentas.ferramenta_esperada(prompt)
+            if (
+                ferramentas.intencao_de_escrita(prompt)
+                and esperada
+                and esperada not in usadas
+            ):
+                argumentos = self._argumentos_em_json(model, prompt, esperada, keep_alive)
+                if argumentos is not None:
+                    self.acoes_pendentes.append(
+                        {
+                            "id": uuid.uuid4().hex[:8],
+                            "nome": esperada,
+                            "argumentos": argumentos,
+                            "descricao": ferramentas.descrever_acao(esperada, argumentos),
+                        }
+                    )
+                    usadas.append(esperada)
+                    mensagens = mensagens + [
+                        {
+                            "role": "system",
+                            "content": (
+                                f"A ação {esperada} foi registrada e aguarda a "
+                                "confirmação do Erasmo na tela. Avise ele, sem "
+                                "dizer que já foi executada."
+                            ),
+                        }
+                    ]
+
         start = time.perf_counter()
         stream = ollama.chat(
             model=model,
@@ -144,6 +176,36 @@ class Engine:
             options={"num_ctx": config.NUM_CTX},
         )
         return model, self._track(prompt, model, route, stream, start, fontes, busca_s, usadas)
+
+    def _argumentos_em_json(self, model, prompt, ferramenta, keep_alive):
+        """Pede ao modelo só os argumentos da ação, em JSON puro."""
+        formatos = {
+            "escrever_arquivo": (
+                '{"caminho": "nome-do-arquivo.txt", "conteudo": "conteúdo completo"}'
+            ),
+            "git_commit": '{"mensagem": "mensagem do commit"}',
+            "git_push": "{}",
+        }
+        try:
+            resposta = ollama.chat(
+                model=model,
+                messages=[
+                    {
+                        "role": "system",
+                        "content": (
+                            "Responda SOMENTE com um JSON válido, sem texto ao "
+                            f"redor, neste formato: {formatos[ferramenta]}"
+                        ),
+                    },
+                    {"role": "user", "content": prompt},
+                ],
+                format="json",
+                keep_alive=keep_alive,
+                options={"num_ctx": config.NUM_CTX},
+            )
+            return json.loads(resposta["message"]["content"])
+        except Exception:
+            return None
 
     def _trim_history(self):
         """Mantém o prompt do sistema e só as mensagens mais recentes."""
