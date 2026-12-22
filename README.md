@@ -279,6 +279,7 @@ autorização expira em 7 dias: é só clicar no botão e autorizar de novo.
 - [ ] Falar frase por frase durante a geração
 - [ ] Interface visual ("a cara do ENDRE"): aparência robótica e ondas sonoras animadas quando ele responde falando
 - [ ] Publicar o app no Google quando o ENDRE estiver pronto (autorização para de expirar em 7 dias)
+- [ ] Tirar as informações de velocidade das respostas (total, 1º token, tok/s, contexto) quando o ENDRE estiver pronto — hoje elas ajudam a medir o desempenho
 - [ ] API local (FastAPI) para outros clientes
 - [ ] App Android como cliente do núcleo no PC; mini PC sempre ligado
 
