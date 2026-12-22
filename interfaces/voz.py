@@ -1,5 +1,6 @@
 import time
 
+from core import config
 from core.engine import Engine
 from core.ouvido import Ouvido
 
@@ -25,12 +26,12 @@ def _imprimir_metricas(engine):
     )
 
 
-def run(engine=None, ouvido=None):
-    """Laço de voz: escuta, transcreve, pergunta ao Engine e imprime a resposta.
+def run(engine=None, ouvido=None, boca=None):
+    """Laço de voz: escuta, transcreve, pergunta ao Engine e fala a resposta.
 
-    engine e ouvido são opcionais: sem eles, cria os de verdade (Ollama e
-    microfone/Whisper). Passar objetos falsos permite testar o laço sem
-    hardware, como num teste automatizado.
+    engine, ouvido e boca são opcionais: sem eles, cria os de verdade
+    (Ollama, microfone/Whisper e Piper). Passar objetos falsos permite
+    testar o laço sem hardware, como num teste automatizado.
     """
     if engine is None:
         engine = Engine()
@@ -40,6 +41,17 @@ def run(engine=None, ouvido=None):
     if ouvido is None:
         print("Carregando o Whisper...")
         ouvido = Ouvido()
+
+    if boca is None and config.TTS_ATIVO:
+        try:
+            from core.boca import Boca
+
+            print("Carregando a voz...")
+            boca = Boca()
+        except Exception as erro:
+            # Sem voz, o ENDRE continua respondendo em texto.
+            print(f"Voz indisponível ({erro}); respondendo só em texto.")
+            boca = None
 
     print("ENDRE online por voz. Fale 'sair' ou aperte Ctrl+C para encerrar.\n")
 
@@ -67,9 +79,14 @@ def run(engine=None, ouvido=None):
             model, stream = engine.ask(texto)
             print(f"ENDRE [{model}]: ", end="", flush=True)
 
+            partes = []
             for piece in stream:
                 print(piece, end="", flush=True)
+                partes.append(piece)
 
             _imprimir_metricas(engine)
+
+            if boca is not None:
+                boca.falar("".join(partes))
     except KeyboardInterrupt:
         print("\nENDRE offline.")

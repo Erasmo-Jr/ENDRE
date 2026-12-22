@@ -57,3 +57,6 @@ VOICE_MAX_S = 15             # duração máxima de uma fala
 # Filtro contra invenção do Whisper (valores medidos no testar_ouvido.py)
 WHISPER_MAX_NO_SPEECH = 0.3    # acima disso, o trecho provavelmente não é fala
 WHISPER_MIN_LOGPROB = -0.45    # abaixo disso, o modelo está pouco confiante
+# Resposta falada (Piper, local)
+TTS_ATIVO = True               # o ENDRE fala as respostas na interface de voz
+TTS_VOZ = "pt_BR-faber-medium" # voz masculina em português brasileiro
