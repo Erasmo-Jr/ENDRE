@@ -23,7 +23,7 @@ flowchart LR
 - **Roteador:** o modelo leve classifica o pedido como simples ou complexa. Pedidos muito longos vão direto ao modelo pesado e, se a classificação falhar, entram as palavras-chave como plano B.
 - **Engine:** mantém o histórico da conversa, responde em streaming e mede o tempo de cada resposta.
 - **Interface:** separada do núcleo, para que voz, API e app Android sejam apenas novas interfaces usando o mesmo `core`.
-- **Ouvido:** escuta o microfone, detecta o início e o fim da fala e transcreve com o Whisper rodando localmente na CPU. Um filtro de confiança descarta ruídos e textos inventados pelo reconhecimento de fala.
+- **Ouvido:** escuta o microfone, detecta o início e o fim da fala e transcreve com o Whisper rodando localmente na GPU (com volta automática para a CPU se algo faltar). Um filtro de confiança descarta ruídos e textos inventados pelo reconhecimento de fala.
 
 ## O que já funciona
 
@@ -36,7 +36,7 @@ flowchart LR
 - [x] Roteador inteligente: o modelo leve classifica a dificuldade do pedido
 - [x] Aquecimento do modelo leve ao iniciar
 - [x] Scripts para avaliar o roteador e comparar as respostas dos modelos
-- [x] Ouvido: fala para texto com Whisper `small` na CPU, com filtro contra ruído e invenção
+- [x] Ouvido: fala para texto com Whisper `small` na GPU, com filtro contra ruído e invenção
 - [x] Conversa por voz de ponta a ponta (`main_voz.py`), ainda respondendo em texto; encerra falando "sair" ou com Ctrl+C
 - [x] Interface web local estilo ChatGPT/Claude (`main_web.py`): barra lateral com conversas salvas em SQLite (`data/endre.db`, fora do Git), resposta em streaming, métricas por resposta e botão de falar pelo microfone
 
@@ -70,7 +70,19 @@ Teste com três pedidos falados, um de cada tipo:
 | Explicação técnica (lista x tupla no Python) | 1,86 s, fiel | qwen2.5:14b | 7,49 s (2,56 s foi a carga do modelo) |
 | Pedido de código (função de números pares) | 1,91 s, com um erro ("derrove" em vez de "devolve") | qwen2.5:14b | 1,9 s |
 
-O roteador acertou os três casos. O erro de transcrição não atrapalhou: o prompt do sistema avisa o modelo de que a mensagem pode vir de reconhecimento de voz e pede para interpretar pela intenção. Por isso, por enquanto fica o Whisper `small` — o `medium` transcreveria um pouco melhor, mas deixaria a resposta mais lenta para corrigir erros que não estão atrapalhando. A transcrição leva de 1,6 a 1,9 s; reduzir essa latência é um dos próximos passos.
+O roteador acertou os três casos. O erro de transcrição não atrapalhou: o prompt do sistema avisa o modelo de que a mensagem pode vir de reconhecimento de voz e pede para interpretar pela intenção. Por isso, por enquanto fica o Whisper `small` — o `medium` transcreveria um pouco melhor, mas deixaria a resposta mais lenta para corrigir erros que não estão atrapalhando. A transcrição levava de 1,6 a 1,9 s na CPU; a redução dessa latência veio logo depois, no mesmo dia (abaixo).
+
+### Latência da voz (22/12/2026)
+
+Três ajustes, medidos um de cada vez:
+
+| Ajuste | Resultado |
+|---|---|
+| Silêncio de fim de fala: 1,0 s → 0,85 s | 0,7 s cortava pausas no meio da frase; 0,85 s não corta e ainda é mais rápido |
+| `beam_size` do Whisper: 5 → 3 | 1 errou "tupla" ("topling") por um ganho pequeno; 3 manteve a precisão |
+| Whisper na GPU (CUDA, float16) | transcrição de ~1,5 s para 0,08–0,19 s |
+
+Na GPU, a primeira transcrição pagava ~8 s de aquecimento do CUDA; um aquecimento automático na abertura (áudio sintético de 1 s) paga essa conta antes da primeira fala. Somando tudo, entre terminar de falar e o modelo começar a responder caiu de ~2,7 s para cerca de 1 s — quase tudo é a espera do silêncio de fim de fala.
 
 ## Como rodar
 
@@ -125,7 +137,7 @@ ENDRE/
 
 ## Próximos passos
 
-- [ ] Voz: reduzir a latência, palavra de ativação e resposta falada
+- [ ] Voz: palavra de ativação e resposta falada
 - [ ] "ENDRE vê minha tela" para ajudar a entender código e erros
 - [ ] Ferramentas para controlar o PC, sempre com confirmação e log
 - [ ] API local (FastAPI) para outros clientes
