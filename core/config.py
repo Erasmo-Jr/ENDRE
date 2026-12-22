@@ -89,7 +89,7 @@ WHISPER_MAX_NO_SPEECH = 0.3    # acima disso, o trecho provavelmente não é fal
 WHISPER_MIN_LOGPROB = -0.45    # abaixo disso, o modelo está pouco confiante
 # Resposta falada (Piper, local)
 TTS_ATIVO = True               # o ENDRE fala as respostas na interface de voz
-TTS_VOZ = "pt_BR-faber-medium" # voz masculina em português brasileiro
+TTS_VOZ = "pt_BR-cadu-medium"  # mais suave/humana que a faber; alternativas: jeff, edresson # voz masculina em português brasileiro
 
 # Busca na internet (DuckDuckGo, sem chave de API)
 BUSCA_ATIVA = True    # busca quando a pergunta pede informação atual

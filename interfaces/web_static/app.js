@@ -215,7 +215,7 @@ function preencherTexto(elemento, texto) {
         elemento.appendChild(document.createElement("hr"));
       } else if (!linha.trim()) {
         fecharParagrafo();
-        fecharLista();
+        // Linha em branco entre itens não fecha a lista (senão numerada vira tudo 1).
       } else {
         fecharLista();
         paragrafo.push(linha.trim());
