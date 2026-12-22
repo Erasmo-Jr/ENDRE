@@ -546,11 +546,8 @@ atualizarBotaoVoz();
 
 pedirJson("/api/status")
   .then((status) => {
-    document.getElementById("status-modelos").textContent =
-      `Leve: ${status.modelo_leve} · Pesado: ${status.modelo_pesado}`;
   })
   .catch(() => {
-    document.getElementById("status-modelos").textContent = "servidor local";
   });
 
 carregarLista();
@@ -863,9 +860,13 @@ for (const aba of document.querySelectorAll(".aba-config")) {
     }
   });
 }
-const statusModelos = document.getElementById("status-modelos");
-const configModelos = document.getElementById("config-modelos");
-if (statusModelos && configModelos) configModelos.textContent = statusModelos.textContent;
+pedirJson("/api/status").then((status) => {
+  const configModelos = document.getElementById("config-modelos");
+  if (configModelos) {
+    configModelos.textContent =
+      `Leve: ${status.modelo_leve} · Pesado: ${status.modelo_pesado}`;
+  }
+}).catch(() => {});
 
 
 // ---------- Acesso ao sistema + Memória ----------
