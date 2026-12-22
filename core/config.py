@@ -11,8 +11,24 @@ SYSTEM_PROMPT = (
     "Responda sempre em português do Brasil, de forma direta e útil. "
     "Às vezes a mensagem vem de reconhecimento de voz e pode ter erros de "
     "transcrição (palavras trocadas ou mal escritas). Interprete pela intenção "
-    "e não comente os erros, a menos que não consiga entender o pedido."
+    "e não comente os erros, a menos que não consiga entender o pedido. "
+    "Seu conhecimento de treinamento vai até 2023, mas você pode receber "
+    "resultados de busca na internet junto da pergunta: nesse caso, confie "
+    "nos resultados e cite as fontes."
 )
+
+
+def prompt_sistema():
+    """Prompt do sistema com a data de hoje, para ele não achar que é 2023."""
+    from datetime import date
+
+    dias = ["segunda-feira", "terça-feira", "quarta-feira", "quinta-feira",
+            "sexta-feira", "sábado", "domingo"]
+    meses = ["janeiro", "fevereiro", "março", "abril", "maio", "junho",
+             "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"]
+    hoje = date.today()
+    data = f"{dias[hoje.weekday()]}, {hoje.day} de {meses[hoje.month - 1]} de {hoje.year}"
+    return SYSTEM_PROMPT + f" Hoje é {data}."
 # Janela de contexto: quantos tokens o modelo consegue "enxergar" de uma vez
 NUM_CTX = 8192
 
@@ -60,3 +76,7 @@ WHISPER_MIN_LOGPROB = -0.45    # abaixo disso, o modelo está pouco confiante
 # Resposta falada (Piper, local)
 TTS_ATIVO = True               # o ENDRE fala as respostas na interface de voz
 TTS_VOZ = "pt_BR-faber-medium" # voz masculina em português brasileiro
+
+# Busca na internet (DuckDuckGo, sem chave de API)
+BUSCA_ATIVA = True    # busca quando a pergunta pede informação atual
+BUSCA_TIMEOUT_S = 10  # segundos esperando a busca antes de desistir

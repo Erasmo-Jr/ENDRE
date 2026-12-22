@@ -108,7 +108,8 @@ function desenharMensagemEndre(texto, modelo, metricas) {
     linha.className = "metricas";
     linha.textContent =
       `${metricas.total_s}s total · 1º token ${metricas.first_token_s}s · ` +
-      `${metricas.tokens_per_s} tok/s · contexto ${metricas.context_tokens}`;
+      `${metricas.tokens_per_s} tok/s · contexto ${metricas.context_tokens}` +
+      (metricas.fontes ? ` · 🌐 ${metricas.fontes} fontes da internet` : "");
     caixa.appendChild(linha);
   }
 

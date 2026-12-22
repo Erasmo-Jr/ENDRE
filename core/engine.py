@@ -2,14 +2,14 @@ import time
 
 import ollama
 
-from . import config
+from . import busca, config
 from .logger import log_interaction
 from .router import choose_model
 
 
 class Engine:
     def __init__(self):
-        self.history = [{"role": "system", "content": config.SYSTEM_PROMPT}]
+        self.history = [{"role": "system", "content": config.prompt_sistema()}]
         self.last_stats = {}
 
     def warm_up(self):
@@ -35,17 +35,34 @@ class Engine:
             else config.HEAVY_KEEP_ALIVE
         )
 
+        # A data muda com o tempo: renova o prompt do sistema a cada pergunta.
+        self.history[0] = {"role": "system", "content": config.prompt_sistema()}
         self.history.append({"role": "user", "content": prompt})
         self._trim_history()
+
+        # Pergunta sobre algo atual: busca na internet e entrega as fontes
+        # ao modelo como contexto (sem guardar no histórico da conversa).
+        mensagens = self.history
+        fontes = 0
+        busca_s = 0.0
+        if config.BUSCA_ATIVA and busca.precisa_buscar(prompt):
+            inicio_busca = time.perf_counter()
+            resultados = busca.buscar(prompt)
+            busca_s = round(time.perf_counter() - inicio_busca, 2)
+            fontes = len(resultados)
+            if resultados:
+                contexto = {"role": "system", "content": busca.formatar_contexto(resultados)}
+                mensagens = self.history[:-1] + [contexto, self.history[-1]]
+
         start = time.perf_counter()
         stream = ollama.chat(
             model=model,
-            messages=self.history,
+            messages=mensagens,
             stream=True,
             keep_alive=keep_alive,
             options={"num_ctx": config.NUM_CTX},
         )
-        return model, self._track(prompt, model, route, stream, start)
+        return model, self._track(prompt, model, route, stream, start, fontes, busca_s)
 
     def _trim_history(self):
         """Mantém o prompt do sistema e só as mensagens mais recentes."""
@@ -55,7 +72,7 @@ class Engine:
             rest = rest[2:]
         self.history = [system] + rest
 
-    def _track(self, prompt, model, route, stream, start):
+    def _track(self, prompt, model, route, stream, start, fontes=0, busca_s=0.0):
         reply = ""
         first_token_s = None
         final = {}
@@ -87,6 +104,8 @@ class Engine:
             "prompt_eval_s": round(prompt_ns / 1e9, 2),
             "ollama_total_s": round(ollama_total_ns / 1e9, 2),
             "context_tokens": prompt_tokens + eval_count,
+            "fontes": fontes,
+            "busca_s": busca_s,
         }
 
         self.history.append({"role": "assistant", "content": reply})
