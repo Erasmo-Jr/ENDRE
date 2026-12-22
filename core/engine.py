@@ -2,14 +2,14 @@ import time
 
 import ollama
 
-from . import busca, config
+from . import busca, config, localizacao
 from .logger import log_interaction
 from .router import choose_model
 
 
 class Engine:
     def __init__(self):
-        self.history = [{"role": "system", "content": config.prompt_sistema()}]
+        self.history = [{"role": "system", "content": config.prompt_sistema(localizacao.obter_cidade())}]
         self.last_stats = {}
 
     def warm_up(self):
@@ -36,7 +36,7 @@ class Engine:
         )
 
         # A data muda com o tempo: renova o prompt do sistema a cada pergunta.
-        self.history[0] = {"role": "system", "content": config.prompt_sistema()}
+        self.history[0] = {"role": "system", "content": config.prompt_sistema(localizacao.obter_cidade())}
         self.history.append({"role": "user", "content": prompt})
         self._trim_history()
 

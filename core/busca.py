@@ -14,7 +14,7 @@ import re
 import urllib.parse
 import urllib.request
 
-from . import config
+from . import config, localizacao
 
 # Palavras que indicam que a resposta pode ter mudado com o tempo.
 _PISTAS = (
@@ -148,9 +148,10 @@ def montar_consulta(texto, anteriores=()):
     consulta = texto
     if len(texto.split()) <= 4 and anteriores:
         consulta = f"{anteriores[-1]} {texto}"
+    cidade = localizacao.obter_cidade()
     if ("clima" in limpo or "previsão do tempo" in limpo or "previsao do tempo" in limpo) \
-            and config.CIDADE.split(",")[0].lower() not in limpo:
-        consulta = f"previsão do tempo {config.CIDADE.replace(',', '')} hoje temperatura agora"
+            and cidade.split(",")[0].lower() not in limpo:
+        consulta = f"previsão do tempo {cidade.replace(',', '')} hoje temperatura agora"
     return consulta
 
 
