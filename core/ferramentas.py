@@ -14,7 +14,7 @@ import subprocess
 from datetime import datetime
 from pathlib import Path
 
-from . import acesso, plugins
+from . import acesso, github_conta, plugins
 
 from . import google_contas
 
@@ -176,7 +176,31 @@ DEFINICOES = [
             },
         },
     },
+    {
+        "type": "function",
+        "function": {
+            "name": "listar_repositorios",
+            "description": "Lista todos os repositórios públicos do Erasmo no GitHub (Erasmo-Jr).",
+            "parameters": {"type": "object", "properties": {}},
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "ler_repositorio",
+            "description": "Lê um repositório público do Erasmo no GitHub: sem caminho mostra descrição e arquivos; com caminho lê uma pasta ou arquivo, ex.: nome=cadastro-fullstack, caminho=main.py.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "nome": {"type": "string", "description": "Nome do repositório."},
+                    "caminho": {"type": "string", "description": "Arquivo ou pasta dentro dele. Opcional."},
+                },
+                "required": ["nome"],
+            },
+        },
+    },
 ]
+
 
 # Ferramentas que mudam alguma coisa: nunca executam sem confirmação.
 ESCRITA = {"escrever_arquivo", "git_commit", "git_push", "enviar_email", "criar_evento", "abrir_programa", "abrir_site"}
@@ -403,6 +427,8 @@ _FUNCOES = {
     "criar_evento": google_contas.criar_evento,
     "abrir_programa": abrir_programa,
     "abrir_site": abrir_site,
+    "listar_repositorios": github_conta.listar_repositorios,
+    "ler_repositorio": github_conta.ler_repositorio,
 }
 
 

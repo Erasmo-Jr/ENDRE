@@ -10,7 +10,7 @@ RAIZ = Path(__file__).resolve().parent.parent
 ARQUIVO = RAIZ / "data" / "plugins.json"
 GRUPOS = {
     "arquivos": ["listar_pasta", "ler_arquivo", "escrever_arquivo"],
-    "git": ["git_status", "git_log", "git_commit", "git_push"],
+    "git": ["git_status", "git_log", "git_commit", "git_push", "listar_repositorios", "ler_repositorio"],
     "google": ["ler_emails", "proximos_eventos", "enviar_email", "criar_evento"],
     "abrir": ["abrir_programa", "abrir_site"],
 }
