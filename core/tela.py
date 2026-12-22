@@ -3,7 +3,8 @@
 import re
 from pathlib import Path
 
-PASTA = Path(__file__).resolve().parent.parent / "data"
+from .caminhos import RAIZ
+PASTA = RAIZ / "data"
 ARQUIVO = PASTA / "tela-atual.png"
 
 _PADRAO = re.compile(

@@ -6,7 +6,7 @@ ferramentas dele da mão do modelo.
 import json
 from pathlib import Path
 
-RAIZ = Path(__file__).resolve().parent.parent
+from .caminhos import RAIZ
 ARQUIVO = RAIZ / "data" / "plugins.json"
 GRUPOS = {
     "arquivos": ["listar_pasta", "ler_arquivo", "escrever_arquivo"],

@@ -15,6 +15,8 @@ import urllib.request
 
 import uvicorn
 
+from core.caminhos import RAIZ
+
 ENDERECO = "http://127.0.0.1:8000"
 
 # Guarda o handle do mutex enquanto o processo viver (ver _ja_esta_aberto).
@@ -104,7 +106,7 @@ def main():
     if "--minimizado" in sys.argv and preferencias.ler().get("iniciar_minimizado", True):
         janela.events.loaded += lambda: (time.sleep(1), janela.minimize())
     try:
-        webview.start(icon="endre.ico")
+        webview.start(icon=str(RAIZ / "endre.ico"))
     except TypeError:
         webview.start()
 
@@ -117,7 +119,7 @@ if __name__ == "__main__":
         import traceback
         from pathlib import Path
 
-        Path("logs").mkdir(exist_ok=True)
-        with open("logs/app.log", "a", encoding="utf-8") as arquivo:
+        (RAIZ / "logs").mkdir(exist_ok=True)
+        with open(RAIZ / "logs" / "app.log", "a", encoding="utf-8") as arquivo:
             arquivo.write(traceback.format_exc() + "\n")
         raise

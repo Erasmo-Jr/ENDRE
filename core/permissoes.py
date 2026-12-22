@@ -9,7 +9,7 @@ log. Nas configurações ele pode tirar a permissão quando quiser.
 import json
 from pathlib import Path
 
-RAIZ = Path(__file__).resolve().parent.parent
+from .caminhos import RAIZ
 ARQUIVO = RAIZ / "data" / "permissoes.json"
 
 

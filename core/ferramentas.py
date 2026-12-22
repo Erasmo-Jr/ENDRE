@@ -18,7 +18,8 @@ from . import acesso, github_conta, plugins
 
 from . import google_contas
 
-RAIZ_PROJETO = Path(__file__).resolve().parent.parent
+from .caminhos import RAIZ
+RAIZ_PROJETO = RAIZ
 PASTA_USUARIO = Path.home()
 
 _BLOQUEADOS = (".ssh", ".env", "credential", "senha", "password", "token", ".pem", ".key")

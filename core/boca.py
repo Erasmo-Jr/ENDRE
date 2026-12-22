@@ -13,7 +13,8 @@ import sounddevice as sd
 
 from . import config
 
-PASTA_VOZES = Path(__file__).resolve().parent.parent / "modelos" / "vozes"
+from .caminhos import RAIZ
+PASTA_VOZES = RAIZ / "modelos" / "vozes"
 
 
 def limpar_texto(texto):

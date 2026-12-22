@@ -21,7 +21,7 @@ from email.header import decode_header
 from email.message import EmailMessage
 from pathlib import Path
 
-RAIZ = Path(__file__).resolve().parent.parent
+from .caminhos import RAIZ
 CONTA = RAIZ / "data" / "google_conta.json"
 CREDENCIAIS = RAIZ / "credentials.json"
 TOKEN = RAIZ / "data" / "google_token.json"

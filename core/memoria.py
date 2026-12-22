@@ -6,7 +6,7 @@ Tudo entra no prompt do sistema, então vale em qualquer conversa.
 import json
 from pathlib import Path
 
-RAIZ = Path(__file__).resolve().parent.parent
+from .caminhos import RAIZ
 ARQUIVO = RAIZ / "data" / "memoria.json"
 PADRAO = {"instrucoes": "", "gerar": True, "fatos": []}
 

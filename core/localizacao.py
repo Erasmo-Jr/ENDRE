@@ -14,7 +14,8 @@ from pathlib import Path
 
 from . import config
 
-_CACHE = Path(__file__).resolve().parent.parent / "data" / "localizacao.json"
+from .caminhos import RAIZ
+_CACHE = RAIZ / "data" / "localizacao.json"
 
 
 def obter_cidade():

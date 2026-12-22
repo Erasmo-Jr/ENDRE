@@ -14,7 +14,8 @@ from datetime import datetime
 from pathlib import Path
 from xml.etree import ElementTree
 
-PASTA_ANEXOS = Path(__file__).resolve().parent.parent / "data" / "anexos"
+from .caminhos import RAIZ
+PASTA_ANEXOS = RAIZ / "data" / "anexos"
 EXTENSOES_IMAGEM = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp"}
 EXTENSOES_TEXTO = {
     ".txt", ".md", ".py", ".js", ".html", ".css", ".json", ".csv", ".log",

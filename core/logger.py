@@ -2,7 +2,8 @@ import json
 from datetime import datetime
 from pathlib import Path
 
-LOG_DIR = Path(__file__).resolve().parent.parent / "logs"
+from .caminhos import RAIZ
+LOG_DIR = RAIZ / "logs"
 LOG_FILE = LOG_DIR / "endre.jsonl"
 
 

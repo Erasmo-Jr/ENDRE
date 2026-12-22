@@ -11,7 +11,8 @@ from datetime import datetime
 from pathlib import Path
 
 # data/ fica na raiz do projeto, ao lado de main.py
-CAMINHO_PADRAO = Path(__file__).resolve().parent.parent / "data" / "endre.db"
+from .caminhos import RAIZ
+CAMINHO_PADRAO = RAIZ / "data" / "endre.db"
 
 
 def _agora():

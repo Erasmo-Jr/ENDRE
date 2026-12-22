@@ -5,7 +5,7 @@ Interruptor geral + pastas bloqueadas que o ENDRE nunca vê nem usa.
 import json
 from pathlib import Path
 
-RAIZ = Path(__file__).resolve().parent.parent
+from .caminhos import RAIZ
 ARQUIVO = RAIZ / "data" / "acesso.json"
 PADRAO = {"ativo": True, "pastas_bloqueadas": []}
 
