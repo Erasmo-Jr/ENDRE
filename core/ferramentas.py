@@ -415,7 +415,8 @@ def intencao_de_escrita(texto):
     evento = any(a in limpo for a in ("agenda", "evento", "compromisso", "reunião")) and any(
         v in limpo for v in ("cria", "marca", "agenda", "adiciona", "coloca")
     )
-    return escrever or git or email or evento
+    abrir = any(v in limpo for v in ("abre", "abrir", "inicia", "iniciar"))
+    return escrever or git or email or evento or abrir
 
 
 def ferramenta_esperada(texto):
