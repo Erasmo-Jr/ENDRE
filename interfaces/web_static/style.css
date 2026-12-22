@@ -753,3 +753,9 @@ body { background: #1c1c1e; font-size: 15px; }
 .avatar-pensando img, .avatar-programando img { animation: trabalhando .45s ease-in-out infinite; }
 .avatar-falando img { animation: falando-anim .5s ease-in-out infinite; }
 .avatar-ouvindo img { animation: ouvindo-anim 1.2s ease-in-out infinite; }
+
+/* Barra de rolagem discreta */
+* { scrollbar-width: thin; scrollbar-color: #3a3d42 transparent; }
+*::-webkit-scrollbar { width: 6px; height: 6px; }
+*::-webkit-scrollbar-thumb { background: #3a3d42; border-radius: 3px; }
+*::-webkit-scrollbar-track { background: transparent; }
