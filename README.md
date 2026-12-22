@@ -50,6 +50,7 @@ flowchart LR
 - [x] Markdown na interface: títulos, listas, tabelas, links, código com botão de copiar
 - [x] Internet: data atual no prompt, busca com fontes para perguntas atuais e localização aproximada por IP
 - [x] Ferramentas de leitura: listar pastas, ler arquivos e olhar o Git do projeto
+- [x] Anexos: colar print (Ctrl+V), buscar arquivo (📎) ou arrastar para a janela; imagens vão para o modelo de visão `qwen2.5vl:7b` e arquivos de texto/PDF/DOCX têm o conteúdo lido na conversa
 - [x] Ferramentas de escrita com confirmação: escrever arquivo, commit e push, com log de ações — no primeiro teste completo, ele criou o `ideias.txt`, commitou e deu push neste repositório
 
 ## Resultados medidos
@@ -96,30 +97,99 @@ Três ajustes, medidos um de cada vez:
 
 Na GPU, a primeira transcrição pagava ~8 s de aquecimento do CUDA; um aquecimento automático na abertura (áudio sintético de 1 s) paga essa conta antes da primeira fala. Somando tudo, entre terminar de falar e o modelo começar a responder caiu de ~2,7 s para cerca de 1 s — quase tudo é a espera do silêncio de fim de fala.
 
-## Como rodar
+## Como rodar (passo a passo)
 
-Requisitos: Python 3.12 e [Ollama](https://ollama.com) instalado.
+### 1. Pré-requisitos
 
-```bash
+- **Python 3.12** — baixe em [python.org](https://www.python.org/downloads/) e, na instalação, marque **"Add python.exe to PATH"**.
+- **Git** — baixe em [git-scm.com](https://git-scm.com/download/win).
+- **Ollama** — baixe em [ollama.com](https://ollama.com) e deixe ele rodando (ícone na bandeja do Windows). É ele que executa os modelos localmente.
+- **GPU NVIDIA (recomendado)** — o modelo pesado usa cerca de 10 GB de VRAM e o de visão, cerca de 6 GB. Sem GPU funciona, mas bem mais lento; nesse caso vale trocar os modelos por menores em `core/config.py`.
+- **Microfone e alto-falante** — só para a conversa por voz.
+
+### 2. Baixar o projeto
+
+Abra o PowerShell na pasta onde quer guardar o projeto e rode:
+
+```powershell
 git clone https://github.com/Erasmo-Jr/ENDRE.git
 cd ENDRE
+```
+
+### 3. Criar o ambiente virtual e instalar as dependências
+
+Ainda no PowerShell, dentro da pasta do projeto:
+
+```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-
-ollama pull qwen2.5:3b
-ollama pull qwen2.5:14b
-
-python main.py
 ```
 
-Para conversar por voz (precisa de microfone), rode `python main_voz.py` em vez do `main.py`.
+Isso instala tudo de uma vez: FastAPI e uvicorn (interface), pywebview (janela do aplicativo), faster-whisper (transcrição de voz), Piper (voz falada), pypdf (leitura de PDF anexado) e, no Windows, as bibliotecas CUDA para transcrever na GPU.
 
-Para usar a interface web, rode `python main_web.py` e abra http://127.0.0.1:8000 no navegador. As conversas ficam salvas em `data/endre.db`, só neste computador.
+> Se o PowerShell bloquear o `Activate.ps1` ("a execução de scripts foi desabilitada"), rode uma vez `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, confirme com `S` e tente ativar de novo. Nas próximas vezes, basta ativar o ambiente antes de rodar: `.\.venv\Scripts\Activate.ps1`.
 
-Para usar como aplicativo, numa janela própria, em cinza escuro, com detalhes azuis (sem navegador), rode `python main_app.py`. Por dentro é a mesma interface web, então as melhorias valem para os dois.
+### 4. Baixar os modelos do Ollama
 
-O modelo pesado precisa de cerca de 10 GB de VRAM. Em placas menores, troque os modelos em `core/config.py`. A transcrição de voz usa a GPU NVIDIA quando disponível (as bibliotecas CUDA já vêm no `requirements.txt` no Windows); sem GPU, ela volta para a CPU automaticamente.
+```powershell
+ollama pull qwen2.5:3b     # modelo leve, sempre pronto (~2 GB)
+ollama pull qwen2.5:14b    # modelo pesado, sob demanda (~9 GB)
+ollama pull qwen2.5vl:7b   # modelo de visão, para prints e imagens (~6 GB)
+```
+
+A voz falada (Piper, `pt_BR-faber-medium`, ~63 MB) e o modelo de transcrição (Whisper `small`) baixam sozinhos no primeiro uso.
+
+### 5. Rodar — escolha a interface
+
+Com o ambiente virtual ativado, dentro da pasta do projeto:
+
+| Comando | O que abre |
+|---|---|
+| `python main_app.py` | **Aplicativo em janela própria** (recomendado): chat com conversas salvas, voz, anexos e confirmações |
+| `python main_web.py` | A mesma interface no navegador, em http://127.0.0.1:8000 |
+| `python main_voz.py` | Conversa só por voz no terminal: escuta, responde e fala; encerra falando "sair" ou com Ctrl+C |
+| `python main.py` | Chat de texto simples no terminal |
+
+Na primeira abertura, o modelo leve, o ouvido e a voz aquecem em segundo plano — pode levar alguns segundos até ficar tudo pronto.
+
+### 6. Usando no dia a dia
+
+- **Conversar:** digite e aperte Enter (Shift+Enter quebra a linha). As conversas ficam salvas na barra lateral.
+- **Falar:** botão **🎙 Falar** transcreve sua fala para a caixa de mensagem; o botão **Voz desligada/ligada** no topo faz ele falar as respostas.
+- **Anexar:** botão **📎**, colar um print com **Ctrl+V** ou arrastar o arquivo para a janela. Prints e imagens são analisados pelo modelo de visão; textos, código, PDF e DOCX têm o conteúdo lido.
+- **Perguntas atuais:** clima, preço, notícias e afins ele busca na internet e cita as fontes.
+- **Agir no PC:** peça coisas como "como está o git do projeto?", "lê o README" ou "cria um arquivo notas.txt". Leitura ele faz direto; escrita (arquivo, commit, push) aparece num cartão para você **confirmar ou recusar** antes de executar.
+
+### 7. Atualizar para a versão mais nova
+
+Feche o ENDRE e rode, dentro da pasta do projeto:
+
+```powershell
+git pull origin master
+pip install -r requirements.txt
+```
+
+O segundo comando só faz diferença quando entra alguma dependência nova.
+
+### Configuração (`core/config.py`)
+
+| Opção | O que faz |
+|---|---|
+| `LIGHT_MODEL` / `HEAVY_MODEL` / `MODELO_VISAO` | Troca os modelos do Ollama |
+| `BUSCA_ATIVA = False` | Desliga a busca na internet |
+| `LOCALIZACAO_ATIVA = False` | Desliga a cidade aproximada pelo IP (usa `CIDADE`) |
+| `CIDADE` | Cidade reserva, quando a localização está desligada ou falha |
+| `TTS_ATIVO = False` | Desliga a voz falada |
+| `FERRAMENTAS_ATIVAS = False` | Desliga as ferramentas de PC/Git |
+| `WHISPER_DEVICE = "cpu"` | Força a transcrição na CPU |
+
+### Problemas comuns
+
+- **"O Ollama está rodando?" / erro ao responder:** abra o Ollama pela bandeja do Windows e confirme os modelos com `ollama list`.
+- **Resposta muito lenta ou erro de memória na GPU:** a placa pode não ter VRAM para o modelo pesado/visão; troque por modelos menores em `core/config.py`.
+- **Push pedindo login:** na primeira vez que ele der `git push`, o Git abre a tela de login do GitHub — é só entrar uma vez que fica salvo.
+- **Porta 8000 ocupada:** já existe um ENDRE aberto; feche a outra janela ou use a que já está rodando (o aplicativo reaproveita o servidor).
 
 ## Estrutura do projeto
 
@@ -134,6 +204,7 @@ ENDRE/
 │   ├── busca.py     # busca na internet para perguntas atuais
 │   ├── localizacao.py # cidade aproximada pelo IP, com cache diário
 │   ├── ferramentas.py # ações no PC e no Git, com confirmação
+│   ├── anexos.py    # arquivos anexados: prints, textos, PDF e DOCX
 │   ├── conversas.py # histórico das conversas em SQLite
 │   └── logger.py    # grava o log local
 ├── interfaces/
