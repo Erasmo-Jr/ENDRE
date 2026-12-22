@@ -29,7 +29,7 @@ flowchart LR
 - **Ouvido:** escuta o microfone, detecta o início e o fim da fala e transcreve com o Whisper rodando localmente na GPU (com volta automática para a CPU se algo faltar). Um filtro de confiança descarta ruídos e textos inventados pelo reconhecimento de fala.
 - **Boca:** fala as respostas com o Piper, voz local em português brasileiro (`pt_BR-faber-medium`, baixada uma vez para `modelos/vozes/`, fora do Git). O texto é limpo antes de falar: Markdown sai e bloco de código vira um aviso curto.
 - **Internet:** o prompt do sistema leva a data de hoje e a cidade atual (aproximada pelo IP, com cache de um dia), então ele não acha que está em 2023. Perguntas atuais (clima, preço, notícias, lançamentos) disparam uma busca no DuckDuckGo — Brave como plano B — e a resposta cita as fontes. A busca usa o contexto da conversa: "contagem MG" depois de "como está o clima?" também busca.
-- **Ferramentas:** o modelo pode agir no PC por ferramentas (`core/ferramentas.py`). Leitura é livre: listar pastas, ler arquivos, `git status`/`git log` de qualquer projeto meu e os repositórios públicos da minha conta no GitHub. Escrita — escrever arquivo em qualquer projeto meu, commit, push, abrir programa/site, enviar e-mail, criar evento — só executa depois da minha confirmação num cartão na tela (ou com permissão permanente que eu concedo e posso revogar nas configurações), e tudo fica registrado em `logs/acoes.log`. Arquivos de credencial são recusados até em leitura. Como o modelo local às vezes *narra* a ação em vez de chamar a ferramenta, o Engine insiste e, se precisar, monta as ações pedindo os argumentos em JSON — pedido com várias ações (criar + commit + push) gera todos os cartões.
+- **Ferramentas:** o modelo pode agir no PC por ferramentas (`core/ferramentas.py`). Leitura é livre: listar pastas, ler arquivos, `git status`/`git log` de qualquer projeto meu e os repositórios públicos da minha conta no GitHub. Escrita — escrever arquivo em qualquer projeto meu, commit, push, abrir programa/site, enviar e-mail, criar evento, controlar o PC (volume, mídia, bloquear), abrir/criar pastas e mover/renomear arquivos — só executa depois da minha confirmação num cartão na tela (ou com permissão permanente que eu concedo e posso revogar nas configurações), e tudo fica registrado em `logs/acoes.log`. Arquivos de credencial são recusados até em leitura. Como o modelo local às vezes *narra* a ação em vez de chamar a ferramenta, o Engine insiste e, se precisar, monta as ações pedindo os argumentos em JSON — pedido com várias ações (criar + commit + push) gera todos os cartões.
 - **Memória:** conhecimento salvo sobre mim (`core/memoria.py`, em `data/memoria.json`, fora do Git): instruções permanentes e fatos que ele guarda quando digo "lembra que...", valendo em todas as conversas. Dá para ver, excluir e exportar nas configurações.
 - **Palavra de ativação:** escuta local opcional (`core/ativacao.py`): chamar "ENDRE, ..." por voz executa o pedido e a resposta vem falada, sem clicar em nada.
 
@@ -289,7 +289,8 @@ autorização expira em 7 dias: é só clicar no botão e autorizar de novo.
 - [x] Publicar o app no Google (em produção desde 22/12/2026; autorização não expira mais)
 - [x] Tirar as informações de velocidade das respostas (ficaram só fontes da internet e ferramentas usadas)
 - [ ] API local (FastAPI) para outros clientes
-- [ ] App Android como cliente do núcleo no PC; mini PC sempre ligado
+- [x] App Android como cliente do núcleo no PC, pela rede privada do Tailscale com token (voz sai no celular)
+- [ ] Mini PC sempre ligado
 
 ## Sobre
 
