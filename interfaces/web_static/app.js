@@ -1143,3 +1143,59 @@ function colorirCodigo(pre, codigo) {
   }
   trecho(codigo.slice(ultimo), null);
 }
+
+
+// ---------- A cara do ENDRE ----------
+// Orbe com ondas: respira parado, pulsa ouvindo, gira pensando e
+// vibra falando. Cinza escuro com azul nos detalhes, como o resto.
+function desenharCara(canvas, tempo) {
+  if (!canvas || !canvas.isConnected) return;
+  const ctx = canvas.getContext("2d");
+  const tamanho = canvas.width;
+  const centro = tamanho / 2;
+  ctx.clearRect(0, 0, tamanho, tamanho);
+
+  const estado = falando ? "falando"
+    : respondendo ? "pensando"
+    : escutaLigada ? "ouvindo" : "parado";
+  const velocidade = { parado: 0.0012, ouvindo: 0.004, pensando: 0.006, falando: 0.01 }[estado];
+  const forca = { parado: 0.04, ouvindo: 0.1, pensando: 0.07, falando: 0.16 }[estado];
+  const base = centro * 0.52;
+
+  for (let anel = 3; anel >= 1; anel--) {
+    ctx.beginPath();
+    for (let i = 0; i <= 90; i++) {
+      const angulo = (i / 90) * Math.PI * 2;
+      const onda =
+        Math.sin(angulo * 3 + tempo * velocidade * 3 + anel) * forca +
+        Math.sin(angulo * 5 - tempo * velocidade * 5) * forca * 0.6;
+      const raio = base * (0.72 + anel * 0.16) * (1 + onda);
+      const x = centro + Math.cos(angulo) * raio;
+      const y = centro + Math.sin(angulo) * raio;
+      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.strokeStyle = `rgba(47, 111, 214, ${0.16 + anel * 0.14})`;
+    ctx.lineWidth = Math.max(1.2, tamanho / 60);
+    ctx.stroke();
+  }
+
+  const respiro = 1 + Math.sin(tempo * velocidade * 2) * forca;
+  const gradiente = ctx.createRadialGradient(
+    centro, centro, base * 0.1, centro, centro, base * respiro
+  );
+  gradiente.addColorStop(0, "#7db4ff");
+  gradiente.addColorStop(0.55, "#2f6fd6");
+  gradiente.addColorStop(1, "rgba(47, 111, 214, 0.05)");
+  ctx.beginPath();
+  ctx.arc(centro, centro, base * respiro, 0, Math.PI * 2);
+  ctx.fillStyle = gradiente;
+  ctx.fill();
+}
+
+function animarCara(tempo) {
+  desenharCara(document.getElementById("cara"), tempo);
+  desenharCara(document.getElementById("cara-grande"), tempo);
+  requestAnimationFrame(animarCara);
+}
+requestAnimationFrame(animarCara);

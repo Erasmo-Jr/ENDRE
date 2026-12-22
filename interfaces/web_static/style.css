@@ -723,3 +723,7 @@ body { background: #1c1c1e; font-size: 15px; }
 .tok-string { color: #9ece6a; }
 .tok-comentario { color: #6b7280; font-style: italic; }
 .tok-numero { color: #f0a35e; }
+
+/* A cara do ENDRE */
+#cara { width: 34px; height: 34px; vertical-align: middle; margin-right: 8px; }
+#cara-grande { width: 150px; height: 150px; display: block; margin: 0 auto 10px; }
