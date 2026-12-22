@@ -28,6 +28,10 @@ def limpar_texto(texto):
     texto = re.sub(r"\*([^*]*)\*", r"\1", texto)
     texto = re.sub(r"^#{1,6}\s*", "", texto, flags=re.MULTILINE)
     texto = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", texto)
+    # Emoji não se fala: fora pictogramas e símbolos decorativos.
+    texto = re.sub(
+        "[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F\u200D]", "", texto
+    )
     texto = texto.replace("ENDRE", "Endre")
     return " ".join(texto.split())
 

@@ -448,7 +448,11 @@ async function enviar(texto, porVoz = false) {
           preencherTexto(corpo, respostaCompleta);
           rolarParaBaixo();
         }
-        if (evento.tipo === "fim") { metricas = evento.metricas; sugestoes = evento.sugestoes || []; reacao = evento.reacao; }
+        if (evento.tipo === "fim") {
+          metricas = evento.metricas;
+          falarResposta(respostaCompleta, porVoz);
+        }
+        if (evento.tipo === "extras") { sugestoes = evento.sugestoes || []; reacao = evento.reacao; }
       }
     }
 
@@ -480,7 +484,7 @@ async function enviar(texto, porVoz = false) {
     const conversa = await pedirJson(`/api/conversas/${conversaAtual}`);
     tituloEl.textContent = conversa.titulo;
     carregarLista();
-    falarResposta(respostaCompleta, porVoz);
+    // (a fala já começou no evento fim)
     mostrarAcoesPendentes();
   } catch (erro) {
     desenharMensagemEndre(`Ops, deu um erro: ${erro.message}. O Ollama está rodando?`, null, null);

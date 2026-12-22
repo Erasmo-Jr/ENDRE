@@ -209,15 +209,18 @@ def create_app(engine=None, ouvido=None, conversas=None, boca=None):
                 if viu_tela:
                     modulo_tela.apagar()
                 banco.adicionar_mensagem(conversa_id, "assistant", resposta, modelo=modelo)
+                yield json.dumps(
+                    {"tipo": "fim", "metricas": motor.last_stats}
+                ) + "\n"
                 if not conversa["mensagens"]:
                     titulo = motor.gerar_titulo(texto)
                     if titulo:
                         banco.renomear(conversa_id, titulo)
-                sugestoes = motor.sugerir_proximos_passos(texto, resposta)
-                reacao = motor.reagir(texto)
-                yield json.dumps(
-                    {"tipo": "fim", "metricas": motor.last_stats, "sugestoes": sugestoes, "reacao": reacao}
-                ) + "\n"
+                yield json.dumps({
+                    "tipo": "extras",
+                    "sugestoes": motor.sugerir_proximos_passos(texto, resposta),
+                    "reacao": motor.reagir(texto),
+                }) + "\n"
 
         return StreamingResponse(gerar(), media_type="application/x-ndjson")
 
