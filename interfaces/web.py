@@ -108,10 +108,17 @@ def create_app(engine=None, ouvido=None, conversas=None, boca=None):
     def salvar_preferencias(entrada: dict):
         from core import preferencias
 
-        return preferencias.salvar(
+        resultado = preferencias.salvar(
             chamar_por_voz=entrada.get("chamar_por_voz"),
             respostas_faladas=entrada.get("respostas_faladas"),
+            iniciar_minimizado=entrada.get("iniciar_minimizado"),
+            iniciar_com_windows=entrada.get("iniciar_com_windows"),
         )
+        if entrada.get("iniciar_com_windows") is not None:
+            from core import autostart
+
+            autostart.definir(bool(entrada["iniciar_com_windows"]))
+        return resultado
 
     @app.get("/api/status")
     def status():

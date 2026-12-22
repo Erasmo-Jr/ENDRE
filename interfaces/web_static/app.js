@@ -15,6 +15,7 @@ let anexosPendentes = []; // arquivos já enviados ao servidor, aguardando a men
 
 let conversaAtual = null; // id da conversa aberta, ou null numa conversa nova
 let respondendo = false;
+let controleResposta = null;
 let vozLigada = localStorage.getItem("endre-voz") === "ligada";
 let falando = false;
 
@@ -38,6 +39,7 @@ async function falarResposta(texto, forcar = false) {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ texto }),
+      signal: controleResposta.signal,
     });
   } catch (erro) {
     // Sem voz, a conversa continua em texto.
@@ -407,7 +409,9 @@ async function enviar(texto, porVoz = false) {
   anexosPendentes = [];
   desenharAnexos();
   respondendo = true;
-  enviarEl.disabled = true;
+  controleResposta = new AbortController();
+  enviarEl.textContent = "■";
+  enviarEl.title = "Parar a resposta";
 
   try {
     if (conversaAtual === null) {
@@ -434,6 +438,7 @@ async function enviar(texto, porVoz = false) {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ texto }),
+      signal: controleResposta.signal,
     });
     if (!resposta.ok) throw new Error(`Erro ${resposta.status} ao enviar`);
 
@@ -503,10 +508,14 @@ async function enviar(texto, porVoz = false) {
     // (a fala já começou no evento fim)
     mostrarAcoesPendentes();
   } catch (erro) {
-    desenharMensagemEndre(`Ops, deu um erro: ${erro.message}. O Ollama está rodando?`, null, null);
+    if (erro.name !== "AbortError") {
+      desenharMensagemEndre(`Ops, deu um erro: ${erro.message}. O Ollama está rodando?`, null, null);
+    }
   } finally {
     respondendo = false;
-    enviarEl.disabled = false;
+    controleResposta = null;
+    enviarEl.textContent = "↑";
+    enviarEl.title = "Enviar";
     entradaEl.focus();
   }
 }
@@ -1220,5 +1229,31 @@ if (botaoMinimizado) {
   pedirJson("/api/preferencias").then((prefs) => {
     iniciarMinimizado = prefs.iniciar_minimizado !== false;
     mostrarMinimizado();
+  }).catch(() => {});
+}
+
+
+// Botão enviar vira parar durante a resposta.
+enviarEl.addEventListener("click", () => {
+  if (respondendo && controleResposta) controleResposta.abort();
+});
+
+// Interruptor: iniciar com o Windows.
+const botaoWindows = document.getElementById("iniciar-windows");
+let iniciarWindows = true;
+function mostrarWindows() {
+  if (!botaoWindows) return;
+  botaoWindows.textContent = iniciarWindows ? "Ligado" : "Desligado";
+  botaoWindows.classList.toggle("ligado", iniciarWindows);
+}
+if (botaoWindows) {
+  botaoWindows.addEventListener("click", () => {
+    iniciarWindows = !iniciarWindows;
+    mostrarWindows();
+    pedirJson("/api/preferencias", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ iniciar_com_windows: iniciarWindows }) }).catch(() => {});
+  });
+  pedirJson("/api/preferencias").then((prefs) => {
+    iniciarWindows = prefs.iniciar_com_windows !== false;
+    mostrarWindows();
   }).catch(() => {});
 }

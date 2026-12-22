@@ -5,7 +5,7 @@ from pathlib import Path
 
 from .caminhos import RAIZ
 ARQUIVO = RAIZ / "data" / "preferencias.json"
-PADRAO = {"chamar_por_voz": False, "respostas_faladas": False, "iniciar_minimizado": True}
+PADRAO = {"chamar_por_voz": False, "respostas_faladas": False, "iniciar_minimizado": True, "iniciar_com_windows": True}
 
 
 def ler():
