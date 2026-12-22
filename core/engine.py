@@ -2,7 +2,7 @@ import time
 
 import ollama
 
-from . import busca, config, localizacao
+from . import busca, config, ferramentas, localizacao
 from .logger import log_interaction
 from .router import choose_model
 
@@ -55,6 +55,29 @@ class Engine:
                 contexto = {"role": "system", "content": busca.formatar_contexto(resultados)}
                 mensagens = self.history[:-1] + [contexto, self.history[-1]]
 
+        # Pedido que mexe no PC/Git: o modelo pode chamar ferramentas
+        # (só leitura por enquanto) e recebe o resultado como contexto.
+        usadas = []
+        if config.FERRAMENTAS_ATIVAS and ferramentas.parece_precisar_ferramenta(prompt):
+            for _ in range(3):
+                resposta = ollama.chat(
+                    model=model,
+                    messages=mensagens,
+                    tools=ferramentas.DEFINICOES,
+                    keep_alive=keep_alive,
+                    options={"num_ctx": config.NUM_CTX},
+                )
+                mensagem = resposta["message"]
+                chamadas = mensagem.get("tool_calls") or []
+                if not chamadas:
+                    break
+                mensagens = mensagens + [mensagem]
+                for chamada in chamadas:
+                    funcao = chamada["function"]
+                    resultado = ferramentas.executar(funcao["name"], funcao.get("arguments"))
+                    usadas.append(funcao["name"])
+                    mensagens = mensagens + [{"role": "tool", "content": resultado}]
+
         start = time.perf_counter()
         stream = ollama.chat(
             model=model,
@@ -63,7 +86,7 @@ class Engine:
             keep_alive=keep_alive,
             options={"num_ctx": config.NUM_CTX},
         )
-        return model, self._track(prompt, model, route, stream, start, fontes, busca_s)
+        return model, self._track(prompt, model, route, stream, start, fontes, busca_s, usadas)
 
     def _trim_history(self):
         """Mantém o prompt do sistema e só as mensagens mais recentes."""
@@ -73,7 +96,7 @@ class Engine:
             rest = rest[2:]
         self.history = [system] + rest
 
-    def _track(self, prompt, model, route, stream, start, fontes=0, busca_s=0.0):
+    def _track(self, prompt, model, route, stream, start, fontes=0, busca_s=0.0, usadas=()):
         reply = ""
         first_token_s = None
         final = {}
@@ -107,6 +130,7 @@ class Engine:
             "context_tokens": prompt_tokens + eval_count,
             "fontes": fontes,
             "busca_s": busca_s,
+            "ferramentas": list(usadas),
         }
 
         self.history.append({"role": "assistant", "content": reply})
