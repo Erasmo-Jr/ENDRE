@@ -687,3 +687,31 @@ document.getElementById("google-oauth").addEventListener("click", async () => {
       "❌ " + erro.message + " Ou conecte com a senha de app aqui embaixo.";
   }
 });
+
+
+// ---------- Palavra de ativação: chamar "ENDRE" ----------
+const botaoAtivacao = document.getElementById("ativacao");
+let escutaLigada = localStorage.getItem("endre-escuta") === "1";
+
+function mostrarEscuta() {
+  botaoAtivacao.textContent = escutaLigada ? "👂 Ouvindo ENDRE" : "👂 Escuta desligada";
+  botaoAtivacao.classList.toggle("ligado", escutaLigada);
+}
+async function definirEscuta(ligar) {
+  escutaLigada = ligar;
+  localStorage.setItem("endre-escuta", ligar ? "1" : "0");
+  mostrarEscuta();
+  try {
+    await pedirJson(`/api/ativacao/${ligar ? "ligar" : "desligar"}`, { method: "POST" });
+  } catch (erro) {}
+}
+botaoAtivacao.addEventListener("click", () => definirEscuta(!escutaLigada));
+mostrarEscuta();
+if (escutaLigada) definirEscuta(true);
+setInterval(async () => {
+  if (!escutaLigada) return;
+  try {
+    const resposta = await pedirJson("/api/ativacao/comando");
+    if (resposta.comando) enviar(resposta.comando);
+  } catch (erro) {}
+}, 1500);

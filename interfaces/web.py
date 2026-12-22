@@ -274,6 +274,34 @@ def create_app(engine=None, ouvido=None, conversas=None, boca=None):
             estado["boca"].parar()
         return {"ok": True}
 
+    # Palavra de ativação: ouvir "ENDRE" sem clicar. Desligado por padrão.
+    comandos_ativacao = []
+
+    def _chamado():
+        try:
+            pegar_boca().falar("Pois não?")
+        except Exception:
+            pass
+
+    from core.ativacao import Ativacao
+
+    ativacao = Ativacao(pegar_ouvido, comandos_ativacao.append, _chamado)
+
+    @app.post("/api/ativacao/ligar")
+    def ativacao_ligar():
+        ativacao.ligar()
+        return {"ligado": True}
+
+    @app.post("/api/ativacao/desligar")
+    def ativacao_desligar():
+        ativacao.desligar()
+        return {"ligado": False}
+
+    @app.get("/api/ativacao/comando")
+    def ativacao_comando():
+        comando = comandos_ativacao.pop(0) if comandos_ativacao else None
+        return {"comando": comando, "ligado": ativacao.ligado}
+
     app.mount("/static", StaticFiles(directory=PASTA_STATIC), name="static")
     return app
 

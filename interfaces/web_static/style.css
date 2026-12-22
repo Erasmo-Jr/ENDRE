@@ -387,7 +387,7 @@ body {
 
 /* ---------- Painel de conexão do Google ---------- */
 .botoes-topo { display: flex; gap: 8px; }
-#google {
+#google, #ativacao {
   background: #2c323c;
   color: #b3b8c0;
   border: 1px solid #3a414d;
@@ -437,3 +437,5 @@ body {
 .cartao-google .ajuda { font-size: 12.5px; }
 .cartao-google .acao-botoes { margin-top: 16px; }
 #google-resultado { min-height: 20px; }
+
+#ativacao.ligado { color: #7db4ff; border-color: #2f6fd6; }
