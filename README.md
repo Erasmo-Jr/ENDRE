@@ -41,7 +41,7 @@ flowchart LR
 - [x] Ouvido: fala para texto com Whisper `small` na GPU, com filtro contra ruído e invenção
 - [x] Conversa por voz de ponta a ponta (`main_voz.py`): escuta, transcreve, responde em texto e **fala a resposta**; encerra falando "sair" ou com Ctrl+C
 - [x] Interface web local estilo ChatGPT/Claude (`main_web.py`): barra lateral com conversas salvas em SQLite (`data/endre.db`, fora do Git), resposta em streaming, métricas por resposta e botão de falar pelo microfone
-- [x] Aplicativo em janela própria (`main_app.py`, via pywebview), em cinza escuro com detalhes azuis: a mesma interface web, sem navegador
+- [x] Aplicativo em janela própria (`main_app.py`, via pywebview), em cinza escuro com detalhes azuis: a mesma interface web, sem navegador, com botão de voz liga/desliga (ele fala as respostas) e parar fala
 - [x] Latência da voz reduzida: transcrição na GPU em 0,08–0,19 s, com aquecimento automático na abertura
 
 ## Resultados medidos
@@ -145,7 +145,7 @@ ENDRE/
 
 ## Próximos passos
 
-- [ ] Voz: palavra de ativação; falar frase por frase durante a geração; voz também no aplicativo, com botão de ligar/desligar
+- [ ] Voz: palavra de ativação; falar frase por frase durante a geração
 - [ ] "ENDRE vê minha tela" para ajudar a entender código e erros
 - [ ] Ferramentas para controlar o PC, sempre com confirmação e log
 - [ ] API local (FastAPI) para outros clientes
