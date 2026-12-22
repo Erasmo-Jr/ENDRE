@@ -198,6 +198,8 @@ class Engine:
             "git_push": "{}",
             "enviar_email": '{"para": "destinatario@email.com", "assunto": "...", "texto": "..."}',
             "criar_evento": '{"titulo": "...", "inicio": "2026-12-23T14:00:00-03:00", "descricao": ""}',
+            "abrir_programa": '{"nome": "nome do programa"}',
+            "abrir_site": '{"endereco": "nome ou endereco do site"}',
         }
         try:
             resposta = ollama.chat(

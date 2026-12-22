@@ -433,6 +433,10 @@ def ferramenta_esperada(texto):
         v in limpo for v in ("cria", "marca", "agenda", "adiciona", "coloca")
     ):
         return "criar_evento"
+    if any(v in limpo for v in ("abre", "abrir", "inicia", "iniciar")):
+        if any(s in limpo for s in ("site", "youtube", "gmail", "whatsapp", "linkedin", "http", ".com", ".br")):
+            return "abrir_site"
+        return "abrir_programa"
     if "push" in limpo or "github" in limpo:
         return "git_push"
     if "commit" in limpo:
