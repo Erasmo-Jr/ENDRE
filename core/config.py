@@ -102,5 +102,15 @@ MODELO_VISAO = "qwen2.5vl:7b"  # enxerga prints e imagens (ollama pull qwen2.5vl
 # Acesso de outros aparelhos (celular/Android depois): só pela rede privada
 # (Tailscale), nunca direto na internet. Com token definido, pedidos de fora
 # do próprio PC precisam mandar o cabeçalho X-Endre-Token.
-ACESSO_REMOTO = False   # True escuta também na rede local/Tailscale
-TOKEN_REMOTO = ""       # invente uma senha longa; vazio = sem acesso remoto
+def _remoto():
+    import json
+    from pathlib import Path
+
+    try:
+        dados = json.loads((Path(__file__).parent.parent / "data" / "remoto.json").read_text(encoding="utf-8"))
+        return bool(dados.get("ativo")), dados.get("token", "")
+    except Exception:
+        return False, ""
+
+
+ACESSO_REMOTO, TOKEN_REMOTO = _remoto()
