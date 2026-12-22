@@ -19,7 +19,8 @@ let vozLigada = localStorage.getItem("endre-voz") === "ligada";
 let falando = false;
 
 function atualizarBotaoVoz() {
-  vozEl.textContent = falando ? "⏹" : vozLigada ? "🔊" : "🔇";
+  vozEl.textContent = falando ? "⏹ Parar" : vozLigada ? "Ligado" : "Desligado";
+  vozEl.classList.toggle("ligado", vozLigada || falando);
   vozEl.title = falando
     ? "Parar fala"
     : vozLigada
@@ -659,6 +660,7 @@ document.addEventListener("drop", (evento) => {
 
 const painelGoogle = document.getElementById("painel-google");
 document.getElementById("google").addEventListener("click", () => {
+  document.getElementById("painel-config").hidden = true;
   painelGoogle.hidden = false;
 });
 document.getElementById("google-fechar").addEventListener("click", () => {
@@ -678,7 +680,8 @@ document.getElementById("google-conectar").addEventListener("click", async () =>
       }),
     });
     resultado.textContent = "✅ " + resposta.mensagem;
-    document.getElementById("google").textContent = "📧";
+    document.getElementById("google").textContent = "Conectado";
+    document.getElementById("google").classList.add("ligado");
     document.getElementById("google").title = "Google conectado";
     setTimeout(() => (painelGoogle.hidden = true), 1500);
   } catch (erro) {
@@ -689,7 +692,8 @@ document.getElementById("google-conectar").addEventListener("click", async () =>
 pedirJson("/api/google/status")
   .then((status) => {
     if (status.conectado) {
-      document.getElementById("google").textContent = "📧";
+      document.getElementById("google").textContent = "Conectado";
+    document.getElementById("google").classList.add("ligado");
     document.getElementById("google").title = "Google conectado";
     }
   })
@@ -701,7 +705,8 @@ document.getElementById("google-oauth").addEventListener("click", async () => {
   try {
     const resposta = await pedirJson("/api/google/oauth", { method: "POST" });
     resultado.textContent = "✅ " + resposta.mensagem;
-    document.getElementById("google").textContent = "📧";
+    document.getElementById("google").textContent = "Conectado";
+    document.getElementById("google").classList.add("ligado");
     document.getElementById("google").title = "Google conectado";
     setTimeout(() => (painelGoogle.hidden = true), 1500);
   } catch (erro) {
@@ -716,7 +721,8 @@ const botaoAtivacao = document.getElementById("ativacao");
 let escutaLigada = localStorage.getItem("endre-escuta") === "1";
 
 function mostrarEscuta() {
-  botaoAtivacao.textContent = escutaLigada ? "👂" : "👂̸";
+  botaoAtivacao.textContent = escutaLigada ? "Ligado" : "Desligado";
+  botaoAtivacao.classList.toggle("ligado", escutaLigada);
   botaoAtivacao.title = escutaLigada
     ? "Ouvindo: chame ENDRE por voz (clique para desligar)"
     : "Escuta desligada (clique para chamar ENDRE por voz)";
