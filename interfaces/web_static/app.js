@@ -822,7 +822,7 @@ pedirJson("/api/preferencias").then((prefs) => {
   vozLigada = !!prefs.respostas_faladas;
   atualizarBotaoVoz();
   if (prefs.chamar_por_voz && !escutaLigada) definirEscuta(true);
-  else { escutaLigada = !!prefs.chamar_por_voz; atualizarBotaoAtivacao(); }
+  else { escutaLigada = !!prefs.chamar_por_voz; botaoAtivacao.textContent = escutaLigada ? "Ligado" : "Desligado"; botaoAtivacao.classList.toggle("ligado", escutaLigada); }
 }).catch(() => { if (escutaLigada) definirEscuta(true); });
 setInterval(async () => {
   if (!escutaLigada) return;
