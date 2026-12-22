@@ -93,6 +93,8 @@ Para conversar por voz (precisa de microfone), rode `python main_voz.py` em vez 
 
 Para usar a interface web, rode `python main_web.py` e abra http://127.0.0.1:8000 no navegador. As conversas ficam salvas em `data/endre.db`, só neste computador.
 
+Para usar como aplicativo, numa janela própria em azul escuro (sem navegador), instale o pywebview uma vez (`pip install pywebview`) e rode `python main_app.py`. Por dentro é a mesma interface web, então as melhorias valem para os dois.
+
 O modelo pesado precisa de cerca de 10 GB de VRAM. Em placas menores, troque os modelos em `core/config.py`.
 
 ## Estrutura do projeto
@@ -114,6 +116,7 @@ ENDRE/
 ├── main.py          # entrada da interface de texto
 ├── main_voz.py      # entrada da interface de voz
 ├── main_web.py      # entrada da interface web
+├── main_app.py      # entrada do aplicativo (janela própria)
 ├── avaliar_roteador.py  # mede o acerto do roteador contra um gabarito
 ├── comparar_modelos.py  # mostra as respostas dos dois modelos lado a lado
 ├── testar_ouvido.py     # testa só a escuta e a transcrição
