@@ -568,9 +568,21 @@ async function mostrarAcoesPendentes() {
     const cartao = document.createElement("div");
     cartao.className = "cartao-acao";
 
+    const cabecalho = {
+      git_commit: ["◉", "Permitir que o ENDRE faça commit?"],
+      git_push: ["◉", "Permitir que o ENDRE envie para o GitHub?"],
+      escrever_arquivo: ["▤", "Permitir que o ENDRE escreva este arquivo?"],
+      enviar_email: ["◎", "Permitir que o ENDRE envie este e-mail?"],
+      criar_evento: ["▦", "Permitir que o ENDRE crie este evento?"],
+      abrir_programa: ["◇", "Permitir que o ENDRE abra este programa?"],
+      abrir_site: ["◇", "Permitir que o ENDRE abra este site?"],
+    }[acao.nome] || ["◇", "Permitir que o ENDRE execute esta ação?"];
     const titulo = document.createElement("div");
     titulo.className = "acao-titulo";
-    titulo.textContent = "⚠️ O ENDRE quer fazer isto:";
+    const icone = document.createElement("span");
+    icone.className = "acao-icone";
+    icone.textContent = cabecalho[0];
+    titulo.append(icone, document.createTextNode(cabecalho[1]));
     cartao.appendChild(titulo);
 
     const descricao = document.createElement("pre");
@@ -582,13 +594,13 @@ async function mostrarAcoesPendentes() {
     botoes.className = "acao-botoes";
     const confirmar = document.createElement("button");
     confirmar.className = "confirmar";
-    confirmar.textContent = "✅ Confirmar";
+    confirmar.textContent = "Permitir";
     const recusar = document.createElement("button");
     recusar.className = "recusar";
-    recusar.textContent = "❌ Recusar";
+    recusar.textContent = "Recusar";
     const sempre = document.createElement("button");
     sempre.className = "sempre";
-    sempre.textContent = "♾️ Permitir sempre";
+    sempre.textContent = "Permitir sempre";
     botoes.appendChild(confirmar);
     botoes.appendChild(sempre);
     botoes.appendChild(recusar);
@@ -600,7 +612,7 @@ async function mostrarAcoesPendentes() {
         const resposta = await pedirJson(`/api/acoes/${acao.id}/confirmar`, {
           method: "POST",
         });
-        descricao.textContent = "✅ Feito: " + resposta.resultado;
+        descricao.textContent = "Feito: " + resposta.resultado;
       } catch (erro) {
         descricao.textContent = "Erro ao executar a ação.";
       }
@@ -613,8 +625,8 @@ async function mostrarAcoesPendentes() {
           method: "POST",
         });
         descricao.textContent =
-          "✅ Feito: " + resposta.resultado +
-          "\n♾️ Permissão permanente ligada para esta ação (dá para tirar nas configurações ⚙️).";
+          "Feito: " + resposta.resultado +
+          "\nPermissão permanente ligada para esta ação (dá para tirar nas configurações).";
       } catch (erro) {
         descricao.textContent = "Erro ao executar a ação.";
       }
@@ -625,7 +637,7 @@ async function mostrarAcoesPendentes() {
       try {
         await pedirJson(`/api/acoes/${acao.id}/recusar`, { method: "POST" });
       } catch (erro) {}
-      descricao.textContent = "❌ Ação recusada. Nada foi feito.";
+      descricao.textContent = "Ação recusada. Nada foi feito.";
       botoes.remove();
     });
 

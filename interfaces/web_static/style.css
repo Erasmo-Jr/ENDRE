@@ -675,3 +675,34 @@ body { background: #1c1c1e; font-size: 15px; }
   border-radius: 999px; padding: 8px 16px; cursor: pointer; font-size: 13.5px;
 }
 .baloes-sugestao button:hover { border-color: #2f6fd6; color: #fff; background: #26262b; }
+
+/* Cartão de permissão estilo Muse */
+.cartao-acao {
+  background: #26262b; border: 1px solid #33333a; border-radius: 20px;
+  padding: 18px; box-shadow: 0 12px 34px rgba(0,0,0,.4);
+}
+.acao-titulo {
+  display: flex; align-items: center; gap: 10px;
+  font-weight: 650; font-size: 15.5px; margin-bottom: 14px;
+}
+.acao-icone {
+  width: 30px; height: 30px; border-radius: 999px; flex-shrink: 0;
+  background: #1c1c1e; border: 1px solid #3a3a42; color: #d6d6dc;
+  display: inline-flex; align-items: center; justify-content: center; font-size: 15px;
+}
+.acao-descricao {
+  background: #303036; border: none; border-radius: 14px;
+  padding: 14px 16px; color: #c9c9d1; font-size: 13.5px;
+  white-space: pre-wrap; word-break: break-word; max-height: 220px; overflow-y: auto;
+}
+.acao-botoes { display: flex; gap: 10px; margin-top: 16px; }
+.acao-botoes button {
+  border: none; border-radius: 999px; padding: 10px 22px;
+  font-weight: 650; font-size: 14px; cursor: pointer;
+}
+.acao-botoes .confirmar { background: #2f6fd6; color: #fff; }
+.acao-botoes .confirmar:hover { background: #3b82f6; }
+.acao-botoes .sempre { background: transparent; color: #7db4ff; border: 1px solid #2f6fd6; }
+.acao-botoes .sempre:hover { background: rgba(47,111,214,.15); }
+.acao-botoes .recusar { background: #3a3a42; color: #e9ebee; }
+.acao-botoes .recusar:hover { background: #45454f; }
