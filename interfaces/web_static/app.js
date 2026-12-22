@@ -277,6 +277,7 @@ async function carregarLista() {
       await pedirJson(`/api/conversas/${conversa.id}`, { method: "DELETE" });
       if (conversa.id === conversaAtual) novaConversa();
       carregarLista();
+mostrarAcoesPendentes();
     });
     item.appendChild(apagar);
 
@@ -367,6 +368,7 @@ async function enviar(texto) {
     tituloEl.textContent = conversa.titulo;
     carregarLista();
     falarResposta(respostaCompleta);
+    mostrarAcoesPendentes();
   } catch (erro) {
     desenharMensagemEndre(`Ops, deu um erro: ${erro.message}. O Ollama está rodando?`, null, null);
   } finally {
