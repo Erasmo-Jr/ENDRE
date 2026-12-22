@@ -57,6 +57,15 @@ def create_app(engine=None, ouvido=None, conversas=None, boca=None):
     vez que o Erasmo clicar em Falar.
     """
     app = FastAPI(title="ENDRE")
+    def _migalha(texto):
+        from datetime import datetime
+
+        from core.caminhos import RAIZ
+
+        (RAIZ / "logs").mkdir(exist_ok=True)
+        with open(RAIZ / "logs" / "app.log", "a", encoding="utf-8") as arquivo:
+            arquivo.write(f"{datetime.now():%H:%M:%S} {texto}\n")
+
     banco = conversas or Conversas()
     estado = {"engine": engine, "ouvido": ouvido, "boca": boca}
     trava = threading.Lock()  # uma resposta por vez, como nas outras interfaces
@@ -71,6 +80,7 @@ def create_app(engine=None, ouvido=None, conversas=None, boca=None):
         return estado["engine"]
 
     def pegar_ouvido():
+        _migalha("pegar_ouvido")
         with trava_ouvido:
             if estado["ouvido"] is None:
                 from core.ouvido import Ouvido
@@ -88,6 +98,7 @@ def create_app(engine=None, ouvido=None, conversas=None, boca=None):
     trava_boca = threading.Lock()
 
     def pegar_boca():
+        _migalha("pegar_boca")
         with trava_boca:
             if estado["boca"] is None:
                 from core.boca import Boca
@@ -209,7 +220,9 @@ def create_app(engine=None, ouvido=None, conversas=None, boca=None):
                         viu_tela = True
                     except Exception:
                         pass
+                _migalha("pergunta: " + texto[:60])
                 modelo, stream = motor.ask(texto_completo, imagens=imagens_finais or None)
+                _migalha("modelo: " + str(modelo))
                 yield json.dumps({"tipo": "modelo", "modelo": modelo}) + "\n"
 
                 resposta = ""
@@ -217,6 +230,7 @@ def create_app(engine=None, ouvido=None, conversas=None, boca=None):
                     resposta += pedaco
                     yield json.dumps({"tipo": "trecho", "texto": pedaco}) + "\n"
 
+                _migalha("resposta completa: " + str(len(resposta)) + " caracteres")
                 if viu_tela:
                     modulo_tela.apagar()
                 banco.adicionar_mensagem(conversa_id, "assistant", resposta, modelo=modelo)
@@ -227,6 +241,7 @@ def create_app(engine=None, ouvido=None, conversas=None, boca=None):
                     titulo = motor.gerar_titulo(texto)
                     if titulo:
                         banco.renomear(conversa_id, titulo)
+                _migalha("extras (titulo, sugestoes, reacao)")
                 yield json.dumps({
                     "tipo": "extras",
                     "sugestoes": motor.sugerir_proximos_passos(texto, resposta),

@@ -158,6 +158,7 @@ if __name__ == "__main__":
 
     (RAIZ / "logs").mkdir(exist_ok=True)
     faulthandler.enable(open(RAIZ / "logs" / "app.log", "a", encoding="utf-8"))
+    faulthandler.dump_traceback_later(120, repeat=True, file=open(RAIZ / "logs" / "app.log", "a", encoding="utf-8"))
     try:
         main()
     except Exception:
