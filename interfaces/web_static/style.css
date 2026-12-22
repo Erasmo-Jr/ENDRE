@@ -453,3 +453,45 @@ body {
   background: #2c323c; color: #7db4ff; border: 1px solid #2f6fd6;
   border-radius: 10px; padding: 9px 16px; cursor: pointer; font: inherit;
 }
+
+/* ---------- Polimento visual (22/12/2026) ---------- */
+* { scrollbar-width: thin; scrollbar-color: #3a414d transparent; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: #3a414d; border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: #4a5261; }
+::-webkit-scrollbar-track { background: transparent; }
+
+button { transition: background .15s ease, color .15s ease, border-color .15s ease, transform .1s ease; }
+button:active { transform: scale(.97); }
+
+.logo { letter-spacing: 3px; }
+.conversa { transition: background .15s ease; border-radius: 10px; }
+.conversa.ativa { box-shadow: inset 2px 0 0 #2f6fd6; }
+
+@keyframes surgir {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.mensagem { animation: surgir .25s ease both; }
+.cartao-acao { animation: surgir .25s ease both; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+
+.mensagem.usuario .balao { box-shadow: 0 4px 14px rgba(0,0,0,.25); }
+.mensagem .modelo { letter-spacing: .3px; }
+.mensagem .metricas { opacity: .75; }
+
+.sugestoes button { transition: background .15s ease, border-color .15s ease, transform .15s ease; }
+.sugestoes button:hover { border-color: #2f6fd6; transform: translateY(-2px); }
+
+#formulario .caixa, .composer, form .entrada-caixa { box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+textarea:focus { outline: none; }
+
+#enviar { transition: background .15s ease, transform .1s ease; }
+#enviar:hover { background: #3b82f6; }
+#enviar:disabled { opacity: .45; }
+
+.cartao-google { box-shadow: 0 20px 60px rgba(0,0,0,.5); animation: surgir .2s ease both; }
+.acao-botoes .confirmar:hover { background: #3b82f6; }
+.acao-botoes .recusar:hover { background: #363e4a; }
+.acao-botoes .sempre:hover { background: #24344d; }
+
+::selection { background: rgba(47,111,214,.45); }
