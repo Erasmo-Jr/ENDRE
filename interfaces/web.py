@@ -2,7 +2,8 @@
 
 Um servidor FastAPI na sua máquina serve a página (HTML/CSS/JS em
 web_static/) e conversa com o mesmo núcleo das outras interfaces:
-Engine para responder, Ouvido para o botão de falar e Conversas para
+Engine para responder, Ouvido para o botão de falar, Boca para falar as
+respostas e Conversas para
 guardar o histórico em SQLite.
 
 Rode com: python main_web.py  ->  http://127.0.0.1:8000
@@ -32,7 +33,7 @@ class TituloEntrada(BaseModel):
     titulo: str
 
 
-def create_app(engine=None, ouvido=None, conversas=None):
+def create_app(engine=None, ouvido=None, conversas=None, boca=None):
     """Cria o app. Os parâmetros são para teste, com objetos falsos.
 
     Sem passar nada, o Engine só é criado no primeiro uso e o modelo leve
@@ -43,7 +44,7 @@ def create_app(engine=None, ouvido=None, conversas=None):
     """
     app = FastAPI(title="ENDRE")
     banco = conversas or Conversas()
-    estado = {"engine": engine, "ouvido": ouvido}
+    estado = {"engine": engine, "ouvido": ouvido, "boca": boca}
     trava = threading.Lock()  # uma resposta por vez, como nas outras interfaces
     trava_ouvido = threading.Lock()  # o pré-carregamento e o clique não criam dois
 
@@ -65,6 +66,19 @@ def create_app(engine=None, ouvido=None, conversas=None):
 
     if ouvido is None:
         threading.Thread(target=pegar_ouvido, daemon=True).start()
+
+    trava_boca = threading.Lock()
+
+    def pegar_boca():
+        with trava_boca:
+            if estado["boca"] is None:
+                from core.boca import Boca
+
+                estado["boca"] = Boca()
+        return estado["boca"]
+
+    if boca is None and config.TTS_ATIVO:
+        threading.Thread(target=pegar_boca, daemon=True).start()
 
     @app.get("/")
     def pagina():
@@ -152,6 +166,19 @@ def create_app(engine=None, ouvido=None, conversas=None):
 
         texto = await asyncio.to_thread(escutar_e_transcrever)
         return {"texto": texto}
+
+    @app.post("/api/falar")
+    async def falar_resposta(entrada: MensagemEntrada):
+        """Fala um texto nos alto-falantes. Só responde quando a fala termina,
+        para a página saber quando ele parou de falar."""
+        await asyncio.to_thread(lambda: pegar_boca().falar(entrada.texto))
+        return {"ok": True}
+
+    @app.post("/api/parar-fala")
+    async def parar_fala():
+        if estado["boca"] is not None:
+            estado["boca"].parar()
+        return {"ok": True}
 
     app.mount("/static", StaticFiles(directory=PASTA_STATIC), name="static")
     return app

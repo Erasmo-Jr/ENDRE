@@ -250,3 +250,17 @@ body {
   #barra-lateral.aberta { transform: none; }
   #abrir-menu { display: block; }
 }
+
+#voz {
+  margin-left: auto;
+  background: #2c323c;
+  color: #b3b8c0;
+  border: 1px solid #3a414d;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+#voz:hover { background: #3a414d; }
+#voz.ligada { color: #5eb1ff; border-color: #2563eb; }

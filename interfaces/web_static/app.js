@@ -7,9 +7,39 @@ const entradaEl = document.getElementById("entrada");
 const enviarEl = document.getElementById("enviar");
 const falarEl = document.getElementById("falar");
 const tituloEl = document.getElementById("titulo-atual");
+const vozEl = document.getElementById("voz");
 
 let conversaAtual = null; // id da conversa aberta, ou null numa conversa nova
 let respondendo = false;
+let vozLigada = localStorage.getItem("endre-voz") === "ligada";
+let falando = false;
+
+function atualizarBotaoVoz() {
+  vozEl.textContent = falando
+    ? "⏹ Parar fala"
+    : vozLigada
+      ? "🔊 Voz ligada"
+      : "🔇 Voz desligada";
+  vozEl.classList.toggle("ligada", vozLigada);
+}
+
+async function falarResposta(texto) {
+  if (!vozLigada || !texto.trim()) return;
+  falando = true;
+  atualizarBotaoVoz();
+  try {
+    await pedirJson("/api/falar", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ texto }),
+    });
+  } catch (erro) {
+    // Sem voz, a conversa continua em texto.
+  } finally {
+    falando = false;
+    atualizarBotaoVoz();
+  }
+}
 
 // ---------- Utilidades ----------
 
@@ -201,6 +231,7 @@ async function enviar(texto) {
     const conversa = await pedirJson(`/api/conversas/${conversaAtual}`);
     tituloEl.textContent = conversa.titulo;
     carregarLista();
+    falarResposta(respostaCompleta);
   } catch (erro) {
     desenharMensagemEndre(`Ops, deu um erro: ${erro.message}. O Ollama está rodando?`, null, null);
   } finally {
@@ -264,6 +295,17 @@ falarEl.addEventListener("click", async () => {
     entradaEl.focus();
   }
 });
+
+vozEl.addEventListener("click", async () => {
+  if (falando) {
+    await pedirJson("/api/parar-fala", { method: "POST" });
+    return;
+  }
+  vozLigada = !vozLigada;
+  localStorage.setItem("endre-voz", vozLigada ? "ligada" : "desligada");
+  atualizarBotaoVoz();
+});
+atualizarBotaoVoz();
 
 // ---------- Início ----------
 
