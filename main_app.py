@@ -8,6 +8,7 @@ Uso: python main_app.py
 Antes, uma vez só: pip install pywebview
 """
 
+import sys
 import threading
 import time
 import urllib.request
@@ -55,7 +56,7 @@ def main():
         print(f"Enquanto isso, a interface está em {ENDERECO}")
         return
 
-    webview.create_window(
+    janela = webview.create_window(
         "ENDRE",
         ENDERECO,
         width=1200,
@@ -63,7 +64,12 @@ def main():
         min_size=(760, 520),
         background_color="#202329",  # mesmo fundo escuro da interface
     )
-    webview.start()
+    if "--minimizado" in sys.argv:
+        janela.events.loaded += lambda: janela.minimize()
+    try:
+        webview.start(icon="endre.ico")
+    except TypeError:
+        webview.start()
 
 
 if __name__ == "__main__":
