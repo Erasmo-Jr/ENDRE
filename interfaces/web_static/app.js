@@ -1166,7 +1166,7 @@ setInterval(() => {
 
 // Bolinha do topo: orbe com ondas conforme o estado.
 function desenharBolinha(tempo) {
-  const canvas = document.getElementById("cara");
+  for (const canvas of [document.getElementById("cara"), document.getElementById("cara-grande")]) {
   if (canvas) {
     const ctx = canvas.getContext("2d");
     const centro = canvas.width / 2;
@@ -1196,6 +1196,7 @@ function desenharBolinha(tempo) {
     ctx.arc(centro, centro, base, 0, Math.PI * 2);
     ctx.fillStyle = gradiente;
     ctx.fill();
+  }
   }
   requestAnimationFrame(desenharBolinha);
 }
