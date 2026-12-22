@@ -148,6 +148,11 @@ def _bandeja(janela):
 
 
 if __name__ == "__main__":
+    # Queda feia (sem exceção Python) também deixa rastro no log.
+    import faulthandler
+
+    (RAIZ / "logs").mkdir(exist_ok=True)
+    faulthandler.enable(open(RAIZ / "logs" / "app.log", "a", encoding="utf-8"))
     try:
         main()
     except Exception:
