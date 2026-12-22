@@ -73,4 +73,14 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception:
+        # Sem console (pythonw), o erro sumiria: grava em logs/app.log.
+        import traceback
+        from pathlib import Path
+
+        Path("logs").mkdir(exist_ok=True)
+        with open("logs/app.log", "a", encoding="utf-8") as arquivo:
+            arquivo.write(traceback.format_exc() + "\n")
+        raise
