@@ -495,3 +495,12 @@ textarea:focus { outline: none; }
 .acao-botoes .sempre:hover { background: #24344d; }
 
 ::selection { background: rgba(47,111,214,.45); }
+
+/* Botões do topo minimalistas: só ícone */
+.botoes-topo button {
+  width: 38px; height: 34px; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 16px; border-radius: 999px;
+}
+.botoes-topo button.ligado { color: #7db4ff; border-color: #2f6fd6; }
+#voz.ligada { color: #7db4ff; border-color: #2f6fd6; }

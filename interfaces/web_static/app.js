@@ -19,11 +19,12 @@ let vozLigada = localStorage.getItem("endre-voz") === "ligada";
 let falando = false;
 
 function atualizarBotaoVoz() {
-  vozEl.textContent = falando
-    ? "⏹ Parar fala"
+  vozEl.textContent = falando ? "⏹" : vozLigada ? "🔊" : "🔇";
+  vozEl.title = falando
+    ? "Parar fala"
     : vozLigada
-      ? "🔊 Voz ligada"
-      : "🔇 Voz desligada";
+      ? "Voz ligada: ele fala as respostas (clique para desligar)"
+      : "Voz desligada (clique para ele falar as respostas)";
   vozEl.classList.toggle("ligada", vozLigada);
 }
 
@@ -35,7 +36,7 @@ async function falarResposta(texto, forcar = false) {
     await pedirJson("/api/falar", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ texto, anexos: anexosDaMensagem }),
+      body: JSON.stringify({ texto }),
     });
   } catch (erro) {
     // Sem voz, a conversa continua em texto.
@@ -377,7 +378,7 @@ async function enviar(texto, porVoz = false) {
     const resposta = await fetch(`/api/conversas/${conversaAtual}/mensagens`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ texto, anexos: anexosDaMensagem }),
+      body: JSON.stringify({ texto }),
     });
     if (!resposta.ok) throw new Error(`Erro ${resposta.status} ao enviar`);
 
@@ -677,7 +678,8 @@ document.getElementById("google-conectar").addEventListener("click", async () =>
       }),
     });
     resultado.textContent = "✅ " + resposta.mensagem;
-    document.getElementById("google").textContent = "📧 Google conectado";
+    document.getElementById("google").textContent = "📧";
+    document.getElementById("google").title = "Google conectado";
     setTimeout(() => (painelGoogle.hidden = true), 1500);
   } catch (erro) {
     resultado.textContent =
@@ -687,7 +689,8 @@ document.getElementById("google-conectar").addEventListener("click", async () =>
 pedirJson("/api/google/status")
   .then((status) => {
     if (status.conectado) {
-      document.getElementById("google").textContent = "📧 Google conectado";
+      document.getElementById("google").textContent = "📧";
+    document.getElementById("google").title = "Google conectado";
     }
   })
   .catch(() => {});
@@ -698,7 +701,8 @@ document.getElementById("google-oauth").addEventListener("click", async () => {
   try {
     const resposta = await pedirJson("/api/google/oauth", { method: "POST" });
     resultado.textContent = "✅ " + resposta.mensagem;
-    document.getElementById("google").textContent = "📧 Google conectado";
+    document.getElementById("google").textContent = "📧";
+    document.getElementById("google").title = "Google conectado";
     setTimeout(() => (painelGoogle.hidden = true), 1500);
   } catch (erro) {
     resultado.textContent =
@@ -712,7 +716,10 @@ const botaoAtivacao = document.getElementById("ativacao");
 let escutaLigada = localStorage.getItem("endre-escuta") === "1";
 
 function mostrarEscuta() {
-  botaoAtivacao.textContent = escutaLigada ? "👂 Ouvindo ENDRE" : "👂 Escuta desligada";
+  botaoAtivacao.textContent = escutaLigada ? "👂" : "👂̸";
+  botaoAtivacao.title = escutaLigada
+    ? "Ouvindo: chame ENDRE por voz (clique para desligar)"
+    : "Escuta desligada (clique para chamar ENDRE por voz)";
   botaoAtivacao.classList.toggle("ligado", escutaLigada);
 }
 async function definirEscuta(ligar) {
