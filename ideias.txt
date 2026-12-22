@@ -1,0 +1,3 @@
+1. Aprender mais sobre a vida pessoal do Erasmo para ser ainda mais útil.
+2. Implementar um sistema de recomendação de tarefas baseado em comportamentos anteriores.
+3. Desenvolver funcionalidades de integração com outros assistentes e serviços.
