@@ -5,9 +5,13 @@ from core.ouvido import Ouvido
 
 
 def _eh_saida(texto):
-    """True se a fala foi só um comando para encerrar (ex.: 'Sair.')."""
+    """True se a fala foi só um comando para encerrar (ex.: 'Sair.').
+
+    'sai' entra na lista porque o Whisper costuma comer o 'r' final e
+    transcrever 'sair' como 'Sai.' — visto no teste real de 22/12/2026.
+    """
     limpo = "".join(c for c in texto.lower() if c.isalnum() or c.isspace())
-    return " ".join(limpo.split()) in ("sair", "exit")
+    return " ".join(limpo.split()) in ("sair", "sai", "exit")
 
 
 def _imprimir_metricas(engine):
