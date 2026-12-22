@@ -11,3 +11,7 @@ credentials.json
 build/
 dist/
 *.spec
+android/.gradle/
+android/.idea/
+android/app/build/
+android/local.properties
