@@ -59,6 +59,18 @@ class Engine:
         # (só leitura por enquanto) e recebe o resultado como contexto.
         usadas = []
         if config.FERRAMENTAS_ATIVAS and ferramentas.parece_precisar_ferramenta(prompt):
+            mensagens = mensagens[:-1] + [
+                {
+                    "role": "system",
+                    "content": (
+                        "Você tem ferramentas para olhar o computador e o Git do "
+                        "Erasmo (listar_pasta, ler_arquivo, git_status, git_log). "
+                        "Use-as para responder com dados reais; nunca diga que não "
+                        "tem acesso ao repositório ou aos arquivos."
+                    ),
+                },
+                mensagens[-1],
+            ]
             for _ in range(3):
                 resposta = ollama.chat(
                     model=model,
