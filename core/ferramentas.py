@@ -150,9 +150,15 @@ def ler_arquivo(caminho):
     return texto
 
 
-def _git(*args):
+def _git(*args, timeout=15):
     resultado = subprocess.run(
-        ["git", *args], cwd=RAIZ_PROJETO, capture_output=True, text=True, timeout=15
+        ["git", *args],
+        cwd=RAIZ_PROJETO,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=timeout,
     )
     return (resultado.stdout or resultado.stderr).strip() or "(sem saída)"
 
@@ -182,7 +188,8 @@ def git_commit(mensagem):
 
 
 def git_push():
-    return _git("push")
+    # Push pode abrir a tela de login do GitHub na primeira vez: espera mais.
+    return _git("push", timeout=180)
 
 
 def descrever_acao(nome, argumentos):
