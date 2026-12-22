@@ -25,6 +25,7 @@ flowchart LR
 - **Engine:** mantém o histórico da conversa, responde em streaming e mede o tempo de cada resposta.
 - **Interface:** separada do núcleo, para que voz, API e app Android sejam apenas novas interfaces usando o mesmo `core`.
 - **Ouvido:** escuta o microfone, detecta o início e o fim da fala e transcreve com o Whisper rodando localmente na GPU (com volta automática para a CPU se algo faltar). Um filtro de confiança descarta ruídos e textos inventados pelo reconhecimento de fala.
+- **Boca:** fala as respostas com o Piper, voz local em português brasileiro (`pt_BR-faber-medium`, baixada uma vez para `modelos/vozes/`, fora do Git). O texto é limpo antes de falar: Markdown sai e bloco de código vira um aviso curto.
 
 ## O que já funciona
 
@@ -38,7 +39,7 @@ flowchart LR
 - [x] Aquecimento do modelo leve ao iniciar
 - [x] Scripts para avaliar o roteador e comparar as respostas dos modelos
 - [x] Ouvido: fala para texto com Whisper `small` na GPU, com filtro contra ruído e invenção
-- [x] Conversa por voz de ponta a ponta (`main_voz.py`), ainda respondendo em texto; encerra falando "sair" ou com Ctrl+C
+- [x] Conversa por voz de ponta a ponta (`main_voz.py`): escuta, transcreve, responde em texto e **fala a resposta**; encerra falando "sair" ou com Ctrl+C
 - [x] Interface web local estilo ChatGPT/Claude (`main_web.py`): barra lateral com conversas salvas em SQLite (`data/endre.db`, fora do Git), resposta em streaming, métricas por resposta e botão de falar pelo microfone
 - [x] Aplicativo em janela própria (`main_app.py`, via pywebview), em cinza escuro com detalhes azuis: a mesma interface web, sem navegador
 - [x] Latência da voz reduzida: transcrição na GPU em 0,08–0,19 s, com aquecimento automático na abertura
@@ -121,6 +122,7 @@ ENDRE/
 │   ├── router.py    # escolhe o modelo leve ou o pesado
 │   ├── engine.py    # histórico, chamada ao Ollama e métricas
 │   ├── ouvido.py    # microfone + transcrição com Whisper
+│   ├── boca.py      # resposta falada com Piper
 │   ├── conversas.py # histórico das conversas em SQLite
 │   └── logger.py    # grava o log local
 ├── interfaces/
@@ -143,7 +145,7 @@ ENDRE/
 
 ## Próximos passos
 
-- [ ] Voz: palavra de ativação e resposta falada
+- [ ] Voz: palavra de ativação; falar frase por frase durante a geração; voz também no aplicativo, com botão de ligar/desligar
 - [ ] "ENDRE vê minha tela" para ajudar a entender código e erros
 - [ ] Ferramentas para controlar o PC, sempre com confirmação e log
 - [ ] API local (FastAPI) para outros clientes
