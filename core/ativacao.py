@@ -56,7 +56,7 @@ class Ativacao:
                 audio = ouvido.escutar()
                 if not self.ligado:
                     break
-                texto, _tempo = ouvido.transcrever(audio)
+                texto = ouvido.transcrever(audio)
             except Exception:
                 continue
             if not texto:
