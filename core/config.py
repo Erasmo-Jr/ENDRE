@@ -35,7 +35,7 @@ ROUTER_PROMPT = (
 
 # Reconhecimento de fala (Whisper)
 WHISPER_MODEL = "small"
-WHISPER_BEAM_SIZE = 1   # candidatos que o Whisper avalia por trecho (era 5; 1 = mais rápido)
+WHISPER_BEAM_SIZE = 3   # candidatos por trecho (5 = preciso; 1 errou 'tupla' -> 'topling')
 
 # ATENÇÃO: este texto só deve ser usado junto com vad_filter=True.
 # Sem o filtro de voz, em silêncio o Whisper repete esta frase como se tivesse ouvido.
