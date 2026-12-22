@@ -274,6 +274,12 @@ def create_app(engine=None, ouvido=None, conversas=None, boca=None):
 
         return {"permissoes": permissoes.listar()}
 
+    @app.delete("/api/permissoes")
+    def redefinir_permissoes():
+        from core import permissoes
+
+        return {"permissoes": permissoes.revogar_todas()}
+
     @app.delete("/api/permissoes/{nome}")
     def revogar_permissao(nome: str):
         from core import permissoes

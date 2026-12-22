@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ENDRE</title>
-  <link rel="stylesheet" href="/static/style.css?v=gear1">
+  <link rel="stylesheet" href="/static/style.css?v=perm2">
 </head>
 <body>
   <aside id="barra-lateral">
@@ -97,14 +97,27 @@
           <button id="google" class="interruptor" type="button">Conectar</button>
         </div>
       </div>
-      <p><strong>Permissões permanentes</strong> — ações que o ENDRE pode fazer
-      sem pedir confirmação (continuam registradas no log):</p>
-      <div id="lista-permissoes"></div>
+      <button id="permissoes-abrir" class="opcao-linha opcao-botao" type="button">
+        <span>♾️ Permissões<br><small>Ações sem pedir confirmação</small></span>
+        <span id="permissoes-seta">▸</span>
+      </button>
+      <div id="permissoes-corpo" hidden>
+        <div id="lista-permissoes"></div>
+        <button id="permissoes-redefinir" class="redefinir" type="button">Redefinir permissões</button>
+        <div id="permissoes-confirmar" hidden>
+          <p>Tem certeza? Todas as permissões permanentes serão removidas
+          e toda ação volta a pedir confirmação.</p>
+          <div class="acao-botoes">
+            <button id="permissoes-sim" class="confirmar" type="button">Sim, redefinir</button>
+            <button id="permissoes-nao" class="recusar" type="button">Cancelar</button>
+          </div>
+        </div>
+      </div>
       <div class="acao-botoes">
         <button id="config-fechar" class="recusar" type="button">Fechar</button>
       </div>
     </div>
   </div>
-  <script src="/static/app.js?v=gear1"></script>
+  <script src="/static/app.js?v=perm2"></script>
 </body>
 </html>

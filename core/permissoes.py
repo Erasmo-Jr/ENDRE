@@ -47,3 +47,8 @@ def revogar(nome):
 
 def listar():
     return _ler()
+
+
+def revogar_todas():
+    _gravar([])
+    return []

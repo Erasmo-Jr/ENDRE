@@ -783,3 +783,22 @@ document.getElementById("config").addEventListener("click", async () => {
 document.getElementById("config-fechar").addEventListener("click", () => {
   painelConfig.hidden = true;
 });
+
+
+const corpoPermissoes = document.getElementById("permissoes-corpo");
+document.getElementById("permissoes-abrir").addEventListener("click", () => {
+  corpoPermissoes.hidden = !corpoPermissoes.hidden;
+  document.getElementById("permissoes-seta").textContent = corpoPermissoes.hidden ? "▸" : "▾";
+});
+document.getElementById("permissoes-redefinir").addEventListener("click", () => {
+  document.getElementById("permissoes-confirmar").hidden = false;
+});
+document.getElementById("permissoes-nao").addEventListener("click", () => {
+  document.getElementById("permissoes-confirmar").hidden = true;
+});
+document.getElementById("permissoes-sim").addEventListener("click", async () => {
+  await pedirJson("/api/permissoes", { method: "DELETE" });
+  document.getElementById("permissoes-confirmar").hidden = true;
+  document.getElementById("lista-permissoes").textContent =
+    "Nenhuma permissão permanente. Toda ação pede confirmação.";
+});
