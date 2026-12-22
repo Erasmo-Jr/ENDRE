@@ -8,7 +8,7 @@ from . import config
 HEAVY_KEYWORDS = (
     "código", "codigo", "programa", "função", "funcao", "classe",
     "erro", "bug", "debug", "explique", "analise", "analisar",
-    "resuma", "compare", "planeje", "algoritmo",
+    "resuma", "compare", "planeje", "algoritmo", "meu pc", "cpu", "gpu", "ram",
 )
 
 
