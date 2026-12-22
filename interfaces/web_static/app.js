@@ -1201,3 +1201,24 @@ function desenharBolinha(tempo) {
   requestAnimationFrame(desenharBolinha);
 }
 requestAnimationFrame(desenharBolinha);
+
+
+// Interruptor: iniciar minimizado (salvo no disco).
+const botaoMinimizado = document.getElementById("iniciar-minimizado");
+let iniciarMinimizado = true;
+function mostrarMinimizado() {
+  if (!botaoMinimizado) return;
+  botaoMinimizado.textContent = iniciarMinimizado ? "Ligado" : "Desligado";
+  botaoMinimizado.classList.toggle("ligado", iniciarMinimizado);
+}
+if (botaoMinimizado) {
+  botaoMinimizado.addEventListener("click", () => {
+    iniciarMinimizado = !iniciarMinimizado;
+    mostrarMinimizado();
+    pedirJson("/api/preferencias", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ iniciar_minimizado: iniciarMinimizado }) }).catch(() => {});
+  });
+  pedirJson("/api/preferencias").then((prefs) => {
+    iniciarMinimizado = prefs.iniciar_minimizado !== false;
+    mostrarMinimizado();
+  }).catch(() => {});
+}

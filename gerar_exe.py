@@ -1,0 +1,31 @@
+"""Gera o ENDRE.exe com PyInstaller (janela própria, ícone da bola azul).
+
+Uso: pip install pyinstaller && python gerar_exe.py
+O executável sai em dist/ENDRE.exe. Os dados (data/, logs/, modelos/)
+continuam na pasta do projeto, fora do .exe.
+"""
+
+import subprocess
+import sys
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parent
+
+
+def main():
+    from gerar_icone import gerar
+
+    icone = gerar(RAIZ / "endre.ico")
+    comando = [
+        sys.executable, "-m", "PyInstaller",
+        "--onefile", "--windowed", "--name", "ENDRE",
+        "--icon", str(icone),
+        "--add-data", f"interfaces/web_static{';' if sys.platform == 'win32' else ':'}interfaces/web_static",
+        "main_app.py",
+    ]
+    subprocess.run(comando, cwd=RAIZ, check=True)
+    print("Pronto: dist/ENDRE.exe")
+
+
+if __name__ == "__main__":
+    main()

@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 ARQUIVO = Path(__file__).resolve().parent.parent / "data" / "preferencias.json"
-PADRAO = {"chamar_por_voz": False, "respostas_faladas": False}
+PADRAO = {"chamar_por_voz": False, "respostas_faladas": False, "iniciar_minimizado": True}
 
 
 def ler():

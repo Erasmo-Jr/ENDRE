@@ -66,7 +66,9 @@ def main():
         min_size=(760, 520),
         background_color="#202329",  # mesmo fundo escuro da interface
     )
-    if "--minimizado" in sys.argv:
+    from core import preferencias
+
+    if "--minimizado" in sys.argv or preferencias.ler().get("iniciar_minimizado", True):
         janela.events.loaded += lambda: (time.sleep(1), janela.minimize())
     try:
         webview.start(icon="endre.ico")
