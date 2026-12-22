@@ -667,3 +667,11 @@ body { background: #1c1c1e; font-size: 15px; }
 }
 #painel-abas[hidden] { display: none; }
 #abas-corpo .opcao-linha { margin-bottom: 10px; }
+
+/* Balões de sugestão, como os botões de escolha */
+.baloes-sugestao { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.baloes-sugestao button {
+  border: 1px dashed #4a5261; background: transparent; color: #d6d6dc;
+  border-radius: 999px; padding: 8px 16px; cursor: pointer; font-size: 13.5px;
+}
+.baloes-sugestao button:hover { border-color: #2f6fd6; color: #fff; background: #26262b; }

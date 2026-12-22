@@ -314,3 +314,30 @@ class Engine:
                 self.acoes_pendentes.remove(acao)
                 return True
         return False
+
+
+    def sugerir_proximos_passos(self, pedido, resposta):
+        """Balões de sugestão: próximos passos curtos, como botões na tela."""
+        try:
+            resultado = ollama.chat(
+                model=config.LIGHT_MODEL,
+                messages=[{
+                    "role": "user",
+                    "content": (
+                        "O Erasmo pediu: " + pedido[:400] + "\n"
+                        "Você respondeu: " + resposta[:800] + "\n\n"
+                        "Sugira de 2 a 3 próximos passos curtos que ele poderia "
+                        "pedir agora, escritos como ele falaria (ex.: \"Atualizar "
+                        "o README\", \"Explica melhor isso\"). Responda só JSON: "
+                        '{"sugestoes": ["...", "..."]}'
+                    ),
+                }],
+                format="json",
+                keep_alive=config.LIGHT_KEEP_ALIVE,
+                options={"num_ctx": 2048},
+            )
+            dados = json.loads(resultado["message"]["content"])
+            sugestoes = dados.get("sugestoes") or []
+            return [str(s).strip()[:60] for s in sugestoes if str(s).strip()][:3]
+        except Exception:
+            return []

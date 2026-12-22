@@ -411,6 +411,7 @@ async function enviar(texto, porVoz = false) {
     let respostaCompleta = "";
     let modelo = null;
     let metricas = null;
+    let sugestoes = [];
 
     const resposta = await fetch(`/api/conversas/${conversaAtual}/mensagens`, {
       method: "POST",
@@ -438,13 +439,29 @@ async function enviar(texto, porVoz = false) {
           preencherTexto(corpo, respostaCompleta);
           rolarParaBaixo();
         }
-        if (evento.tipo === "fim") metricas = evento.metricas;
+        if (evento.tipo === "fim") { metricas = evento.metricas; sugestoes = evento.sugestoes || []; }
       }
     }
 
     // Redesenha a mensagem final com modelo e métricas.
     corpo.parentElement.remove();
-    desenharMensagemEndre(respostaCompleta, modelo, metricas);
+    const corpoFinal = desenharMensagemEndre(respostaCompleta, modelo, metricas);
+    if (sugestoes.length) {
+      const baloes = document.createElement("div");
+      baloes.className = "baloes-sugestao";
+      for (const sugestao of sugestoes) {
+        const botao = document.createElement("button");
+        botao.type = "button";
+        botao.textContent = sugestao;
+        botao.addEventListener("click", () => {
+          baloes.remove();
+          enviar(sugestao);
+        });
+        baloes.appendChild(botao);
+      }
+      corpoFinal.parentElement.appendChild(baloes);
+      rolarParaBaixo();
+    }
     const conversa = await pedirJson(`/api/conversas/${conversaAtual}`);
     tituloEl.textContent = conversa.titulo;
     carregarLista();
