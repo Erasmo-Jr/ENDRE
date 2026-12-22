@@ -64,6 +64,10 @@ flowchart LR
 - [x] Plugins: ligar/desligar grupos de ferramentas (Arquivos, Git, Google, Abrir)
 - [x] Outros projetos: lê, edita, commita e dá push nos projetos vizinhos e lê os repositórios públicos do GitHub — teste completo no `cadastro-fullstack` (criou `notas.txt`, commit `7473750`, push na `main`)
 - [x] Modelo pesado Qwen3 14b testado e reprovado em 22/12/2026; o pesado continua o Qwen2.5 14b
+- [x] Personalidade descontraída e bem-humorada; técnico só quando o assunto pede
+- [x] Balões de sugestão após cada resposta: próximos passos clicáveis gerados pelo modelo leve
+- [x] Título da conversa pelo assunto (ex.: "Dúvidas sobre API"), gerado pelo modelo leve
+- [x] Interface minimalista: caixa só com "Mensagem", modelos só nas configurações
 
 ## Resultados medidos
 
