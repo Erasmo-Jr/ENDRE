@@ -107,7 +107,7 @@ def main():
     # estiver ligada; clique manual abre a janela na tela.
     if "--minimizado" in sys.argv and preferencias.ler().get("iniciar_minimizado", True):
         janela.events.loaded += lambda: (time.sleep(1), janela.minimize())
-    _bandeja(janela)
+    janela.events.loaded += lambda: _bandeja(janela)
     try:
         webview.start(
             icon=str(RAIZ / "endre.ico"),
