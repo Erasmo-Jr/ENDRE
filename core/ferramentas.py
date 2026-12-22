@@ -199,6 +199,22 @@ DEFINICOES = [
             },
         },
     },
+    {
+        "type": "function",
+        "function": {
+            "name": "abrir_programa",
+            "description": "Abre um programa conhecido no computador do Erasmo. Exige confirmação dele.",
+            "parameters": {"type": "object", "properties": {"nome": {"type": "string"}}, "required": ["nome"]},
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "abrir_site",
+            "description": "Abre um site conhecido ou endereço no navegador do Erasmo. Exige confirmação dele.",
+            "parameters": {"type": "object", "properties": {"endereco": {"type": "string"}}, "required": ["endereco"]},
+        },
+    },
 ]
 
 
