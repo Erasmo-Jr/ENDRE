@@ -50,9 +50,17 @@ async function falarResposta(texto, forcar = false) {
 }
 
 let filaFala = Promise.resolve();
+let geracaoFala = 0;
 function falarFrase(frase) {
   if (!frase.trim()) return;
-  filaFala = filaFala.then(() => falarResposta(frase, true));
+  const geracao = geracaoFala;
+  filaFala = filaFala.then(() => {
+    if (geracao === geracaoFala) return falarResposta(frase, true);
+  });
+}
+function calar() {
+  geracaoFala += 1;
+  pedirJson("/api/parar-fala", { method: "POST" }).catch(() => {});
 }
 
 // ---------- Utilidades ----------
@@ -404,6 +412,7 @@ function novaConversa() {
 
 async function enviar(texto, porVoz = false) {
   if (respondendo || (!texto.trim() && !anexosPendentes.length)) return;
+  calar(); // mensagem nova cala a fala anterior
   const anexosDaMensagem = anexosPendentes;
   anexosPendentes = [];
   desenharAnexos();
