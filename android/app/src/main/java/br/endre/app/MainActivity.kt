@@ -11,6 +11,12 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.speech.tts.TextToSpeech
 import java.util.Locale
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.webkit.PermissionRequest
+import android.webkit.ValueCallback
 
 /**
  * ENDRE no celular: janela para a interface que roda no PC do Erasmo,
@@ -20,6 +26,7 @@ import java.util.Locale
 class MainActivity : Activity() {
     private lateinit var web: WebView
     private var tts: TextToSpeech? = null
+    private var retornoArquivo: ValueCallback<Array<Uri>>? = null
 
     inner class Ponte {
         @android.webkit.JavascriptInterface
@@ -40,7 +47,31 @@ class MainActivity : Activity() {
         web.settings.domStorageEnabled = true
         web.settings.mediaPlaybackRequiresUserGesture = false
         web.webViewClient = WebViewClient()
-        web.webChromeClient = WebChromeClient()
+        web.webChromeClient = object : WebChromeClient() {
+            // Upload de arquivo/imagem pelo botão de anexar.
+            override fun onShowFileChooser(
+                view: WebView?,
+                callback: ValueCallback<Array<Uri>>?,
+                params: FileChooserParams?
+            ): Boolean {
+                retornoArquivo?.onReceiveValue(null)
+                retornoArquivo = callback
+                val intencao = params?.createIntent() ?: Intent(Intent.ACTION_GET_CONTENT).apply {
+                    type = "*/*"
+                    addCategory(Intent.CATEGORY_OPENABLE)
+                }
+                startActivityForResult(intencao, 1001)
+                return true
+            }
+
+            // Microfone da página (gravar mensagem de voz).
+            override fun onPermissionRequest(pedido: PermissionRequest) {
+                runOnUiThread { pedido.grant(pedido.resources) }
+            }
+        }
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 1002)
+        }
         tts = TextToSpeech(this) { estado ->
             if (estado == TextToSpeech.SUCCESS) tts?.language = Locale("pt", "BR")
         }
@@ -75,6 +106,19 @@ class MainActivity : Activity() {
             }
             .setCancelable(false)
             .show()
+    }
+
+    override fun onActivityResult(codigo: Int, resultado: Int, dados: Intent?) {
+        super.onActivityResult(codigo, resultado, dados)
+        if (codigo == 1001) {
+            val uris = when {
+                resultado != RESULT_OK -> null
+                dados?.data != null -> arrayOf(dados.data!!)
+                else -> WebChromeClient.FileChooserParams.parseResult(resultado, dados)
+            }
+            retornoArquivo?.onReceiveValue(uris)
+            retornoArquivo = null
+        }
     }
 
     override fun onBackPressed() {
