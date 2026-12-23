@@ -99,20 +99,27 @@ def buscar_linkedin():
             except Exception as erro:
                 achadas.append(f"({tipo}/{modalidade}: LinkedIn não respondeu: {erro})")
                 continue
-            for bloco in re.findall(r"<li>(.*?)</li>", pagina, re.S)[:8]:
+            for bloco in re.findall(r"<li>(.*?)</li>", pagina, re.S)[:25]:
                 titulo = re.search(r"base-search-card__title[^>]*>([^<]+)", bloco)
                 empresa = re.search(r"base-search-card__subtitle[^>]*>.*?<a[^>]*>([^<]+)", bloco, re.S)
                 lugar = re.search(r"job-search-card__location[^>]*>([^<]+)", bloco)
                 link = re.search(r'href="(https://[^"]+/jobs/view/[^"?]+)', bloco)
+                lugar_texto = lugar.group(1).strip() if lugar else local
+                # Só Brasil: fora daqui a vaga não serve para o Erasmo.
+                if modalidade == "Remoto" and not any(
+                    marca in lugar_texto for marca in ("Brazil", "Brasil", ", MG", ", SP", ", RJ", ", PR", ", SC", ", RS", ", BA", ", GO", ", DF", ", PE", ", CE")
+                ):
+                    continue
                 if titulo:
                     achadas.append(
                         f"- {titulo.group(1).strip()} | "
                         f"{empresa.group(1).strip() if empresa else '?'} | "
-                        f"{lugar.group(1).strip() if lugar else local} | {modalidade} | "
+                        f"{lugar_texto} | {modalidade} | "
                         f"{link.group(1) if link else ''}"
                     )
+    achadas = achadas[:10]
     if not achadas:
-        return "Nenhuma vaga de candidatura simplificada encontrada no LinkedIn agora."
+        return "Nenhuma vaga de candidatura simplificada no Brasil encontrada no LinkedIn agora para essas escolhas."
     return (
         "Vagas de candidatura simplificada do LinkedIn para o Erasmo "
         f"(tipos {tipos}, modalidades {modalidades}). Liste cargo, empresa, "
