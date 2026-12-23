@@ -19,7 +19,10 @@ _PADRAO = re.compile(
 
 
 def pediu_tela(texto):
-    return bool(_PADRAO.search(texto.lower()))
+    limpo = texto.lower()
+    if "tela de candidaturas" in limpo or "tela de programação" in limpo:
+        return False
+    return bool(_PADRAO.search(limpo))
 
 
 def capturar():
