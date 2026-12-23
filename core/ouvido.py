@@ -13,7 +13,14 @@ def _preparar_dlls_cuda():
     quebra com 'cublas64_12.dll not found', mesmo com tudo instalado."""
     if os.name != "nt":
         return
-    for pasta in site.getsitepackages():
+    import sys
+
+    pastas = list(site.getsitepackages())
+    if getattr(sys, "frozen", False):
+        # No .exe as DLLs CUDA vão empacotadas junto.
+        pastas.append(getattr(sys, "_MEIPASS", ""))
+        pastas.append(os.path.dirname(sys.executable))
+    for pasta in pastas:
         for binario in glob.glob(os.path.join(pasta, "nvidia", "*", "bin")):
             if binario not in os.environ.get("PATH", ""):
                 os.environ["PATH"] = binario + os.pathsep + os.environ.get("PATH", "")

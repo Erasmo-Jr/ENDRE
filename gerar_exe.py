@@ -25,6 +25,8 @@ def main():
         "--collect-all", "sounddevice",
         "--collect-all", "av",  # decodifica o áudio do celular (m4a) para o Whisper
         "--collect-all", "faster_whisper",
+        "--collect-all", "nvidia.cublas",
+        "--collect-all", "nvidia.cudnn",
         "--hidden-import", "clr",
         "--hidden-import", "pystray._win32",
         "--add-data", f"interfaces/web_static{';' if sys.platform == 'win32' else ':'}interfaces/web_static",
