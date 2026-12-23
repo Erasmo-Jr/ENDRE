@@ -78,12 +78,13 @@ def buscar_linkedin():
     achadas = []
     for tipo in tipos:
         for modalidade in modalidades:
-            local = "Brasil" if modalidade == "Remoto" else (prefs.get("cidade") or "Contagem, MG")
+            local = "Brazil" if modalidade == "Remoto" else (prefs.get("cidade") or "Contagem, MG")
             parametros = {
                 "keywords": tipo,
                 "location": local,
                 "f_WT": {"Remoto": "2", "Presencial": "1", "Híbrido": "3"}.get(modalidade, "2"),
                 "f_AL": "true",  # só candidatura simplificada
+                "geoId": "106057199",  # Brasil, para não vir vaga dos EUA
             }
             url = (
                 "https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?"
