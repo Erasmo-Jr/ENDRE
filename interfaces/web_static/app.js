@@ -65,7 +65,7 @@ async function falarResposta(texto, forcar = false) {
     await pedirJson("/api/falar", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ texto }),
+      body: JSON.stringify({ texto, anexos: anexosDaMensagem }),
       signal: controleResposta ? controleResposta.signal : undefined,
     });
   } catch (erro) {
@@ -474,7 +474,7 @@ async function enviar(texto, porVoz = false) {
     const resposta = await fetch(`/api/conversas/${conversaAtual}/mensagens`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ texto }),
+      body: JSON.stringify({ texto, anexos: anexosDaMensagem }),
       signal: controleResposta ? controleResposta.signal : undefined,
     });
     if (!resposta.ok) throw new Error(`Erro ${resposta.status} ao enviar`);
