@@ -11,11 +11,11 @@ A ideia central é a **otimização**: em vez de usar um modelo grande para tudo
 ### PC principal
 <p align="center"><img src="docs/PC_Principal.png" width="760" alt="ENDRE no PC principal"></p>
 
-### Celular Android
-<p align="center"><img src="docs/android.jpg" width="300" alt="ENDRE no celular"></p>
-
 ### Notebook
 <p align="center"><img src="docs/Notebook.png" width="760" alt="ENDRE no notebook"></p>
+
+### Celular Android
+<p align="center"><img src="docs/android.jpg" width="300" alt="ENDRE no celular"></p>
 
 ## Como funciona
 
