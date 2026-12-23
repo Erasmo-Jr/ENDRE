@@ -42,6 +42,9 @@ class Conversas:
                 );
                 """
             )
+            colunas = [linha[1] for linha in banco.execute("PRAGMA table_info(conversas)")]
+            if "projeto" not in colunas:
+                banco.execute("ALTER TABLE conversas ADD COLUMN projeto TEXT")
 
     def _conectar(self):
         banco = sqlite3.connect(self.caminho)
