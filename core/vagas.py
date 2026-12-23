@@ -123,5 +123,6 @@ def buscar_linkedin():
     return (
         "Vagas de candidatura simplificada do LinkedIn para o Erasmo "
         f"(tipos {tipos}, modalidades {modalidades}). Liste cargo, empresa, "
-        "cidade e o link de cada uma:\n" + "\n".join(achadas)
+        "cidade e o link de cada uma, copiando o link EXATAMENTE como está, "
+        "sem comentar a URL:\n" + "\n".join(achadas)
     )
