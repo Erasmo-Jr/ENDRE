@@ -14,7 +14,7 @@ import subprocess
 from datetime import datetime
 from pathlib import Path
 
-from . import acesso, github_conta, plugins
+from . import acesso, github_conta, plugins, vagas
 
 from . import google_contas
 
@@ -247,6 +247,19 @@ DEFINICOES = [
             "name": "controlar_pc",
             "description": "Controla volume, mídia e bloqueio do PC do Erasmo. Ações: aumentar_volume, diminuir_volume, mudo, pausar, tocar, proxima, anterior, bloquear. Exige confirmação dele.",
             "parameters": {"type": "object", "properties": {"acao": {"type": "string"}}, "required": ["acao"]},
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "buscar_vagas",
+            "description": "Busca alertas de vaga recentes no Gmail do Erasmo (LinkedIn, Indeed, Gupy) para ele decidir onde se candidatar. Só leitura.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "quantidade": {"type": "integer", "description": "Quantos alertas (padrão 10)."}
+                },
+            },
         },
     },
     {
@@ -632,6 +645,7 @@ _FUNCOES = {
     "criar_pasta": criar_pasta,
     "mover_arquivo": mover_arquivo,
     "status_pc": status_pc,
+    "buscar_vagas": vagas.buscar_vagas,
     "listar_repositorios": github_conta.listar_repositorios,
     "ler_repositorio": github_conta.ler_repositorio,
 }
@@ -653,7 +667,7 @@ _PISTAS = (
     "lista os", "listar", "lê o", "le o", "ler o", "abre o arquivo",
     "o que tem na", "status do", "cria", "escreve", "salva", "edita",
     "push", "github", "manda pro", "anota", "e-mail", "email", "gmail",
-    "agenda", "compromisso", "evento", "reunião", "abre", "abra", "abrir", "programa", "site", "youtube", "reuniao", "analise", "analisa", "analisar", "repositório", "repositorio", "cadastro", "cpu", "ram", "gpu", "memória ram", "placa de vídeo", "temperatura", "disco",
+    "agenda", "compromisso", "evento", "reunião", "abre", "abra", "abrir", "programa", "site", "youtube", "reuniao", "analise", "analisa", "analisar", "repositório", "repositorio", "cadastro", "cpu", "ram", "gpu", "vaga", "vagas", "candidatura", "currículo", "curriculo", "emprego", "memória ram", "placa de vídeo", "temperatura", "disco",
 )
 
 
