@@ -588,9 +588,55 @@ document.querySelectorAll(".sugestoes button").forEach((botao) => {
   botao.addEventListener("click", () => enviar(botao.textContent));
 });
 
-// Botão de falar: o servidor escuta no microfone e devolve o texto,
-// que entra na caixa para você conferir antes de enviar.
+// Botão de falar: no PC, o servidor escuta no microfone do PC. No app
+// Android, quem grava é o celular (toque para começar, toque de novo
+// para parar) e o áudio vai para o Whisper do PC transcrever. O texto
+// entra na caixa para você conferir antes de enviar.
+let gravandoCelular = false;
+window.__endreAudio = async (dadosBase64) => {
+  entradaEl.placeholder = "Transcrevendo…";
+  try {
+    const resultado = await pedirJson("/api/voz-audio", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ dados_base64: dadosBase64 }),
+    });
+    if (resultado.texto) {
+      entradaEl.value = resultado.texto;
+      entradaEl.dispatchEvent(new Event("input"));
+    } else {
+      entradaEl.placeholder = "Não entendi nada, tenta de novo…";
+    }
+  } catch (erro) {
+    entradaEl.placeholder = `Erro no microfone: ${erro.message}`;
+  } finally {
+    falarEl.classList.remove("ouvindo");
+    falarEl.textContent = "◉";
+    if (entradaEl.placeholder === "Transcrevendo…") entradaEl.placeholder = "Mensagem";
+    entradaEl.focus();
+  }
+};
+window.__endreAudioErro = (mensagem) => {
+  gravandoCelular = false;
+  falarEl.classList.remove("ouvindo");
+  falarEl.textContent = "◉";
+  entradaEl.placeholder = `Erro no microfone: ${mensagem}`;
+};
+
 falarEl.addEventListener("click", async () => {
+  if (noCelular && window.EndreAndroid && window.EndreAndroid.iniciarGravacao) {
+    if (!gravandoCelular) {
+      gravandoCelular = true;
+      falarEl.classList.add("ouvindo");
+      falarEl.textContent = "●";
+      entradaEl.placeholder = "Gravando… toque de novo para parar";
+      window.EndreAndroid.iniciarGravacao();
+    } else {
+      gravandoCelular = false;
+      window.EndreAndroid.pararGravacao(); // chama __endreAudio com a gravação
+    }
+    return;
+  }
   falarEl.disabled = true;
   falarEl.classList.add("ouvindo");
   falarEl.textContent = "●";

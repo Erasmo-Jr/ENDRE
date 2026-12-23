@@ -43,6 +43,10 @@ class AnexoEntrada(BaseModel):
     dados_base64: str
 
 
+class AudioEntrada(BaseModel):
+    dados_base64: str  # gravação do microfone do celular (m4a)
+
+
 class TituloEntrada(BaseModel):
     titulo: str
 
@@ -314,6 +318,36 @@ def create_app(engine=None, ouvido=None, conversas=None, boca=None):
             return ouvido_local.transcrever(audio)
 
         texto = await asyncio.to_thread(escutar_e_transcrever)
+        return {"texto": texto}
+
+    @app.post("/api/voz-audio")
+    async def transcrever_audio_do_celular(entrada: AudioEntrada):
+        """Microfone do celular: recebe a gravação e transcreve no Whisper local.
+
+        O botão de falar da página (/api/voz) escuta no microfone do PC.
+        No app Android quem grava é o celular; o áudio vem para cá, é
+        transcrito e apagado — nada fica guardado.
+        """
+        import base64
+        import tempfile
+
+        try:
+            dados = base64.b64decode(entrada.dados_base64, validate=True)
+        except Exception:
+            raise HTTPException(status_code=400, detail="Áudio inválido.")
+        if not dados or len(dados) > 25 * 1024 * 1024:
+            raise HTTPException(status_code=400, detail="Áudio vazio ou grande demais.")
+
+        def transcrever():
+            with tempfile.NamedTemporaryFile(suffix=".m4a", delete=False) as arquivo:
+                arquivo.write(dados)
+                caminho = arquivo.name
+            try:
+                return pegar_ouvido().transcrever(caminho)
+            finally:
+                Path(caminho).unlink(missing_ok=True)
+
+        texto = await asyncio.to_thread(transcrever)
         return {"texto": texto}
 
     @app.post("/api/falar")
