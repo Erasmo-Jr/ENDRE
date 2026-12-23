@@ -29,15 +29,12 @@ def main():
         endereco = input("Endereço do ENDRE (ex.: http://100.x.y.z:8000): ").strip()
         token = input("Token remoto: ").strip()
         CONFIG.write_text(json.dumps({"endereco": endereco, "token": token}), encoding="utf-8")
-    janela = webview.create_window("ENDRE", endereco, width=1100, height=760)
-
-    def autenticar():
-        janela.evaluate_js(
-            "document.cookie = 'endre_token=" + token + "; path=/; max-age=31536000';"
-            "if (!location.search.includes('ok')) location.reload();"
-        )
-
-    janela.events.loaded += autenticar
+    # Token no cabeçalho da primeira abertura; o servidor devolve cookie
+    # e o resto passa sozinho (igual ao app Android).
+    janela = webview.create_window(
+        "ENDRE", endereco, width=1100, height=760,
+        http_headers={"X-Endre-Token": token},
+    )
     webview.start(private_mode=True)
 
 
