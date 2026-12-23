@@ -589,10 +589,12 @@ document.querySelectorAll(".sugestoes button").forEach((botao) => {
 });
 
 // Botão de falar: no PC, o servidor escuta no microfone do PC. No app
-// Android, quem grava é o celular (toque para começar, toque de novo
-// para parar) e o áudio vai para o Whisper do PC transcrever. O texto
-// entra na caixa para você conferir antes de enviar.
+// Android e no cliente de outro PC, quem grava é o aparelho onde você
+// está (toque para começar, toque de novo para parar) e o áudio vai
+// para o Whisper do PC transcrever. O texto entra na caixa para você
+// conferir antes de enviar.
 let gravandoCelular = false;
+let gravandoCliente = false;
 window.__endreAudio = async (dadosBase64) => {
   entradaEl.placeholder = "Transcrevendo…";
   try {
@@ -624,6 +626,35 @@ window.__endreAudioErro = (mensagem) => {
 };
 
 falarEl.addEventListener("click", async () => {
+  // Cliente de outro PC (cliente.py): grava no microfone de lá, nunca
+  // no do PC principal. A ponte devolve o áudio em base64 ao parar.
+  if (window.pywebview && window.pywebview.api && window.pywebview.api.iniciar_gravacao) {
+    try {
+      if (!gravandoCliente) {
+        await window.pywebview.api.iniciar_gravacao();
+        gravandoCliente = true;
+        falarEl.classList.add("ouvindo");
+        falarEl.textContent = "●";
+        entradaEl.placeholder = "Gravando… toque de novo para parar";
+      } else {
+        gravandoCliente = false;
+        const dados = await window.pywebview.api.parar_gravacao();
+        if (dados) {
+          await window.__endreAudio(dados);
+        } else {
+          falarEl.classList.remove("ouvindo");
+          falarEl.textContent = "◉";
+          entradaEl.placeholder = "Não entendi nada, tenta de novo…";
+        }
+      }
+    } catch (erro) {
+      gravandoCliente = false;
+      falarEl.classList.remove("ouvindo");
+      falarEl.textContent = "◉";
+      entradaEl.placeholder = `Erro no microfone: ${erro.message || erro}`;
+    }
+    return;
+  }
   if (noCelular && window.EndreAndroid && window.EndreAndroid.iniciarGravacao) {
     if (!gravandoCelular) {
       gravandoCelular = true;
