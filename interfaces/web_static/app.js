@@ -1256,7 +1256,7 @@ document.getElementById("menu-candidaturas").addEventListener("click", async () 
   });
   corpo.appendChild(campo);
   const nota = document.createElement("p"); nota.className = "ajuda";
-  nota.textContent = "O ENDRE usa estas escolhas ao buscar vagas. Candidatura simplificada do LinkedIn: ele prepara e abre a vaga; o clique final é seu.";
+  nota.textContent = "Remoto vale de qualquer lugar: a cidade só filtra presencial e híbrido. Candidatura simplificada do LinkedIn: ele prepara e abre a vaga; o clique final é seu.";
   corpo.appendChild(nota);
 });
 document.getElementById("menu-plugins").addEventListener("click", async () => {
