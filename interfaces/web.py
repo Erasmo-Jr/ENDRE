@@ -225,13 +225,24 @@ def create_app(engine=None, ouvido=None, conversas=None, boca=None):
                 # Recarrega o histórico desta conversa no Engine, para ele
                 # lembrar do que já foi falado aqui (e só aqui).
                 motor.history = [{"role": "system", "content": config.SYSTEM_PROMPT}]
+                # Imagem antiga so volta nas 2 mensagens seguintes: depois
+                # disso fica a descricao ja dada, e a conversa volta aos
+                # modelos de texto (com ferramentas e busca).
+                ultimas_do_usuario = {
+                    id(m)
+                    for m in [m for m in conversa["mensagens"] if m["papel"] == "user"][-2:]
+                }
                 for mensagem in conversa["mensagens"]:
                     item = {"role": mensagem["papel"], "content": mensagem["conteudo"]}
                     # Imagens anexadas antes voltam ao histórico, senão o
                     # ENDRE "esquece" o print na mensagem seguinte.
                     import re as _re
 
-                    nomes = _re.findall(r"\[arquivo:([^\]]+)\]", mensagem["conteudo"])
+                    nomes = (
+                        _re.findall(r"\[arquivo:([^\]]+)\]", mensagem["conteudo"])
+                        if id(mensagem) in ultimas_do_usuario
+                        else []
+                    )
                     caminhos = [
                         str(modulo_anexos.PASTA_ANEXOS / nome)
                         for nome in nomes

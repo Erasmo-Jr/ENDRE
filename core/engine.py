@@ -34,7 +34,13 @@ class Engine:
 
         Com imagens anexadas, quem responde é o modelo de visão.
         """
-        if imagens:
+        # Print anexado numa mensagem anterior continua no historico:
+        # quem responde tem que ser o modelo de visao, senao o Ollama
+        # recusa a conversa inteira (modelo de texto nao aceita imagem).
+        tem_imagem = bool(imagens) or any(
+            mensagem.get("images") for mensagem in self.history
+        )
+        if tem_imagem:
             model, route = config.MODELO_VISAO, {"rota": "visao"}
         elif ferramentas.intencao_de_escrita(prompt):
             model, route = config.HEAVY_MODEL, {"rota": "acao"}
@@ -65,7 +71,7 @@ class Engine:
         fontes = 0
         busca_s = 0.0
         anteriores = [m["content"] for m in self.history if m["role"] == "user"][:-1]
-        if not imagens and config.BUSCA_ATIVA and busca.precisa_buscar_contexto(prompt, anteriores):
+        if not tem_imagem and config.BUSCA_ATIVA and busca.precisa_buscar_contexto(prompt, anteriores):
             inicio_busca = time.perf_counter()
             resultados = busca.buscar(busca.montar_consulta(prompt, anteriores))
             busca_s = round(time.perf_counter() - inicio_busca, 2)
@@ -77,7 +83,7 @@ class Engine:
         # Pedido que mexe no PC/Git: o modelo pode chamar ferramentas
         # (só leitura por enquanto) e recebe o resultado como contexto.
         usadas = []
-        if not imagens and config.FERRAMENTAS_ATIVAS and ferramentas.parece_precisar_ferramenta(prompt):
+        if not tem_imagem and config.FERRAMENTAS_ATIVAS and ferramentas.parece_precisar_ferramenta(prompt):
             mensagens = mensagens[:-1] + [
                 {
                     "role": "system",
