@@ -200,9 +200,10 @@ class Engine:
             if "buscar_vagas" in ferramentas.acoes_esperadas(prompt) and "buscar_vagas" not in usadas:
                 resultado = ferramentas.executar("buscar_vagas", {})
                 usadas.append("buscar_vagas")
-                mensagens = mensagens + [
+                mensagens = mensagens[:-1] + [
                     {"role": "system", "content": resultado},
-                    {"role": "system", "content": "Responda só com as vagas acima, filtradas como pedido. Não peça informações ao Erasmo: as escolhas dele já estão na tela de Candidaturas."},
+                    mensagens[-1],
+                    {"role": "system", "content": "Acima estão os alertas reais do Gmail. Liste as vagas que combinam com o filtro, com cargo, empresa e cidade. Não peça informações ao Erasmo."},
                 ]
             for esperada in [
                 a for a in ferramentas.acoes_esperadas(prompt) if a not in usadas
