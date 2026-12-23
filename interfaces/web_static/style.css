@@ -777,3 +777,12 @@ body { background: #1c1c1e; font-size: 15px; }
 }
 
 .menu-secao{margin:14px 10px 4px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;opacity:.55}
+
+/* Painel de abas cabe na janela: rola por dentro, sem cortar */
+#painel-abas .cartao-google { max-height: 92vh; overflow-y: auto; }
+/* Botão confirmar fora da fileira de ações (ex.: Abrir chat) */
+#abas-corpo button.confirmar {
+  border: none; border-radius: 999px; padding: 8px 18px;
+  background: #2f6fd6; color: #fff; font-weight: 650; font-size: 14px; cursor: pointer;
+}
+#abas-corpo button.confirmar:hover { background: #3b82f6; }
