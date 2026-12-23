@@ -140,6 +140,10 @@ class Engine:
                 mensagens = mensagens + [mensagem]
                 for chamada in chamadas:
                     funcao = chamada["function"]
+                    # Pedido de vaga nunca abre site sozinho: só lista.
+                    if funcao["name"] == "abrir_site" and "buscar_vagas" in ferramentas.acoes_esperadas(prompt):
+                        mensagens = mensagens + [{"role": "tool", "content": "Não abra sites ao buscar vagas. Liste as vagas encontradas."}]
+                        continue
                     if funcao["name"] in ferramentas.ESCRITA and not ferramentas.argumentos_validos(
                         funcao["name"], funcao.get("arguments")
                     ):
