@@ -59,7 +59,13 @@ class Engine:
             sistema += "\n\n" + conhecimento
         self.history[0] = {"role": "system", "content": sistema}
         memoria.capturar_da_frase(prompt)
-        mensagem_usuario = {"role": "user", "content": prompt}
+        conteudo = prompt
+        if imagens:
+            # Tira o marcador do anexo e manda olhar a imagem de verdade.
+            import re as _re
+            conteudo = _re.sub(r"📎.*$", "", prompt, flags=_re.S).strip() or "O que tem neste print?"
+            conteudo += "\n\nOlhe a imagem anexada e responda sobre o que está nela, em português."
+        mensagem_usuario = {"role": "user", "content": conteudo}
         if imagens:
             mensagem_usuario["images"] = imagens
         self.history.append(mensagem_usuario)
