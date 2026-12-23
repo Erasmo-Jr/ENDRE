@@ -1203,8 +1203,14 @@ document.getElementById("menu-biblioteca").addEventListener("click", async () =>
   for (const item of dados.itens) {
     const linha = document.createElement("div");
     linha.className = "linha-permissao";
+    if (/\.(png|jpe?g|webp|gif|bmp)$/i.test(item.nome)) {
+      const mini = document.createElement("img");
+      mini.src = "/api/anexos/arquivo/" + encodeURIComponent(item.nome);
+      mini.style.cssText = "width:72px;height:48px;object-fit:cover;border-radius:8px;flex:none";
+      linha.appendChild(mini);
+    }
     const nome = document.createElement("span");
-    nome.textContent = item.nome;
+    nome.textContent = item.nome.replace(/^\d{8}-\d{6}-/, "");
     const tamanho = document.createElement("small");
     tamanho.textContent = Math.max(1, Math.round(item.tamanho / 1024)) + " KB";
     linha.append(nome, tamanho);
