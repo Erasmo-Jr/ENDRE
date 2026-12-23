@@ -173,6 +173,35 @@ def create_app(engine=None, ouvido=None, conversas=None, boca=None):
             "modelo_pesado": config.HEAVY_MODEL,
         }
 
+    @app.get("/api/projetos")
+    def listar_projetos():
+        from core.caminhos import RAIZ
+        pai = RAIZ.parent
+        projetos = []
+        for pasta in sorted(pai.iterdir(), key=lambda p: p.name.lower()):
+            if pasta.is_dir() and not pasta.name.startswith("."):
+                projetos.append({"nome": pasta.name, "caminho": str(pasta)})
+        return {"projetos": projetos}
+
+    @app.post("/api/projetos")
+    def criar_projeto(entrada: dict):
+        from core.caminhos import RAIZ
+        nome = "".join(c for c in str(entrada.get("nome") or "") if c.isalnum() or c in "-_ ").strip()
+        if not nome:
+            raise HTTPException(status_code=422, detail="Nome do projeto vazio")
+        pasta = RAIZ.parent / nome
+        pasta.mkdir(exist_ok=True)
+        (pasta / "README.md").write_text(f"# {nome}\n", encoding="utf-8") if not (pasta / "README.md").exists() else None
+        return {"nome": nome, "caminho": str(pasta)}
+
+    @app.post("/api/conversas/projeto")
+    def conversa_do_projeto(entrada: dict):
+        nome = str(entrada.get("nome") or "").strip()
+        for conversa in banco.listar():
+            if conversa.get("projeto") == nome:
+                return conversa
+        return banco.criar(titulo=f"Projeto: {nome}", projeto=nome)
+
     @app.get("/api/conversas")
     def listar_conversas():
         return banco.listar()

@@ -49,12 +49,15 @@ class Conversas:
         banco.execute("PRAGMA foreign_keys = ON")
         return banco
 
-    def criar(self, titulo="Nova conversa"):
+    def criar(self, titulo="Nova conversa", projeto=None):
         agora = _agora()
         with self._conectar() as banco:
+            colunas = [linha[1] for linha in banco.execute("PRAGMA table_info(conversas)")]
+            if "projeto" not in colunas:
+                banco.execute("ALTER TABLE conversas ADD COLUMN projeto TEXT")
             cursor = banco.execute(
-                "INSERT INTO conversas (titulo, criada_em, atualizada_em) VALUES (?, ?, ?)",
-                (titulo, agora, agora),
+                "INSERT INTO conversas (titulo, criada_em, atualizada_em, projeto) VALUES (?, ?, ?, ?)",
+                (titulo, agora, agora, projeto),
             )
             conversa_id = cursor.lastrowid
         return self.obter(conversa_id)
@@ -63,7 +66,7 @@ class Conversas:
         """Conversas da mais recente para a mais antiga, para a barra lateral."""
         with self._conectar() as banco:
             linhas = banco.execute(
-                "SELECT id, titulo, criada_em, atualizada_em FROM conversas "
+                "SELECT id, titulo, criada_em, atualizada_em, projeto FROM conversas "
                 "ORDER BY atualizada_em DESC, id DESC"
             ).fetchall()
         return [dict(linha) for linha in linhas]
@@ -71,7 +74,7 @@ class Conversas:
     def obter(self, conversa_id):
         with self._conectar() as banco:
             conversa = banco.execute(
-                "SELECT id, titulo, criada_em, atualizada_em FROM conversas WHERE id = ?",
+                "SELECT id, titulo, criada_em, atualizada_em, projeto FROM conversas WHERE id = ?",
                 (conversa_id,),
             ).fetchone()
             if conversa is None:

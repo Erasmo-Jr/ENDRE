@@ -1211,9 +1211,42 @@ document.getElementById("menu-biblioteca").addEventListener("click", async () =>
     corpo.appendChild(linha);
   }
 });
-document.getElementById("menu-programacao").addEventListener("click", () => {
+document.getElementById("menu-programacao").addEventListener("click", async () => {
   const corpo = abrirPainelAbas("Programação");
-  corpo.textContent = "Em breve: ferramentas de programação do ENDRE.";
+  const dados = await pedirJson("/api/projetos");
+  corpo.textContent = "";
+  const abrirChat = async (nome) => {
+    const conversa = await pedirJson("/api/conversas/projeto", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ nome }),
+    });
+    document.getElementById("painel-abas").hidden = true;
+    await abrirConversa(conversa.id);
+  };
+  for (const projeto of dados.projetos) {
+    const linha = document.createElement("div"); linha.className = "opcao-linha";
+    const rotulo = document.createElement("span"); rotulo.textContent = projeto.nome;
+    const botao = document.createElement("button"); botao.className = "confirmar";
+    botao.textContent = "Abrir chat";
+    botao.addEventListener("click", () => abrirChat(projeto.nome));
+    linha.append(rotulo, botao); corpo.appendChild(linha);
+  }
+  const cab = document.createElement("h3"); cab.textContent = "Novo projeto"; corpo.appendChild(cab);
+  const campo = document.createElement("input");
+  campo.type = "text"; campo.placeholder = "Nome do projeto";
+  const criar = document.createElement("button"); criar.className = "confirmar";
+  criar.textContent = "+ Criar projeto";
+  criar.addEventListener("click", async () => {
+    if (!campo.value.trim()) return;
+    const projeto = await pedirJson("/api/projetos", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ nome: campo.value.trim() }),
+    });
+    abrirChat(projeto.nome);
+  });
+  const botoes = document.createElement("div"); botoes.className = "acao-botoes";
+  botoes.append(criar);
+  corpo.append(campo, botoes);
 });
 document.getElementById("menu-candidaturas").addEventListener("click", async () => {
   const corpo = abrirPainelAbas("Candidaturas");
