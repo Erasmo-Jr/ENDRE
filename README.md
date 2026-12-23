@@ -295,3 +295,9 @@ autorização expira em 7 dias: é só clicar no botão e autorizar de novo.
 ## Sobre
 
 Projeto pessoal de **Erasmo**, em desenvolvimento ativo.
+
+## Outro PC fraco como cliente
+
+`cliente.py` abre só a janela do ENDRE que roda no PC principal (via
+Tailscale + token), sem rodar modelo nenhum. Na primeira abertura pede
+endereço e token e guarda em `~/.endre-cliente.json`.
