@@ -126,3 +126,28 @@ def buscar_linkedin():
         "cidade e o link de cada uma, copiando o link EXATAMENTE como está, "
         "sem comentar a URL:\n" + "\n".join(achadas)
     )
+
+
+def preparar_candidatura(cargo, empresa, link):
+    """Prepara a candidatura: texto pronto + abre a vaga no navegador.
+
+    Escrita: só executa com a confirmação do Erasmo na tela. O clique
+    final em "Candidatura simplificada" no LinkedIn é dele.
+    """
+    import webbrowser
+
+    texto = (
+        f"Olá! Tenho interesse na vaga de {cargo} na {empresa}. "
+        "Sou engenheiro de software (UNOPAR), com experiência em suporte "
+        "técnico de TI, infraestrutura e atendimento a usuários, e "
+        "desenvolvo em Python — meu projeto principal é o ENDRE, um "
+        "assistente de IA local (github.com/Erasmo-Jr/ENDRE). "
+        "Fico à disposição para uma conversa. Obrigado!"
+    )
+    if link and link.startswith("http"):
+        webbrowser.open(link)
+    return (
+        "Candidatura preparada e vaga aberta no navegador. "
+        "Texto para colar se pedirem carta de apresentação:\n\n" + texto +
+        "\n\nAgora é só clicar em Candidatura simplificada e enviar."
+    )

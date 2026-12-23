@@ -260,6 +260,22 @@ DEFINICOES = [
     {
         "type": "function",
         "function": {
+            "name": "preparar_candidatura",
+            "description": "Prepara a candidatura do Erasmo numa vaga do LinkedIn: monta o texto e abre a vaga no navegador para ele clicar em Candidatura simplificada. Exige confirmação dele.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "cargo": {"type": "string"},
+                    "empresa": {"type": "string"},
+                    "link": {"type": "string", "description": "Link da vaga no LinkedIn."},
+                },
+                "required": ["cargo", "empresa", "link"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
             "name": "abrir_site",
             "description": "Abre um site conhecido ou endereço no navegador do Erasmo. Exige confirmação dele.",
             "parameters": {"type": "object", "properties": {"endereco": {"type": "string"}}, "required": ["endereco"]},
@@ -269,10 +285,11 @@ DEFINICOES = [
 
 
 # Ferramentas que mudam alguma coisa: nunca executam sem confirmação.
-ESCRITA = {"escrever_arquivo", "git_commit", "git_push", "enviar_email", "criar_evento", "abrir_programa", "abrir_site", "controlar_pc", "abrir_pasta", "criar_pasta", "mover_arquivo"}
+ESCRITA = {"preparar_candidatura", "escrever_arquivo", "git_commit", "git_push", "enviar_email", "criar_evento", "abrir_programa", "abrir_site", "controlar_pc", "abrir_pasta", "criar_pasta", "mover_arquivo"}
 
 # Argumentos sem os quais a ação não faz sentido (modelo às vezes chama vazio).
 OBRIGATORIOS = {
+    "preparar_candidatura": ["cargo", "empresa", "link"],
     "escrever_arquivo": ["caminho", "conteudo"],
     "git_commit": ["mensagem"],
     "enviar_email": ["para", "assunto", "texto"],
@@ -397,6 +414,8 @@ def descrever_acao(nome, argumentos):
         )
     if nome == "abrir_programa":
         return f"Abrir o programa: {argumentos.get('nome', '')}"
+    if nome == "preparar_candidatura":
+        return f"Preparar candidatura: {argumentos.get('cargo')} na {argumentos.get('empresa')} (abre a vaga no navegador)"
     if nome == "abrir_site":
         return f"Abrir o site: {argumentos.get('endereco', '')}"
     if nome == "controlar_pc":
@@ -641,6 +660,7 @@ _FUNCOES = {
     "mover_arquivo": mover_arquivo,
     "status_pc": status_pc,
     "buscar_vagas": vagas.buscar_linkedin,
+    "preparar_candidatura": vagas.preparar_candidatura,
     "listar_repositorios": github_conta.listar_repositorios,
     "ler_repositorio": github_conta.ler_repositorio,
 }
