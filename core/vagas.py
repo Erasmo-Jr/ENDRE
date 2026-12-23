@@ -59,3 +59,61 @@ def salvar_prefs(entrada):
     ARQUIVO_PREFS.parent.mkdir(exist_ok=True)
     ARQUIVO_PREFS.write_text(json.dumps(dados, ensure_ascii=False), encoding="utf-8")
     return dados
+
+
+def buscar_linkedin():
+    """Vagas públicas do LinkedIn (sem login), pelas escolhas da tela.
+
+    Usa a página pública de vagas do LinkedIn: só a consulta sai do PC,
+    nenhuma credencial é usada. Remoto busca no Brasil inteiro; presencial
+    e híbrido buscam perto da cidade escolhida.
+    """
+    import re
+    import urllib.parse
+    import urllib.request
+
+    prefs = ler_prefs()
+    tipos = prefs.get("tipos") or ["Suporte TI"]
+    modalidades = prefs.get("modalidades") or ["Remoto"]
+    achadas = []
+    for tipo in tipos:
+        for modalidade in modalidades:
+            local = "Brasil" if modalidade == "Remoto" else (prefs.get("cidade") or "Contagem, MG")
+            parametros = {
+                "keywords": tipo,
+                "location": local,
+                "f_WT": {"Remoto": "2", "Presencial": "1", "Híbrido": "3"}.get(modalidade, "2"),
+                "f_AL": "true",  # só candidatura simplificada
+            }
+            url = (
+                "https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?"
+                + urllib.parse.urlencode(parametros)
+            )
+            pedido = urllib.request.Request(
+                url, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
+            )
+            try:
+                with urllib.request.urlopen(pedido, timeout=10) as resposta:
+                    pagina = resposta.read().decode("utf-8", "ignore")
+            except Exception as erro:
+                achadas.append(f"({tipo}/{modalidade}: LinkedIn não respondeu: {erro})")
+                continue
+            for bloco in re.findall(r"<li>(.*?)</li>", pagina, re.S)[:8]:
+                titulo = re.search(r"base-search-card__title[^>]*>([^<]+)", bloco)
+                empresa = re.search(r"base-search-card__subtitle[^>]*>.*?<a[^>]*>([^<]+)", bloco, re.S)
+                lugar = re.search(r"job-search-card__location[^>]*>([^<]+)", bloco)
+                link = re.search(r'href="(https://[^"]+/jobs/view/[^"?]+)', bloco)
+                if titulo:
+                    achadas.append(
+                        f"- {titulo.group(1).strip()} | "
+                        f"{empresa.group(1).strip() if empresa else '?'} | "
+                        f"{lugar.group(1).strip() if lugar else local} | {modalidade} | "
+                        f"{link.group(1) if link else ''}"
+                    )
+    if not achadas:
+        return "Nenhuma vaga de candidatura simplificada encontrada no LinkedIn agora."
+    return (
+        "Vagas de candidatura simplificada do LinkedIn para o Erasmo "
+        f"(tipos {tipos}, modalidades {modalidades}). Liste cargo, empresa, "
+        "cidade e o link de cada uma:\n" + "\n".join(achadas)
+    )

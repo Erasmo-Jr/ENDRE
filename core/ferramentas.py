@@ -253,7 +253,7 @@ DEFINICOES = [
         "type": "function",
         "function": {
             "name": "buscar_vagas",
-            "description": "Busca alertas de vaga recentes no Gmail do Erasmo (LinkedIn, Indeed, Gupy) para ele decidir onde se candidatar. Só leitura.",
+            "description": "Busca vagas de candidatura simplificada no LinkedIn, pelas escolhas da tela de Candidaturas. Só leitura.",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -645,7 +645,7 @@ _FUNCOES = {
     "criar_pasta": criar_pasta,
     "mover_arquivo": mover_arquivo,
     "status_pc": status_pc,
-    "buscar_vagas": vagas.buscar_vagas,
+    "buscar_vagas": vagas.buscar_linkedin,
     "listar_repositorios": github_conta.listar_repositorios,
     "ler_repositorio": github_conta.ler_repositorio,
 }
