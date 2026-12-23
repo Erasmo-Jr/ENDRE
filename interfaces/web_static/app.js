@@ -1258,6 +1258,16 @@ document.getElementById("menu-candidaturas").addEventListener("click", async () 
   const nota = document.createElement("p"); nota.className = "ajuda";
   nota.textContent = "Remoto vale de qualquer lugar: a cidade só filtra presencial e híbrido. Candidatura simplificada do LinkedIn: ele prepara e abre a vaga; o clique final é seu.";
   corpo.appendChild(nota);
+  const buscar = document.createElement("button");
+  buscar.className = "confirmar";
+  buscar.textContent = "Buscar vagas com estas escolhas";
+  buscar.addEventListener("click", () => {
+    document.getElementById("painel-abas").hidden = true;
+    novaConversa();
+    enviar("Tem vaga nova pra mim? Usa minhas escolhas da tela de Candidaturas.");
+  });
+  const botoes = document.createElement("div"); botoes.className = "acao-botoes";
+  botoes.appendChild(buscar); corpo.appendChild(botoes);
 });
 document.getElementById("menu-plugins").addEventListener("click", async () => {
   const corpo = abrirPainelAbas("Plugins");
