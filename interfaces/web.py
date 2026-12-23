@@ -70,7 +70,8 @@ def create_app(engine=None, ouvido=None, conversas=None, boca=None):
         cliente = pedido.client.host if pedido.client else ""
         if cliente in ("127.0.0.1", "::1", "testclient"):
             return await chamar(pedido)
-        token = pedido.headers.get("x-endre-token") or pedido.cookies.get("endre_token")
+        token = (pedido.headers.get("x-endre-token") or pedido.cookies.get("endre_token")
+                 or pedido.query_params.get("token"))
         if not config.TOKEN_REMOTO or token != config.TOKEN_REMOTO:
             return JSONResponse({"detail": "Token inválido"}, status_code=401)
         resposta = await chamar(pedido)
