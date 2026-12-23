@@ -116,6 +116,23 @@ class Ouvido:
 
     def transcrever(self, audio):
         """Transforma o áudio em texto. Devolve '' quando é ruído ou invenção."""
+        if isinstance(audio, str):
+            # Arquivo (gravação do celular): decodifica aqui, sem depender
+            # da versão do PyAV que o faster-whisper espera.
+            import av
+            import numpy as np
+
+            pedacos = []
+            with av.open(audio) as conteiner:
+                fluxo = conteiner.streams.audio[0]
+                reamostrador = av.AudioResampler(format="s16", layout="mono", rate=16000)
+                for quadro in conteiner.decode(fluxo):
+                    for convertido in reamostrador.resample(quadro):
+                        pedacos.append(convertido.to_ndarray().flatten())
+            audio = (
+                np.concatenate(pedacos).astype(np.float32) / 32768.0
+                if pedacos else np.zeros(0, dtype=np.float32)
+            )
         segmentos, _ = self.modelo.transcribe(
             audio,
             language="pt",
