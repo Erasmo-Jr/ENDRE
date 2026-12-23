@@ -134,6 +134,16 @@ def create_app(engine=None, ouvido=None, conversas=None, boca=None):
     def pagina():
         return FileResponse(PASTA_STATIC / "index.html")
 
+    @app.get("/api/candidaturas")
+    def ler_candidaturas():
+        from core import vagas
+        return vagas.ler_prefs()
+
+    @app.post("/api/candidaturas")
+    def salvar_candidaturas(entrada: dict):
+        from core import vagas
+        return vagas.salvar_prefs(entrada)
+
     @app.get("/api/preferencias")
     def ler_preferencias():
         from core import preferencias

@@ -25,3 +25,34 @@ def buscar_vagas(quantidade=10):
         "Alertas de vaga recentes do Gmail do Erasmo "
         "(resuma cargo, empresa, cidade e link quando houver):\n\n" + resultado
     )
+
+
+# Escolhas do Erasmo na tela Ferramentas > Candidaturas, salvas no disco.
+import json
+
+from .caminhos import RAIZ
+
+ARQUIVO_PREFS = RAIZ / "data" / "candidaturas.json"
+PADRAO_PREFS = {
+    "tipos": ["Suporte TI", "Programador"],
+    "modalidades": ["Remoto", "Presencial", "Híbrido"],
+    "cidade": "Contagem, MG",
+}
+
+
+def ler_prefs():
+    try:
+        dados = json.loads(ARQUIVO_PREFS.read_text(encoding="utf-8"))
+        return {**PADRAO_PREFS, **dados}
+    except Exception:
+        return dict(PADRAO_PREFS)
+
+
+def salvar_prefs(entrada):
+    dados = ler_prefs()
+    for chave in PADRAO_PREFS:
+        if chave in (entrada or {}) and entrada[chave] is not None:
+            dados[chave] = entrada[chave]
+    ARQUIVO_PREFS.parent.mkdir(exist_ok=True)
+    ARQUIVO_PREFS.write_text(json.dumps(dados, ensure_ascii=False), encoding="utf-8")
+    return dados

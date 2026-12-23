@@ -1211,6 +1211,54 @@ document.getElementById("menu-biblioteca").addEventListener("click", async () =>
     corpo.appendChild(linha);
   }
 });
+document.getElementById("menu-programacao").addEventListener("click", () => {
+  const corpo = abrirPainelAbas("Programação");
+  corpo.textContent = "Em breve: ferramentas de programação do ENDRE.";
+});
+document.getElementById("menu-candidaturas").addEventListener("click", async () => {
+  const corpo = abrirPainelAbas("Candidaturas");
+  const prefs = await pedirJson("/api/candidaturas");
+  corpo.textContent = "";
+  const grupos = [
+    ["Tipos de vaga", "tipos", ["Suporte TI", "Programador", "Analista de TI", "Help Desk", "Desenvolvedor Júnior"]],
+    ["Modalidade", "modalidades", ["Remoto", "Presencial", "Híbrido"]],
+  ];
+  for (const [titulo, chave, opcoes] of grupos) {
+    const cab = document.createElement("h3"); cab.textContent = titulo; corpo.appendChild(cab);
+    for (const opcao of opcoes) {
+      const linha = document.createElement("div"); linha.className = "opcao-linha";
+      const rotulo = document.createElement("span"); rotulo.textContent = opcao;
+      const botao = document.createElement("button"); botao.className = "interruptor";
+      interruptor(botao, (prefs[chave] || []).includes(opcao));
+      botao.addEventListener("click", async () => {
+        const ligado = botao.textContent !== "Ligado";
+        const atuais = new Set(prefs[chave] || []);
+        ligado ? atuais.add(opcao) : atuais.delete(opcao);
+        prefs[chave] = [...atuais];
+        await pedirJson("/api/candidaturas", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(prefs),
+        });
+        interruptor(botao, ligado);
+      });
+      linha.append(rotulo, botao); corpo.appendChild(linha);
+    }
+  }
+  const cab = document.createElement("h3"); cab.textContent = "Cidade"; corpo.appendChild(cab);
+  const campo = document.createElement("input");
+  campo.type = "text"; campo.value = prefs.cidade || ""; campo.placeholder = "Contagem, MG";
+  campo.addEventListener("change", async () => {
+    prefs.cidade = campo.value;
+    await pedirJson("/api/candidaturas", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(prefs),
+    });
+  });
+  corpo.appendChild(campo);
+  const nota = document.createElement("p"); nota.className = "ajuda";
+  nota.textContent = "O ENDRE usa estas escolhas ao buscar vagas. Candidatura simplificada do LinkedIn: ele prepara e abre a vaga; o clique final é seu.";
+  corpo.appendChild(nota);
+});
 document.getElementById("menu-plugins").addEventListener("click", async () => {
   const corpo = abrirPainelAbas("Plugins");
   const plugins = await pedirJson("/api/plugins");

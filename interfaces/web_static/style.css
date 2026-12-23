@@ -775,3 +775,5 @@ body { background: #1c1c1e; font-size: 15px; }
 @media (max-width: 640px) {
   #formulario { padding: 8px 10px 12px; }
 }
+
+.menu-secao{margin:14px 10px 4px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;opacity:.55}
