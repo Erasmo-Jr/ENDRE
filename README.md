@@ -9,13 +9,12 @@
 A ideia central é a **otimização**: em vez de usar um modelo grande para tudo, o ENDRE mantém um modelo leve sempre pronto para conversar e só carrega um modelo mais pesado quando o pedido realmente exige, liberando a VRAM depois de um tempo sem uso.
 
 <p align="center">
-  <img src="docs/PC_Principal.png" width="720" alt="ENDRE no PC principal">
+  <img src="docs/PC_Principal.png" width="760" alt="ENDRE no PC principal">
 </p>
 <p align="center">
-  <img src="docs/android.jpg" width="280" alt="ENDRE no celular">
-  <img src="docs/Notebook.png" width="520" alt="ENDRE no notebook">
+  <img src="docs/android.jpg" height="420" alt="ENDRE no celular">
+  <img src="docs/Notebook.png" height="420" alt="ENDRE no notebook">
 </p>
-
 
 ## Como funciona
 
