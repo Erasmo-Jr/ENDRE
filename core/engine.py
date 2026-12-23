@@ -196,6 +196,14 @@ class Engine:
             # Plano B: se mesmo insistindo ele não chamou a ferramenta certa,
             # o Engine monta a ação pedindo os argumentos em JSON. A ação
             # continua pendente: quem executa é a confirmação do Erasmo.
+            # Vaga é leitura: se o modelo não chamou, o Engine busca direto.
+            if "buscar_vagas" in ferramentas.acoes_esperadas(prompt) and "buscar_vagas" not in usadas:
+                resultado = ferramentas.executar("buscar_vagas", {})
+                usadas.append("buscar_vagas")
+                mensagens = mensagens + [
+                    {"role": "system", "content": resultado},
+                    {"role": "system", "content": "Responda só com as vagas acima, filtradas como pedido. Não peça informações ao Erasmo: as escolhas dele já estão na tela de Candidaturas."},
+                ]
             for esperada in [
                 a for a in ferramentas.acoes_esperadas(prompt) if a not in usadas
             ] if ferramentas.intencao_de_escrita(prompt) else []:
