@@ -224,10 +224,22 @@ def create_app(engine=None, ouvido=None, conversas=None, boca=None):
                 motor = pegar_engine()
                 # Recarrega o histórico desta conversa no Engine, para ele
                 # lembrar do que já foi falado aqui (e só aqui).
-                motor.history = [{"role": "system", "content": config.SYSTEM_PROMPT}] + [
-                    {"role": mensagem["papel"], "content": mensagem["conteudo"]}
-                    for mensagem in conversa["mensagens"]
-                ]
+                motor.history = [{"role": "system", "content": config.SYSTEM_PROMPT}]
+                for mensagem in conversa["mensagens"]:
+                    item = {"role": mensagem["papel"], "content": mensagem["conteudo"]}
+                    # Imagens anexadas antes voltam ao histórico, senão o
+                    # ENDRE "esquece" o print na mensagem seguinte.
+                    import re as _re
+
+                    nomes = _re.findall(r"\[arquivo:([^\]]+)\]", mensagem["conteudo"])
+                    caminhos = [
+                        str(modulo_anexos.PASTA_ANEXOS / nome)
+                        for nome in nomes
+                        if (modulo_anexos.PASTA_ANEXOS / nome).exists()
+                    ]
+                    if caminhos:
+                        item["images"] = caminhos
+                    motor.history.append(item)
                 banco.adicionar_mensagem(conversa_id, "user", texto_completo)
 
                 from core import tela as modulo_tela
