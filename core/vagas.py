@@ -97,7 +97,7 @@ def buscar_linkedin():
                 with urllib.request.urlopen(pedido, timeout=10) as resposta:
                     pagina = resposta.read().decode("utf-8", "ignore")
             except Exception as erro:
-                achadas.append(f"({tipo}/{modalidade}: LinkedIn não respondeu: {erro})")
+                achadas.append(f"ERRO: LinkedIn limitou as buscas agora ({erro}). Avise o Erasmo para tentar daqui a alguns minutos. NÃO invente vagas.")
                 continue
             for bloco in re.findall(r"<li>(.*?)</li>", pagina, re.S)[:25]:
                 titulo = re.search(r"base-search-card__title[^>]*>([^<]+)", bloco)
