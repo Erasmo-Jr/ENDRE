@@ -21,9 +21,12 @@ def buscar_vagas(quantidade=10):
     )
     if not resultado or resultado.startswith("Nenhum"):
         return "Nenhum alerta de vaga recente no Gmail."
+    prefs = ler_prefs()
     return (
-        "Alertas de vaga recentes do Gmail do Erasmo "
-        "(resuma cargo, empresa, cidade e link quando houver):\n\n" + resultado
+        "Alertas de vaga recentes do Gmail do Erasmo. Mostre SOMENTE as "
+        f"vagas dos tipos {prefs['tipos']} e modalidades {prefs['modalidades']}; "
+        f"remoto vale de qualquer lugar, presencial/híbrido só perto de {prefs['cidade']}. "
+        "Resuma cargo, empresa, cidade e link quando houver:\n\n" + resultado
     )
 
 
