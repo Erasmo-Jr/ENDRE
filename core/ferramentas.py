@@ -254,12 +254,7 @@ DEFINICOES = [
         "function": {
             "name": "buscar_vagas",
             "description": "Busca vagas de candidatura simplificada no LinkedIn, pelas escolhas da tela de Candidaturas. Só leitura.",
-            "parameters": {
-                "type": "object",
-                "properties": {
-                    "quantidade": {"type": "integer", "description": "Quantos alertas (padrão 10)."}
-                },
-            },
+            "parameters": {"type": "object", "properties": {}},
         },
     },
     {
