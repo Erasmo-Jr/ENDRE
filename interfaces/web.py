@@ -347,7 +347,11 @@ def create_app(engine=None, ouvido=None, conversas=None, boca=None):
             finally:
                 Path(caminho).unlink(missing_ok=True)
 
-        texto = await asyncio.to_thread(transcrever)
+        try:
+            texto = await asyncio.to_thread(transcrever)
+        except Exception as erro:
+            _migalha(f"voz-audio falhou: {erro!r}")
+            raise HTTPException(status_code=500, detail=f"Não consegui transcrever: {erro}")
         return {"texto": texto}
 
     @app.post("/api/falar")
