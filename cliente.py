@@ -122,9 +122,9 @@ def main():
         CONFIG.write_text(json.dumps({"endereco": endereco, "token": token}), encoding="utf-8")
     # Token no cabeçalho da primeira abertura; o servidor devolve cookie
     # e o resto passa sozinho (igual ao app Android).
+    separador = "&" if "?" in endereco else "?"
     janela = webview.create_window(
-        "ENDRE", endereco, width=1100, height=760,
-        http_headers={"X-Endre-Token": token},
+        "ENDRE", f"{endereco}{separador}token={token}", width=1100, height=760,
         background_color="#202329",  # mesmo fundo escuro da interface
         minimized="--minimizado" in sys.argv,
         js_api=PonteMicrofone(),
