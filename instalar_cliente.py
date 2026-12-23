@@ -8,6 +8,7 @@ try:
     import win32com.client
 except ImportError:
     os.system(f"{sys.executable} -m pip install pywin32")
+    os.system(f"{sys.executable} -m pywin32_postinstall -install")
     import win32com.client
 
 raiz = Path(__file__).resolve().parent
