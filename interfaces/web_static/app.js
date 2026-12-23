@@ -1217,6 +1217,42 @@ document.getElementById("menu-biblioteca").addEventListener("click", async () =>
     linha.style.cursor = "pointer";
     linha.title = "Abrir";
     linha.addEventListener("click", () => {
+      const url = "/api/anexos/arquivo/" + encodeURIComponent(item.nome);
+      if (!/\.(png|jpe?g|webp|gif|bmp)$/i.test(item.nome)) {
+        window.open(url, "_blank");
+        return;
+      }
+      const corpoVisor = abrirPainelAbas(item.nome.replace(/^\d{8}-\d{6}-/, ""));
+      corpoVisor.textContent = "";
+      let zoom = 1;
+      const img = document.createElement("img");
+      img.src = url;
+      img.style.cssText = "max-width:100%;border-radius:10px;display:block;margin:auto;cursor:zoom-in";
+      img.title = "Clique para ampliar";
+      img.addEventListener("click", () => {
+        zoom = zoom === 1 ? 2 : 1;
+        img.style.maxWidth = zoom === 1 ? "100%" : "none";
+        img.style.width = zoom === 1 ? "" : "200%";
+        img.style.cursor = zoom === 1 ? "zoom-in" : "zoom-out";
+      });
+      const barra = document.createElement("div");
+      barra.className = "acao-botoes";
+      barra.style.cssText = "display:flex;gap:8px;margin-top:10px;flex-wrap:wrap";
+      const menos = document.createElement("button"); menos.className = "recusar"; menos.textContent = "Zoom −";
+      const mais = document.createElement("button"); mais.className = "recusar"; mais.textContent = "Zoom +";
+      const novaAba = document.createElement("button"); novaAba.className = "recusar"; novaAba.textContent = "Abrir em nova aba";
+      const local = document.createElement("button"); local.className = "recusar"; local.textContent = "Abrir local do arquivo";
+      const aplicar = () => { img.style.width = Math.round(zoom * 100) + "%"; img.style.maxWidth = "none"; };
+      menos.addEventListener("click", () => { zoom = Math.max(0.5, zoom - 0.5); aplicar(); });
+      mais.addEventListener("click", () => { zoom = Math.min(4, zoom + 0.5); aplicar(); });
+      novaAba.addEventListener("click", () => window.open(url, "_blank"));
+      local.addEventListener("click", () =>
+        pedirJson("/api/biblioteca/" + encodeURIComponent(item.nome) + "/abrir-local", { method: "POST" }));
+      barra.append(menos, mais, novaAba, local);
+      corpoVisor.append(img, barra);
+    });
+    linha.addEventListener("contextmenu", (evento) => {
+      evento.preventDefault();
       window.open("/api/anexos/arquivo/" + encodeURIComponent(item.nome), "_blank");
     });
     const usar = document.createElement("button");

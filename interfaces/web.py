@@ -562,6 +562,17 @@ def create_app(engine=None, ouvido=None, conversas=None, boca=None):
             caminho.unlink()
         return {"ok": True}
 
+    @app.post("/api/biblioteca/{nome}/abrir-local")
+    def abrir_local(nome: str):
+        import subprocess
+
+        from core import anexos
+
+        caminho = anexos.PASTA_ANEXOS / Path(nome).name
+        if caminho.is_file():
+            subprocess.Popen(["explorer", "/select,", str(caminho)])
+        return {"ok": True}
+
     @app.post("/api/parar-fala")
     async def parar_fala():
         if estado["boca"] is not None:
