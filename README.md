@@ -290,6 +290,7 @@ autorização expira em 7 dias: é só clicar no botão e autorizar de novo.
 - [x] Tirar as informações de velocidade das respostas (ficaram só fontes da internet e ferramentas usadas)
 - [ ] API local (FastAPI) para outros clientes
 - [x] App Android como cliente do núcleo no PC, pela rede privada do Tailscale com token (voz sai no celular)
+- [x] Cliente leve para outro PC (`cliente.py` + `instalar_cliente.py`): janela, atalho e microfone do aparelho
 - [ ] Mini PC sempre ligado
 
 ## Sobre
