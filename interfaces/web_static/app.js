@@ -1214,6 +1214,35 @@ document.getElementById("menu-biblioteca").addEventListener("click", async () =>
     const tamanho = document.createElement("small");
     tamanho.textContent = Math.max(1, Math.round(item.tamanho / 1024)) + " KB";
     linha.append(nome, tamanho);
+    linha.style.cursor = "pointer";
+    linha.title = "Abrir";
+    linha.addEventListener("click", () => {
+      window.open("/api/anexos/arquivo/" + encodeURIComponent(item.nome), "_blank");
+    });
+    const usar = document.createElement("button");
+    usar.className = "confirmar";
+    usar.textContent = "Usar no chat";
+    usar.addEventListener("click", async (evento) => {
+      evento.stopPropagation();
+      anexosPendentes.push({
+        nome: item.nome.replace(/^\d{8}-\d{6}-/, ""),
+        caminho: item.nome,
+        eh_imagem: /\.(png|jpe?g|webp|gif|bmp)$/i.test(item.nome),
+        arquivo: item.nome,
+      });
+      desenharAnexos();
+      document.getElementById("painel-abas").hidden = true;
+    });
+    const apagar = document.createElement("button");
+    apagar.className = "recusar";
+    apagar.textContent = "Apagar";
+    apagar.addEventListener("click", async (evento) => {
+      evento.stopPropagation();
+      if (!confirm("Apagar este arquivo da biblioteca?")) return;
+      await pedirJson("/api/biblioteca/" + encodeURIComponent(item.nome), { method: "DELETE" });
+      linha.remove();
+    });
+    linha.append(usar, apagar);
     corpo.appendChild(linha);
   }
 });

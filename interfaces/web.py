@@ -553,6 +553,15 @@ def create_app(engine=None, ouvido=None, conversas=None, boca=None):
                     itens.append({"nome": arquivo.name, "tamanho": arquivo.stat().st_size})
         return {"itens": itens[:100]}
 
+    @app.delete("/api/biblioteca/{nome}")
+    def apagar_da_biblioteca(nome: str):
+        from core import anexos
+
+        caminho = anexos.PASTA_ANEXOS / Path(nome).name
+        if caminho.is_file():
+            caminho.unlink()
+        return {"ok": True}
+
     @app.post("/api/parar-fala")
     async def parar_fala():
         if estado["boca"] is not None:
