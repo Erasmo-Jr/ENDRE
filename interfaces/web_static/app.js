@@ -34,6 +34,14 @@ const noCelular = !["127.0.0.1", "localhost"].includes(location.hostname);
 
 async function falarResposta(texto, forcar = false) {
   if ((!vozLigada && !forcar) || !texto.trim()) return;
+  if (noCelular && window.EndreAndroid) {
+    falando = true;
+    atualizarBotaoVoz();
+    window.EndreAndroid.falar(texto.replace(/ENDRE/g, "Endre"));
+    falando = false;
+    atualizarBotaoVoz();
+    return;
+  }
   if (noCelular && "speechSynthesis" in window) {
     // No celular, quem fala é o próprio celular.
     falando = true;
@@ -79,6 +87,7 @@ function falarFrase(frase) {
 }
 function calar() {
   geracaoFala += 1;
+  if (window.EndreAndroid) window.EndreAndroid.calar();
   if ("speechSynthesis" in window) speechSynthesis.cancel();
   pedirJson("/api/parar-fala", { method: "POST" }).catch(() => {});
 }
