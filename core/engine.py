@@ -200,15 +200,12 @@ class Engine:
             # Plano B: se mesmo insistindo ele não chamou a ferramenta certa,
             # o Engine monta a ação pedindo os argumentos em JSON. A ação
             # continua pendente: quem executa é a confirmação do Erasmo.
-            # Vaga é leitura: se o modelo não chamou, o Engine busca direto.
-            if "buscar_vagas" in ferramentas.acoes_esperadas(prompt) and "buscar_vagas" not in usadas:
+            # Vaga é leitura: a lista vem direto da ferramenta, sem o
+            # modelo reescrever (ele inventava vaga e trocava de idioma).
+            if "buscar_vagas" in ferramentas.acoes_esperadas(prompt):
                 resultado = ferramentas.executar("buscar_vagas", {})
                 usadas.append("buscar_vagas")
-                mensagens = mensagens[:-1] + [
-                    {"role": "system", "content": resultado},
-                    mensagens[-1],
-                    {"role": "system", "content": "Acima estão os alertas reais do Gmail. Liste as vagas que combinam com o filtro, com cargo, empresa e cidade. Não peça informações ao Erasmo."},
-                ]
+                return model, self._resposta_pronta(prompt, model, route, resultado, usadas)
             for esperada in [
                 a for a in ferramentas.acoes_esperadas(prompt) if a not in usadas
             ] if ferramentas.intencao_de_escrita(prompt) else []:
@@ -243,6 +240,11 @@ class Engine:
             options={"num_ctx": config.NUM_CTX, "repeat_penalty": 1.15, "num_predict": 1024},
         )
         return model, self._track(prompt, model, route, stream, start, fontes, busca_s, usadas)
+
+    def _resposta_pronta(self, prompt, model, route, texto, usadas=()):
+        """Entrega um texto já pronto como se fosse a resposta, em pedaços."""
+        self.history.append({"role": "assistant", "content": texto})
+        yield texto
 
     def _argumentos_em_json(self, model, prompt, ferramenta, keep_alive):
         """Pede ao modelo só os argumentos da ação, em JSON puro."""

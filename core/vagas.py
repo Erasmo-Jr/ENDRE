@@ -112,19 +112,19 @@ def buscar_linkedin():
                     continue
                 if titulo:
                     achadas.append(
-                        f"- {titulo.group(1).strip()} | "
+                        f"- **{titulo.group(1).strip()}** | "
                         f"{empresa.group(1).strip() if empresa else '?'} | "
-                        f"{lugar_texto} | {modalidade} | "
-                        f"{link.group(1) if link else ''}"
+                        f"{lugar_texto} | {modalidade}"
+                        + (f" | [Ver vaga]({link.group(1)})" if link else "")
                     )
     achadas = achadas[:10]
     if not achadas:
         return "Nenhuma vaga de candidatura simplificada no Brasil encontrada no LinkedIn agora para essas escolhas."
     return (
-        "Vagas de candidatura simplificada do LinkedIn para o Erasmo "
-        f"(tipos {tipos}, modalidades {modalidades}). Liste cargo, empresa, "
-        "cidade e o link de cada uma, copiando o link EXATAMENTE como está, "
-        "sem comentar a URL:\n" + "\n".join(achadas)
+        f"Aqui estão as vagas de candidatura simplificada do LinkedIn "
+        f"({', '.join(tipos)} · {', '.join(modalidades)}):\n\n"
+        + "\n".join(achadas)
+        + "\n\nQuer que eu prepare a candidatura de alguma? É só falar qual."
     )
 
 
