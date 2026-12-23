@@ -750,6 +750,8 @@ def acoes_esperadas(texto):
         acoes.append("git_commit")
     if "push" in limpo or ("github" in limpo and "commit" in limpo):
         acoes.append("git_push")
+    if any(v in limpo for v in ("vaga", "vagas", "candidatura", "emprego")):
+        acoes.append("buscar_vagas")
     if not acoes:
         unica = ferramenta_esperada(texto)
         if unica:

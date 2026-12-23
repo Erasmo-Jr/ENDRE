@@ -90,7 +90,7 @@ class Engine:
                     "content": (
                         "Você tem ferramentas para olhar o computador e o Git do "
                         "Erasmo: listar_pasta, ler_arquivo, git_status, git_log, ler_emails, "
-                        "proximos_eventos (leitura) e "
+                        "proximos_eventos, buscar_vagas (alertas de vaga do Gmail) (leitura) e "
                         "escrever_arquivo, git_commit, git_push, enviar_email, "
                         "criar_evento (escrita, com "
                         "confirmação dele na tela). Os outros projetos do Erasmo ficam ao lado ""do ENDRE: listar_pasta(\"..\") mostra todos e git_status/git_log aceitam ""caminho, ex.: ../cadastro-fullstack. Para analisar um projeto, liste a ""pasta dele e leia os arquivos principais antes de responder; nunca peça ""credenciais nem invente testes genéricos. Use-as para agir de verdade; "
@@ -119,9 +119,9 @@ class Engine:
                     ]
                     esperada = faltando[0] if faltando else None
                     if (
-                        ferramentas.intencao_de_escrita(prompt)
-                        and esperada
+                        esperada
                         and insistencias < 3
+                        and (ferramentas.intencao_de_escrita(prompt) or esperada == "buscar_vagas")
                     ):
                         insistencias += 1
                         mensagens = mensagens + [
