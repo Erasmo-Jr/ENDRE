@@ -1557,8 +1557,15 @@ if (botaoWindows) {
     const sub = document.createElement("div");
     sub.className = "submenu"; sub.hidden = true;
     for (const [nome, acao] of itens) sub.appendChild(item(nome, acao));
-    cabeca.addEventListener("click", () => { sub.hidden = !sub.hidden; });
-    lista.append(cabeca, sub);
+    const caixa = document.createElement("div");
+    caixa.className = "grupo-menu";
+    caixa.append(cabeca, sub);
+    const mostrar = () => {
+      lista.querySelectorAll(".submenu").forEach((outro) => { outro.hidden = outro !== sub; });
+    };
+    caixa.addEventListener("mouseenter", mostrar);
+    cabeca.addEventListener("click", mostrar);
+    lista.appendChild(caixa);
   };
   const exportarConversa = () => {
     const texto = [...mensagensEl.querySelectorAll(".mensagem, .balao, div")]

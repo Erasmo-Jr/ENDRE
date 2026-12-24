@@ -811,3 +811,14 @@ body { background: #1c1c1e; font-size: 15px; }
 body.claro #menu-app-lista { background: #fff; border-color: #d5dbe3; }
 body.claro #menu-app-lista button { color: #1c2733; }
 body.claro #menu-app-lista button:hover { background: #eef2f7; }
+
+/* Menu do app: abas para fora, igual ao Claude */
+#menu-app-lista { position: relative; overflow: visible; }
+#menu-app-lista .submenu {
+  position: absolute; left: calc(100% + 6px); top: 0; margin: 0;
+  background: #22262e; border: 1px solid #3a414d; border-radius: 12px;
+  padding: 6px; min-width: 230px; z-index: 60;
+  box-shadow: 0 12px 32px rgba(0,0,0,.45);
+}
+#menu-app-lista .grupo-menu { position: relative; }
+body.claro #menu-app-lista .submenu { background: #fff; border-color: #d5dbe3; }
