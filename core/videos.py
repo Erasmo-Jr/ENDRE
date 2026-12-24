@@ -12,9 +12,10 @@ MODELO = "Lightricks/LTX-Video"
 _SCRIPT = """
 import os, sys
 os.environ.pop("HF_HUB_OFFLINE", None)
+import av
+import numpy as np
 import torch
 from diffusers import LTXPipeline
-from diffusers.utils import export_to_video
 pipe = LTXPipeline.from_pretrained(sys.argv[3], torch_dtype=torch.bfloat16)
 pipe.enable_model_cpu_offload()
 video = pipe(
@@ -24,7 +25,20 @@ video = pipe(
     decode_timestep=0.03, decode_noise_scale=0.025,
     num_inference_steps=30,
 ).frames[0]
-export_to_video(video, sys.argv[2], fps=24)
+# Salva o MP4 com o PyAV, que já faz parte do projeto e do .exe.
+# O export_to_video do diffusers pediria o imageio, que não está instalado.
+with av.open(sys.argv[2], mode="w") as container:
+    stream = container.add_stream("libx264", rate=24)
+    stream.width, stream.height = video[0].size
+    stream.pix_fmt = "yuv420p"
+    for quadro in video:
+        frame = av.VideoFrame.from_ndarray(
+            np.asarray(quadro.convert("RGB")), format="rgb24"
+        )
+        for pacote in stream.encode(frame):
+            container.mux(pacote)
+    for pacote in stream.encode():
+        container.mux(pacote)
 """
 
 

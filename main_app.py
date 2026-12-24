@@ -9,6 +9,17 @@ Antes, uma vez só: pip install pywebview
 """
 
 import sys
+
+# Processo de geração (Imagens/Vídeos): no .exe, quem é chamado com
+# "-c <script>" é o próprio ENDRE.exe, não o python.exe. Tratar isso antes
+# de importar o aplicativo evita a trava de instância única e faz o .exe
+# se comportar como o Python para esse processo separado.
+if __name__ == "__main__" and len(sys.argv) > 2 and sys.argv[1] == "-c":
+    codigo = sys.argv[2]
+    sys.argv = ["-c"] + sys.argv[3:]  # igual ao python -c: [1]=descrição...
+    exec(compile(codigo, "<geracao>", "exec"), {"__name__": "__main__"})
+    sys.exit(0)
+
 import threading
 import time
 import urllib.request
