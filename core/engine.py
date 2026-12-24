@@ -177,9 +177,18 @@ class Engine:
                     elif funcao["name"] in ferramentas.ESCRITA:
                         # Escrita não executa direto: espera o Erasmo confirmar.
                         # Mesma ação duas vezes vira um cartão só.
+                        # Mesmo arquivo duas vezes vira um cartão só, mesmo
+                        # se o conteúdo vier um pouco diferente.
                         if any(
                             a["nome"] == funcao["name"]
-                            and a["argumentos"] == (funcao.get("arguments") or {})
+                            and (
+                                a["argumentos"] == (funcao.get("arguments") or {})
+                                or (
+                                    funcao["name"] == "escrever_arquivo"
+                                    and a["argumentos"].get("caminho")
+                                    == (funcao.get("arguments") or {}).get("caminho")
+                                )
+                            )
                             for a in self.acoes_pendentes
                         ):
                             resultado = "Ação já registrada, aguardando confirmação."
