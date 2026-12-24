@@ -188,9 +188,26 @@ function abrirVisorImagem(url) {
 }
 function preencherVideo(elemento, url) {
   const video = document.createElement("video");
-  video.src = url; video.controls = true;
-  video.style.cssText = "max-width:100%;border-radius:12px;display:block;margin:8px 0";
-  elemento.appendChild(video);
+  video.src = url;
+  video.controls = true;
+  video.preload = "metadata";
+  video.playsInline = true;
+  video.style.cssText =
+    "width:100%;max-height:70vh;background:#000;border-radius:12px;display:block;margin:8px 0";
+  const barra = document.createElement("div");
+  barra.className = "acao-botoes";
+  barra.style.cssText = "display:flex;gap:8px;margin:6px 0 10px;flex-wrap:wrap";
+  const salvar = document.createElement("a");
+  salvar.className = "confirmar";
+  salvar.textContent = "Salvar vídeo";
+  salvar.href = url;
+  salvar.download = decodeURIComponent(url.split("/").pop() || "endre-video.mp4");
+  const novaAba = document.createElement("button");
+  novaAba.className = "recusar";
+  novaAba.textContent = "Abrir em nova aba";
+  novaAba.addEventListener("click", () => window.open(url, "_blank"));
+  barra.append(salvar, novaAba);
+  elemento.append(video, barra);
 }
 function preencherTexto(elemento, texto) {
   elemento.textContent = "";
@@ -241,6 +258,14 @@ function preencherTexto(elemento, texto) {
       const linha = linhas[i];
       const titulo = linha.match(/^(#{1,4})\s+(.*)$/);
       const imagemMd = linha.trim().match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
+      const videoMd = linha.trim().match(
+        /^\[video\]\((\/api\/anexos\/arquivo\/[^\s)]+\.mp4)\)$/i
+      );
+      if (videoMd) {
+        fecharParagrafo(); fecharLista();
+        preencherVideo(elemento, videoMd[1]);
+        continue;
+      }
       if (imagemMd) {
         fecharParagrafo(); fecharLista();
         const img = document.createElement("img");
@@ -1277,10 +1302,21 @@ document.getElementById("menu-biblioteca").addEventListener("click", async () =>
     const linha = document.createElement("div");
     linha.className = "linha-permissao";
     linha.style.cssText = "flex-direction:column;align-items:stretch;gap:6px;padding:8px";
-    if (/\.(png|jpe?g|webp|gif|bmp)$/i.test(item.nome)) {
+    const ehImagem = /\.(png|jpe?g|webp|gif|bmp)$/i.test(item.nome);
+    const ehVideo = /\.mp4$/i.test(item.nome);
+    if (ehImagem) {
       const mini = document.createElement("img");
       mini.src = "/api/anexos/arquivo/" + encodeURIComponent(item.nome);
       mini.style.cssText = "width:100%;height:110px;object-fit:cover;border-radius:8px;flex:none";
+      linha.appendChild(mini);
+    } else if (ehVideo) {
+      const mini = document.createElement("video");
+      mini.src = "/api/anexos/arquivo/" + encodeURIComponent(item.nome);
+      mini.muted = true;
+      mini.playsInline = true;
+      mini.preload = "metadata";
+      mini.style.cssText =
+        "width:100%;height:110px;object-fit:cover;border-radius:8px;flex:none;background:#000;pointer-events:none";
       linha.appendChild(mini);
     } else {
       const icone = document.createElement("div");
@@ -1297,7 +1333,19 @@ document.getElementById("menu-biblioteca").addEventListener("click", async () =>
     linha.title = "Abrir";
     linha.addEventListener("click", () => {
       const url = "/api/anexos/arquivo/" + encodeURIComponent(item.nome);
-      if (!/\.(png|jpe?g|webp|gif|bmp)$/i.test(item.nome)) {
+      if (ehVideo) {
+        const corpoVisor = abrirPainelAbas(item.nome.replace(/^\d{8}-\d{6}-/, ""));
+        corpoVisor.textContent = "";
+        preencherVideo(corpoVisor, url);
+        const local = document.createElement("button");
+        local.className = "recusar";
+        local.textContent = "Abrir local do arquivo";
+        local.addEventListener("click", () =>
+          pedirJson("/api/biblioteca/" + encodeURIComponent(item.nome) + "/abrir-local", { method: "POST" }));
+        corpoVisor.appendChild(local);
+        return;
+      }
+      if (!ehImagem) {
         window.open(url, "_blank");
         return;
       }
