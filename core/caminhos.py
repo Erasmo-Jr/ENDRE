@@ -18,8 +18,10 @@ from pathlib import Path
 def raiz_projeto():
     if getattr(sys, "frozen", False):  # True quando roda pelo .exe
         pasta_exe = Path(sys.executable).resolve().parent
-        if (pasta_exe.parent / "main_app.py").exists():
-            return pasta_exe.parent
+        # dist/ENDRE/ENDRE.exe: sobe até achar a pasta do projeto.
+        for candidata in (pasta_exe, pasta_exe.parent, pasta_exe.parent.parent):
+            if (candidata / "main_app.py").exists():
+                return candidata
         return pasta_exe
     return Path(__file__).resolve().parent.parent
 
