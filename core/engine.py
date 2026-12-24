@@ -423,6 +423,17 @@ class Engine:
                         break
                     resultado = ferramentas.executar("escrever_arquivo", argumentos)
                     ferramentas.registrar_log("escrever_arquivo", argumentos, resultado)
+                # Autoeficiente: escreveu um .py, já testa sozinho.
+                if (
+                    acao["nome"] == "escrever_arquivo"
+                    and resultado.startswith("Arquivo escrito")
+                    and str(acao["argumentos"].get("caminho", "")).endswith(".py")
+                ):
+                    teste = ferramentas.executar(
+                        "testar_codigo",
+                        {"caminho": acao["argumentos"].get("caminho")},
+                    )
+                    resultado = resultado + "\nAutoteste: " + teste
                 return resultado
         return None
 
