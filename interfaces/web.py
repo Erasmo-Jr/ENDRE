@@ -243,14 +243,17 @@ def create_app(engine=None, ouvido=None, conversas=None, boca=None):
         return {"nome": nome, "caminho": str(destino)}
 
     @app.post("/api/imagens/gerar")
-    def gerar_imagem_rota(entrada: dict):
+    async def gerar_imagem_rota(entrada: dict):
+        # Em thread separada: baixar modelo/gerar não trava o ENDRE.
         import asyncio
         from core import imagens
-        return {"resultado": imagens.gerar_imagem(
+        resultado = await asyncio.to_thread(
+            imagens.gerar_imagem,
             entrada.get("descricao") or "",
             entrada.get("largura") or 1024,
             entrada.get("altura") or 1024,
-        )}
+        )
+        return {"resultado": resultado}
 
     @app.post("/api/conversas/projeto")
     def conversa_do_projeto(entrada: dict):
