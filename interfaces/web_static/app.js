@@ -1416,7 +1416,14 @@ document.getElementById("menu-imagens").addEventListener("click", async () => {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ descricao: campo.value.trim() }),
       });
-      estado.textContent = dados.resultado + " Veja em Sua biblioteca.";
+      estado.textContent = dados.resultado;
+      const nome = (dados.resultado.match(/imagem-[\d-]+\.png/) || [])[0];
+      if (nome) {
+        const img = document.createElement("img");
+        img.src = "/api/anexos/arquivo/" + encodeURIComponent(nome);
+        img.style.cssText = "max-width:100%;border-radius:10px;margin-top:10px;display:block";
+        corpo.appendChild(img);
+      }
     } catch (erro) {
       estado.textContent = "Não consegui gerar agora.";
     }
