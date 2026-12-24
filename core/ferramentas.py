@@ -704,7 +704,7 @@ def intencao_de_escrita(texto):
         and any(alvo in limpo for alvo in ("arquivo", ".txt", ".md", ".py"))
     ) or any(
         frase in limpo
-        for frase in ("pode fazer", "consegue fazer", "faça você", "faca voce", "faz você", "faz ai", "faz aí", "implementa", "aplica as melhorias", "aplica isso", "faz isso")
+        for frase in ("pode fazer", "consegue fazer", "faça você", "faca voce", "faz você", "faz ai", "faz aí", "implementa", "aplica as melhorias", "aplica isso", "faz isso", "consegue aplicar", "aplica ai", "aplica aí")
     )
     git = ("commit" in limpo or "push" in limpo) and any(
         v in limpo for v in ("faz", "manda", "envia", "sobe", "commita")
@@ -765,7 +765,7 @@ def acoes_esperadas(texto):
     acoes = []
     if intencao_de_escrita(texto) and any(
         frase in limpo
-        for frase in ("pode fazer", "consegue fazer", "faça você", "faca voce", "faz você", "faz isso", "implementa", "arquivo", ".py", ".txt", ".md")
+        for frase in ("pode fazer", "consegue fazer", "faça você", "faca voce", "faz você", "faz isso", "consegue aplicar", "implementa", "arquivo", ".py", ".txt", ".md")
     ):
         acoes.append("escrever_arquivo")
     if "commit" in limpo:
