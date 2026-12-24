@@ -795,6 +795,8 @@ async function mostrarAcoesPendentes() {
           method: "POST",
         });
         descricao.textContent = "Feito: " + resposta.resultado;
+        // Pode ter nascido outro cartão (ex.: commit após escrever).
+        setTimeout(mostrarAcoesPendentes, 300);
       } catch (erro) {
         descricao.textContent = "Erro ao executar a ação.";
       }
