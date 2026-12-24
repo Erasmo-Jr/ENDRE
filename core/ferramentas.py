@@ -383,6 +383,15 @@ def escrever_arquivo(caminho, conteudo):
         return "Escrita permitida só dentro dos seus projetos (ao lado do ENDRE)."
     if any(parte in alvo.parts for parte in (".git", "data", "logs", "modelos")):
         return "Essa pasta é protegida e não pode ser escrita pelo ENDRE."
+    # Raiz do problema: código Python quebrado não entra no projeto.
+    if alvo.suffix == ".py":
+        try:
+            compile(conteudo, str(alvo), "exec")
+        except SyntaxError as erro:
+            return (
+                f"Não escrevi {alvo.name}: o código tem erro de sintaxe "
+                f"(linha {erro.lineno}: {erro.msg}). Corrija e tente de novo."
+            )
     alvo.parent.mkdir(parents=True, exist_ok=True)
     alvo.write_text(conteudo, encoding="utf-8")
     return f"Arquivo escrito: {alvo.relative_to(pasta_projetos)} ({len(conteudo)} caracteres)"
