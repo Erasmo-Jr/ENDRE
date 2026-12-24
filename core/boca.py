@@ -45,6 +45,8 @@ class BocaKokoro:
         import warnings
 
         os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
+        # Modelo já baixado: trabalha offline, sem falar com o HF Hub.
+        os.environ.setdefault("HF_HUB_OFFLINE", "1")
         os.environ.setdefault("HF_HUB_DISABLE_PROGRESS_BARS", "1")
         os.environ.setdefault("TRANSFORMERS_VERBOSITY", "error")
         try:
@@ -57,7 +59,9 @@ class BocaKokoro:
         warnings.filterwarnings("ignore", category=FutureWarning)
         from kokoro import KPipeline
 
-        self.pipeline = KPipeline(lang_code="p")  # português brasileiro
+        self.pipeline = KPipeline(
+            lang_code="p", repo_id="hexgrad/Kokoro-82M"
+        )  # português brasileiro
         self.taxa = 24000
 
     def falar(self, texto):
