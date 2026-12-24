@@ -312,6 +312,10 @@ def argumentos_validos(nome, argumentos):
 def _caminho_seguro(caminho):
     """Resolve o caminho e garante que fica na pasta do usuário, sem credenciais."""
     bruto = (caminho or ".").strip()
+    # "../projeto/arquivo" e "./projeto/arquivo" são o projeto vizinho:
+    # tira o prefixo para não subir um nível a mais.
+    while bruto.startswith(("../", "./")):
+        bruto = bruto[3:] if bruto.startswith("../") else bruto[2:]
     alvo = Path(bruto).expanduser()
     if not alvo.is_absolute():
         # Relativo resolve ao lado do ENDRE (pasta dos projetos), não dentro
