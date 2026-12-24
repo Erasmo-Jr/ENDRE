@@ -1652,26 +1652,37 @@ if (botaoWindows) {
   });
 })();
 
-// Botão direito com texto selecionado: menu Copiar (o pywebview não mostra o do navegador)
+// Botão direito numa mensagem: menu Copiar/Compartilhar, igual ao Muse
 document.addEventListener("contextmenu", (evento) => {
-  const selecao = window.getSelection().toString();
-  if (!selecao) return;
+  const mensagem = evento.target.closest(".mensagem");
+  if (!mensagem) return;
   evento.preventDefault();
-  document.getElementById("menu-copiar")?.remove();
+  document.getElementById("menu-mensagem")?.remove();
+  const selecao = window.getSelection().toString();
+  const texto = selecao || mensagem.innerText.replace(/\nCopiar$/, "").trim();
   const menu = document.createElement("div");
-  menu.id = "menu-copiar";
-  menu.style.cssText = `position:fixed;left:${evento.clientX}px;top:${evento.clientY}px;z-index:90;background:#22262e;border:1px solid #3a414d;border-radius:10px;padding:4px;box-shadow:0 12px 32px rgba(0,0,0,.5)`;
-  const botao = document.createElement("button");
-  botao.type = "button";
-  botao.textContent = "Copiar";
-  botao.style.cssText = "background:none;border:none;color:#e9ebee;padding:7px 16px;border-radius:7px;cursor:pointer;font:inherit";
-  botao.addEventListener("mouseenter", () => { botao.style.background = "#2c323c"; });
-  botao.addEventListener("mouseleave", () => { botao.style.background = "none"; });
-  botao.addEventListener("click", async () => {
-    try { await navigator.clipboard.writeText(selecao); } catch (e) {}
-    menu.remove();
+  menu.id = "menu-mensagem";
+  menu.style.cssText = `position:fixed;left:${evento.clientX}px;top:${evento.clientY}px;z-index:90;background:#262a31;border:1px solid #3a414d;border-radius:14px;padding:6px;min-width:190px;box-shadow:0 12px 32px rgba(0,0,0,.5)`;
+  const agora = new Date();
+  const hora = document.createElement("div");
+  hora.textContent = "Hoje às " + agora.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  hora.style.cssText = "color:#9aa3ad;font-size:12.5px;padding:6px 12px 8px";
+  menu.appendChild(hora);
+  const opcao = (rotulo, acao) => {
+    const botao = document.createElement("button");
+    botao.type = "button";
+    botao.textContent = rotulo;
+    botao.style.cssText = "display:block;width:100%;text-align:left;background:none;border:none;color:#e9ebee;padding:9px 12px;border-radius:9px;cursor:pointer;font:inherit";
+    botao.addEventListener("mouseenter", () => { botao.style.background = "#333943"; });
+    botao.addEventListener("mouseleave", () => { botao.style.background = "none"; });
+    botao.addEventListener("click", async () => { await acao(); menu.remove(); });
+    menu.appendChild(botao);
+  };
+  opcao("⧉  Copiar", async () => { try { await navigator.clipboard.writeText(texto); } catch (e) {} });
+  opcao("⇪  Compartilhar", async () => {
+    if (navigator.share) { try { await navigator.share({ text: texto }); } catch (e) {} }
+    else { try { await navigator.clipboard.writeText(texto); } catch (e) {} }
   });
-  menu.appendChild(botao);
   document.body.appendChild(menu);
   setTimeout(() => document.addEventListener("click", () => menu.remove(), { once: true }), 0);
 });
