@@ -397,6 +397,35 @@ def escrever_arquivo(caminho, conteudo):
     return f"Arquivo escrito: {alvo.relative_to(pasta_projetos)} ({len(conteudo)} caracteres)"
 
 
+def testar_codigo(caminho):
+    """Autoteste: compila e importa o módulo para pegar erro de sintaxe
+    e de import, sem executar o programa inteiro."""
+    alvo = _caminho_seguro(caminho)
+    if not alvo.is_file():
+        return f"Arquivo não encontrado: {alvo}"
+    if alvo.suffix != ".py":
+        return f"{alvo.name} não é Python; nada para testar."
+    codigo = alvo.read_text(encoding="utf-8", errors="ignore")
+    try:
+        compile(codigo, str(alvo), "exec")
+    except SyntaxError as erro:
+        return f"Erro de sintaxe em {alvo.name} (linha {erro.lineno}: {erro.msg})."
+    import importlib.util
+    import sys
+    nome_modulo = f"_teste_endre_{alvo.stem}"
+    sys.path.insert(0, str(alvo.parent))
+    try:
+        spec = importlib.util.spec_from_file_location(nome_modulo, alvo)
+        modulo = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(modulo)
+    except Exception as erro:
+        return f"{alvo.name} compila, mas quebra ao importar: {type(erro).__name__}: {erro}"
+    finally:
+        sys.path.remove(str(alvo.parent))
+        sys.modules.pop(nome_modulo, None)
+    return f"{alvo.name} passou no autoteste: compila e importa sem erro."
+
+
 def git_commit(mensagem, caminho=None):
     pasta = _pasta_projeto(caminho)
     _git("add", "-A", cwd=pasta)
@@ -657,6 +686,7 @@ _FUNCOES = {
     "git_status": git_status,
     "git_log": git_log,
     "escrever_arquivo": escrever_arquivo,
+    "testar_codigo": testar_codigo,
     "git_commit": git_commit,
     "git_push": git_push,
     "ler_emails": google_contas.ler_emails,
