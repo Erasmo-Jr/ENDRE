@@ -11,15 +11,22 @@ from datetime import datetime
 
 from .caminhos import RAIZ
 
-MODELO = "nunchaku-ai/nunchaku-flux.1-schnell"  # 4 bits, cabe na placa
+MODELO = "unsloth/FLUX.1-schnell"  # espelho público, sem login
 
 _SCRIPT = """
 import os, sys
 os.environ.pop("HF_HUB_OFFLINE", None)
 import torch
 from diffusers import AutoPipelineForText2Image
+from diffusers import BitsAndBytesConfig, FluxTransformer2DModel
+quant = BitsAndBytesConfig(load_in_4bit=True,
+                           bnb_4bit_quant_type="nf4",
+                           bnb_4bit_compute_dtype=torch.bfloat16)
+transformer = FluxTransformer2DModel.from_pretrained(
+    sys.argv[3], subfolder="transformer",
+    quantization_config=quant, torch_dtype=torch.bfloat16)
 pipe = AutoPipelineForText2Image.from_pretrained(
-    sys.argv[3], torch_dtype=torch.bfloat16)
+    sys.argv[3], transformer=transformer, torch_dtype=torch.bfloat16)
 pipe.enable_model_cpu_offload()
 imagem = pipe(
     sys.argv[1], width=1024, height=1024,
