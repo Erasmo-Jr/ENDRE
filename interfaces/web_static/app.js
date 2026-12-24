@@ -1710,3 +1710,39 @@ document.addEventListener("contextmenu", (evento) => {
   document.body.appendChild(menu);
   setTimeout(() => document.addEventListener("click", () => menu.remove(), { once: true }), 0);
 });
+
+// Selecionar texto com o botão esquerdo: Responder / Ler em voz alta
+document.addEventListener("mouseup", (evento) => {
+  setTimeout(() => {
+    document.getElementById("barra-selecao")?.remove();
+    const selecao = window.getSelection();
+    const texto = selecao.toString().trim();
+    if (!texto || !evento.target.closest(".mensagem")) return;
+    const retangulo = selecao.getRangeAt(0).getBoundingClientRect();
+    const barra = document.createElement("div");
+    barra.id = "barra-selecao";
+    barra.style.cssText = `position:fixed;left:${Math.max(8, retangulo.left + retangulo.width / 2 - 130)}px;top:${Math.max(8, retangulo.top - 46)}px;z-index:90;display:flex;gap:2px;background:#262a31;border:1px solid #3a414d;border-radius:12px;padding:4px;box-shadow:0 12px 32px rgba(0,0,0,.5)`;
+    const opcao = (rotulo, acao) => {
+      const botao = document.createElement("button");
+      botao.type = "button";
+      botao.textContent = rotulo;
+      botao.style.cssText = "background:none;border:none;color:#e9ebee;padding:7px 12px;border-radius:8px;cursor:pointer;font:inherit;white-space:nowrap";
+      botao.addEventListener("mouseenter", () => { botao.style.background = "#333943"; });
+      botao.addEventListener("mouseleave", () => { botao.style.background = "none"; });
+      botao.addEventListener("mousedown", (e) => e.preventDefault());
+      botao.addEventListener("click", () => { acao(); barra.remove(); });
+      barra.appendChild(botao);
+    };
+    opcao("↩ Responder", () => {
+      entradaEl.value = "> " + texto.split("\n")[0].slice(0, 160) + "\n" + entradaEl.value;
+      entradaEl.focus();
+    });
+    opcao("🔊 Ler em voz alta", () => falarResposta(texto, true));
+    document.body.appendChild(barra);
+  }, 10);
+});
+document.addEventListener("mousedown", (evento) => {
+  if (!evento.target.closest("#barra-selecao")) {
+    document.getElementById("barra-selecao")?.remove();
+  }
+});
