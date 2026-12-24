@@ -455,6 +455,14 @@ def create_app(engine=None, ouvido=None, conversas=None, boca=None):
             )
         return FileResponse(caminho)
 
+    @app.post("/api/anexos/salvar-downloads/{nome}")
+    def salvar_anexo_em_downloads(nome: str):
+        """Copia o anexo para Downloads sem passar pelo download do WebView."""
+        try:
+            return modulo_anexos.salvar_em_downloads(nome)
+        except FileNotFoundError:
+            raise HTTPException(status_code=404, detail="Anexo não encontrado")
+
     @app.get("/api/google/status")
     def google_status():
         return {"conectado": google_contas.conectado()}

@@ -197,11 +197,26 @@ function preencherVideo(elemento, url) {
   const barra = document.createElement("div");
   barra.className = "acao-botoes";
   barra.style.cssText = "display:flex;gap:8px;margin:6px 0 10px;flex-wrap:wrap";
-  const salvar = document.createElement("a");
+  const salvar = document.createElement("button");
   salvar.className = "confirmar";
   salvar.textContent = "Salvar vídeo";
-  salvar.href = url + "?download=1";
-  salvar.download = decodeURIComponent(url.split("/").pop() || "endre-video.mp4");
+  salvar.addEventListener("click", async () => {
+    const nome = decodeURIComponent(url.split("/").pop() || "endre-video.mp4");
+    salvar.disabled = true;
+    salvar.textContent = "Salvando...";
+    try {
+      const resposta = await fetch(
+        "/api/anexos/salvar-downloads/" + encodeURIComponent(nome),
+        { method: "POST" }
+      );
+      if (!resposta.ok) throw new Error("falhou");
+      const dados = await resposta.json();
+      salvar.textContent = "Salvo em Downloads: " + dados.nome;
+    } catch (e) {
+      salvar.disabled = false;
+      salvar.textContent = "Não consegui salvar, tenta de novo";
+    }
+  });
   const novaAba = document.createElement("button");
   novaAba.className = "recusar";
   novaAba.textContent = "Abrir em nova aba";

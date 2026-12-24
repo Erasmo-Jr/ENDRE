@@ -9,6 +9,7 @@ pypdf quando disponível.
 import base64
 import io
 import re
+import shutil
 import zipfile
 from datetime import datetime
 from pathlib import Path
@@ -65,3 +66,23 @@ def extrair_texto(caminho):
     if len(texto) > 12000:
         texto = texto[:12000] + "\n... (cortado em 12000 caracteres)"
     return texto
+
+
+def salvar_em_downloads(nome):
+    """Copia um anexo para a pasta Downloads com o nome/extensão certos.
+
+    O diálogo de download do pywebview abre como "All files" e tira a
+    extensão do nome sugerido; copiar direto evita esse caminho.
+    """
+    origem = PASTA_ANEXOS / Path(nome).name
+    if not origem.is_file():
+        raise FileNotFoundError(origem.name)
+    downloads = Path.home() / "Downloads"
+    downloads.mkdir(parents=True, exist_ok=True)
+    destino = downloads / origem.name
+    contador = 1
+    while destino.exists():
+        destino = downloads / f"{origem.stem} ({contador}){origem.suffix}"
+        contador += 1
+    shutil.copy2(origem, destino)
+    return {"nome": destino.name, "caminho": str(destino)}

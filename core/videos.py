@@ -246,8 +246,9 @@ def gerar_video(descricao: str) -> str:
     prompt = _preparar_prompt(descricao)
     # Sujeito longe some na cena e o detalhe pedido fica invisível.
     prompt += (
-        ", close-up full-frame shot, subject large and centered, "
-        "entire body and feet clearly visible"
+        ", medium-wide full-body side view, subject centered and occupying "
+        "most of the frame, head, tail, entire body and all feet visible, "
+        "nothing cropped"
     )
     negativo = (
         "worst quality, low quality, blurry, jittery, distorted anatomy, "
@@ -261,7 +262,7 @@ def gerar_video(descricao: str) -> str:
         re.IGNORECASE,
     ):
         negativo += ", person, man, woman, human, cowboy, human face, human hands"
-    negativo += ", distant subject, tiny subject, wide shot, empty landscape"
+    negativo += ", distant subject, tiny subject, empty landscape, extreme close-up, cropped body, partial body, legs only"
     if not re.search(
         r"\b(praia|mar|oceano|água|agua|rio|lago)\b", descricao, re.IGNORECASE
     ):
