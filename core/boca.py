@@ -41,6 +41,12 @@ class BocaKokoro:
     """Voz natural com Kokoro (GPU). Se algo faltar, cai para o Piper."""
 
     def __init__(self):
+        import os
+        import warnings
+
+        os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
+        warnings.filterwarnings("ignore", category=UserWarning)
+        warnings.filterwarnings("ignore", category=FutureWarning)
         from kokoro import KPipeline
 
         self.pipeline = KPipeline(lang_code="p")  # português brasileiro
