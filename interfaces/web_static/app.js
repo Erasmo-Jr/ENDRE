@@ -1223,14 +1223,23 @@ document.getElementById("menu-biblioteca").addEventListener("click", async () =>
   const corpo = abrirPainelAbas("Sua biblioteca");
   const dados = await pedirJson("/api/biblioteca");
   corpo.textContent = dados.itens.length ? "" : "Nenhum arquivo ainda. Anexe um print ou arquivo numa conversa.";
+  const grade = document.createElement("div");
+  grade.style.cssText = "display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px";
+  corpo.appendChild(grade);
   for (const item of dados.itens) {
     const linha = document.createElement("div");
     linha.className = "linha-permissao";
+    linha.style.cssText = "flex-direction:column;align-items:stretch;gap:6px;padding:8px";
     if (/\.(png|jpe?g|webp|gif|bmp)$/i.test(item.nome)) {
       const mini = document.createElement("img");
       mini.src = "/api/anexos/arquivo/" + encodeURIComponent(item.nome);
-      mini.style.cssText = "width:72px;height:48px;object-fit:cover;border-radius:8px;flex:none";
+      mini.style.cssText = "width:100%;height:110px;object-fit:cover;border-radius:8px;flex:none";
       linha.appendChild(mini);
+    } else {
+      const icone = document.createElement("div");
+      icone.textContent = "▤";
+      icone.style.cssText = "height:110px;display:flex;align-items:center;justify-content:center;font-size:40px;border-radius:8px;background:rgba(255,255,255,.04)";
+      linha.appendChild(icone);
     }
     const nome = document.createElement("span");
     nome.textContent = item.nome.replace(/^\d{8}-\d{6}-/, "");
@@ -1302,7 +1311,7 @@ document.getElementById("menu-biblioteca").addEventListener("click", async () =>
       linha.remove();
     });
     linha.append(usar, apagar);
-    corpo.appendChild(linha);
+    grade.appendChild(linha);
   }
 });
 document.getElementById("menu-programacao").addEventListener("click", async () => {
