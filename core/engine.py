@@ -328,6 +328,13 @@ class Engine:
         mensagens vão inteiras para o modelo.
         """
         system = self.history[0]
+        # Contexto do projeto (system) fica: sem ele, o chat de projeto
+        # esquece de qual projeto está falando.
+        contexto = [
+            m for m in self.history[1:]
+            if m.get("role") == "system"
+            and "Esta conversa é sobre o projeto" in (m.get("content") or "")
+        ]
         rest = [m for m in self.history[1:] if m.get("role") != "system"]
         # Mensagem gigante (código colado) não pode estourar o contexto.
         for mensagem in rest:
@@ -335,7 +342,7 @@ class Engine:
             if len(conteudo) > 4000:
                 mensagem["content"] = conteudo[:4000] + "\n[...trecho cortado...]"
         if len(rest) <= config.MAX_HISTORY_MESSAGES:
-            self.history = [system] + rest
+            self.history = [system] + contexto + rest
             return
         antigas, recentes = rest[:-6], rest[-6:]
         texto_antigo = "\n".join(
@@ -359,7 +366,7 @@ class Engine:
                 "role": "system",
                 "content": "Resumo do que já foi conversado antes nesta conversa:\n" + resumo,
             }] + recentes
-        self.history = [system] + recentes
+        self.history = [system] + contexto + recentes
 
     def _track(self, prompt, model, route, stream, start, fontes=0, busca_s=0.0, usadas=()):
         reply = ""
