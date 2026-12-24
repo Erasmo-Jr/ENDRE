@@ -462,6 +462,18 @@ class Engine:
                             "(push depois, quando você quiser)"
                         ),
                     })
+                # Commit feito: oferece o push, para fechar o ciclo.
+                if acao["nome"] == "git_commit" and "main" in resultado:
+                    projeto = str(acao["argumentos"].get("caminho", ""))
+                    self.acoes_pendentes.append({
+                        "id": uuid.uuid4().hex[:8],
+                        "nome": "git_push",
+                        "argumentos": {"caminho": projeto},
+                        "descricao": (
+                            f"Commit local feito: {resultado}\n\n"
+                            f"Enviar para o GitHub (push) do projeto {projeto}?"
+                        ),
+                    })
                 return resultado
         return None
 
