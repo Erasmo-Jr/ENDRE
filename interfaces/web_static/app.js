@@ -271,6 +271,23 @@ function esconderBoasVindas() {
   if (boasVindas) boasVindas.remove();
 }
 
+function botaoCopiar(pegarTexto) {
+  const botao = document.createElement("button");
+  botao.type = "button";
+  botao.className = "botao-copiar";
+  botao.textContent = "Copiar";
+  botao.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(pegarTexto());
+      botao.textContent = "Copiado ✓";
+    } catch (e) {
+      botao.textContent = "Não consegui copiar";
+    }
+    setTimeout(() => { botao.textContent = "Copiar"; }, 1600);
+  });
+  return botao;
+}
+
 function desenharMensagemUsuario(texto, anexos = []) {
   esconderBoasVindas();
   const caixa = document.createElement("div");
@@ -292,6 +309,7 @@ function desenharMensagemUsuario(texto, anexos = []) {
   if (textoLimpo) balao.appendChild(document.createTextNode(textoLimpo));
 
   caixa.appendChild(balao);
+  caixa.appendChild(botaoCopiar(() => textoLimpo));
   mensagensEl.appendChild(caixa);
   rolarParaBaixo();
   return balao;
@@ -335,6 +353,7 @@ function desenharMensagemEndre(texto, modelo, metricas) {
     caixa.appendChild(linha);
   }
 
+  caixa.appendChild(botaoCopiar(() => corpo.innerText));
   mensagensEl.appendChild(caixa);
   rolarParaBaixo();
   return corpo; // para ir preenchendo durante o streaming
