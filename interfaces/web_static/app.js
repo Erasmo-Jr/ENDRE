@@ -242,6 +242,8 @@ function preencherTexto(elemento, texto) {
           lista = document.createElement(tipo);
           elemento.appendChild(lista);
         }
+        // O modelo escreve "1." em tudo: numera pela ordem, não pelo texto.
+        if (tipo === "ol") lista.start = 1;
         lista.appendChild(blocoComInline("li", (itemUl || itemOl)[1]));
       } else if (citacao) {
         fecharParagrafo();
