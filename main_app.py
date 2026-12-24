@@ -83,24 +83,24 @@ def iniciar_servidor():
     servidor = uvicorn.Server(config)
 
     def rodar_servidor():
-        # Ao fechar a janela, o Windows derruba a conexão local e o
-        # asyncio despejava ConnectionResetError (WinError 10054) no
-        # console. É só ruído de encerramento: ignora esse caso e
-        # mantém qualquer outro erro aparecendo.
-        class Politica(asyncio.DefaultEventLoopPolicy):
-            def new_event_loop(self):
-                loop = super().new_event_loop()
+        # Loop próprio com filtro: servidor.run() troca a política de
+        # loop e o filtro se perdia. Ao fechar a janela, o Windows
+        # derruba a conexão local e o asyncio despejava
+        # ConnectionResetError (WinError 10054) no console. É só ruído
+        # de encerramento: ignora esse caso e mantém o resto visível.
+        loop = asyncio.new_event_loop()
+        asyncio.set_event_loop(loop)
 
-                def tratar(loop, contexto):
-                    if isinstance(contexto.get("exception"), ConnectionResetError):
-                        return
-                    loop.default_exception_handler(contexto)
+        def tratar(loop, contexto):
+            if isinstance(contexto.get("exception"), ConnectionResetError):
+                return
+            loop.default_exception_handler(contexto)
 
-                loop.set_exception_handler(tratar)
-                return loop
-
-        asyncio.set_event_loop_policy(Politica())
-        servidor.run()
+        loop.set_exception_handler(tratar)
+        try:
+            loop.run_until_complete(servidor.serve())
+        finally:
+            loop.close()
 
     fio = threading.Thread(target=rodar_servidor, daemon=True)
     fio.start()
