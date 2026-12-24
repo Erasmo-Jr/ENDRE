@@ -436,6 +436,23 @@ class Engine:
                         {"caminho": acao["argumentos"].get("caminho")},
                     )
                     resultado = resultado + "\nAutoteste: " + teste
+                # Revisado: manda o relatório e outro cartão, para commit.
+                if acao["nome"] == "escrever_arquivo" and resultado.startswith("Arquivo escrito"):
+                    caminho = str(acao["argumentos"].get("caminho", ""))
+                    projeto = caminho.replace("\\", "/").strip("./").split("/")[0]
+                    self.acoes_pendentes.append({
+                        "id": uuid.uuid4().hex[:8],
+                        "nome": "git_commit",
+                        "argumentos": {
+                            "mensagem": f"Atualiza {caminho.split('/')[-1]}",
+                            "caminho": projeto,
+                        },
+                        "descricao": (
+                            f"Revisado: {resultado}\n\n"
+                            f"Fazer commit local no projeto {projeto}? "
+                            "(push depois, quando você quiser)"
+                        ),
+                    })
                 return resultado
         return None
 
