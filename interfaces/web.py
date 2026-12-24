@@ -265,6 +265,32 @@ def create_app(engine=None, ouvido=None, conversas=None, boca=None):
                 # Recarrega o histórico desta conversa no Engine, para ele
                 # lembrar do que já foi falado aqui (e só aqui).
                 motor.history = [{"role": "system", "content": config.SYSTEM_PROMPT}]
+                # Chat de projeto: o ENDRE já entra sabendo qual é o projeto.
+                if conversa.get("projeto"):
+                    from core.caminhos import RAIZ
+
+                    pasta = RAIZ.parent / conversa["projeto"]
+                    arquivos = []
+                    if pasta.is_dir():
+                        arquivos = sorted(
+                            p.name for p in pasta.iterdir()
+                            if not p.name.startswith(".")
+                        )[:40]
+                    readme = ""
+                    if (pasta / "README.md").is_file():
+                        readme = (pasta / "README.md").read_text(
+                            encoding="utf-8", errors="ignore"
+                        )[:1500]
+                    motor.history.append({
+                        "role": "system",
+                        "content": (
+                            f"Esta conversa é sobre o projeto '{conversa['projeto']}' "
+                            f"do Erasmo, na pasta {pasta}. Arquivos dele: "
+                            + (", ".join(arquivos) or "(pasta vazia)")
+                            + (f"\nREADME:\n{readme}" if readme else "")
+                            + "\nAo programar aqui, explique passo a passo o que faz e por quê."
+                        ),
+                    })
                 # Imagem antiga so volta nas 2 mensagens seguintes: depois
                 # disso fica a descricao ja dada, e a conversa volta aos
                 # modelos de texto (com ferramentas e busca).
