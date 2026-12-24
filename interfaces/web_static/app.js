@@ -204,6 +204,15 @@ function preencherTexto(elemento, texto) {
     for (let i = 0; i < linhas.length; i++) {
       const linha = linhas[i];
       const titulo = linha.match(/^(#{1,4})\s+(.*)$/);
+      const imagemMd = linha.trim().match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
+      if (imagemMd) {
+        fecharParagrafo(); fecharLista();
+        const img = document.createElement("img");
+        img.alt = imagemMd[1]; img.src = imagemMd[2];
+        img.style.cssText = "max-width:100%;border-radius:12px;display:block;margin:8px 0";
+        elemento.appendChild(img);
+        continue;
+      }
       const itemUl = linha.match(/^\s*[-*]\s+(.*)$/);
       const itemOl = linha.match(/^\s*\d+[.)]\s+(.*)$/);
       const citacao = linha.match(/^>\s?(.*)$/);
@@ -1396,42 +1405,9 @@ document.getElementById("menu-programacao").addEventListener("click", async () =
   }
 });
 document.getElementById("menu-imagens").addEventListener("click", async () => {
-  const corpo = abrirPainelAbas("Imagens");
-  corpo.textContent = "";
-  const cab = document.createElement("h3");
-  cab.textContent = "Criar imagem (local, na sua GPU)";
-  corpo.appendChild(cab);
-  const campo = document.createElement("input");
-  campo.type = "text";
-  campo.placeholder = "Descreva a imagem: um gato astronauta, foto realista";
-  const gerar = document.createElement("button"); gerar.className = "confirmar";
-  gerar.textContent = "Gerar imagem";
-  const estado = document.createElement("p");
-  gerar.addEventListener("click", async () => {
-    if (!campo.value.trim()) return;
-    gerar.disabled = true; gerar.textContent = "Gerando...";
-    estado.textContent = "Na primeira vez o modelo baixa (uns GB); depois é segundos.";
-    try {
-      const dados = await pedirJson("/api/imagens/gerar", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ descricao: campo.value.trim() }),
-      });
-      estado.textContent = dados.resultado;
-      const nome = (dados.resultado.match(/imagem-[\d-]+\.png/) || [])[0];
-      if (nome) {
-        const img = document.createElement("img");
-        img.src = "/api/anexos/arquivo/" + encodeURIComponent(nome);
-        img.style.cssText = "max-width:100%;border-radius:10px;margin-top:10px;display:block";
-        corpo.appendChild(img);
-      }
-    } catch (erro) {
-      estado.textContent = "Não consegui gerar agora.";
-    }
-    gerar.disabled = false; gerar.textContent = "Gerar imagem";
-  });
-  const botoes = document.createElement("div"); botoes.className = "acao-botoes";
-  botoes.append(gerar);
-  corpo.append(campo, botoes, estado);
+  novaConversa();
+  entradaEl.value = "Cria uma imagem de ";
+  entradaEl.focus();
 });
 document.getElementById("menu-candidaturas").addEventListener("click", async () => {
   const corpo = abrirPainelAbas("Candidaturas");

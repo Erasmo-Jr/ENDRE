@@ -236,6 +236,14 @@ class Engine:
             # continua pendente: quem executa é a confirmação do Erasmo.
             # Vaga é leitura: a lista vem direto da ferramenta, sem o
             # modelo reescrever (ele inventava vaga e trocava de idioma).
+            if "gerar_imagem" in ferramentas.acoes_esperadas(prompt) and "gerar_imagem" not in usadas:
+                resultado = ferramentas.executar("gerar_imagem", {"descricao": prompt})
+                usadas.append("gerar_imagem")
+                import re as _re_img
+                achado = _re_img.search(r"imagem-[\d-]+\.png", resultado)
+                if achado:
+                    resultado += f"\n\n![imagem gerada](/api/anexos/arquivo/{achado.group(0)})"
+                return model, self._resposta_pronta(prompt, model, route, resultado, usadas)
             if "buscar_vagas" in ferramentas.acoes_esperadas(prompt):
                 resultado = ferramentas.executar("buscar_vagas", {})
                 usadas.append("buscar_vagas")

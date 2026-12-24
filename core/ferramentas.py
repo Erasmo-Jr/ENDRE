@@ -14,7 +14,7 @@ import subprocess
 from datetime import datetime
 from pathlib import Path
 
-from . import acesso, github_conta, plugins, vagas
+from . import acesso, github_conta, imagens, plugins, vagas
 
 from . import google_contas
 
@@ -271,6 +271,14 @@ DEFINICOES = [
                 },
                 "required": ["cargo", "empresa", "link"],
             },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "gerar_imagem",
+            "description": "Cria uma imagem localmente na GPU do Erasmo a partir da descricao e salva na biblioteca. Use quando ele pedir imagem, desenho ou foto.",
+            "parameters": {"type": "object", "properties": {"descricao": {"type": "string"}}, "required": ["descricao"]},
         },
     },
     {
@@ -706,6 +714,7 @@ _FUNCOES = {
     "status_pc": status_pc,
     "buscar_vagas": vagas.buscar_linkedin,
     "preparar_candidatura": vagas.preparar_candidatura,
+    "gerar_imagem": imagens.gerar_imagem,
     "listar_repositorios": github_conta.listar_repositorios,
     "ler_repositorio": github_conta.ler_repositorio,
 }
@@ -727,7 +736,7 @@ _PISTAS = (
     "lista os", "listar", "lê o", "le o", "ler o", "abre o arquivo",
     "o que tem na", "status do", "cria", "escreve", "salva", "edita",
     "push", "github", "manda pro", "anota", "e-mail", "email", "gmail",
-    "agenda", "compromisso", "evento", "reunião", "abre", "abra", "abrir", "programa", "site", "youtube", "reuniao", "analise", "analisa", "analisar", "repositório", "repositorio", "cadastro", "cpu", "ram", "gpu", "vaga", "vagas", "candidatura", "currículo", "curriculo", "emprego", "memória ram", "placa de vídeo", "temperatura", "disco",
+    "agenda", "compromisso", "evento", "reunião", "abre", "abra", "abrir", "programa", "site", "youtube", "reuniao", "analise", "analisa", "analisar", "repositório", "repositorio", "cadastro", "cpu", "ram", "gpu", "vaga", "vagas", "candidatura", "currículo", "curriculo", "emprego", "memória ram", "placa de vídeo", "temperatura", "disco", "imagem", "desenha", "desenhar",
 )
 
 
@@ -817,6 +826,10 @@ def acoes_esperadas(texto):
         acoes.append("git_push")
     if any(v in limpo for v in ("vaga", "vagas", "candidatura", "emprego")):
         acoes.append("buscar_vagas")
+    if any(v in limpo for v in ("imagem", "desenha", "desenhar")) and any(
+        v in limpo for v in ("cria", "gera", "desenha", "faz", "quero")
+    ):
+        acoes.append("gerar_imagem")
     if not acoes:
         unica = ferramenta_esperada(texto)
         if unica:

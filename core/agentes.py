@@ -28,6 +28,12 @@ AGENTES = {
         "ferramentas": ["ler_emails", "proximos_eventos", "enviar_email", "criar_evento"],
         "palavras": ("e-mail", "email", "gmail", "agenda", "compromisso", "reunião", "reuniao", "lembrete"),
     },
+    "imagens": {
+        "nome": "Agente de Imagens",
+        "descricao": "Criar imagens localmente na GPU e guardar na biblioteca.",
+        "ferramentas": ["gerar_imagem"],
+        "palavras": ("imagem", "desenha", "desenhar", "foto de", "ilustra"),
+    },
     "pc_arquivos": {
         "nome": "Agente de PC e Arquivos",
         "descricao": "Abrir programas e pastas, status do PC e tela.",
