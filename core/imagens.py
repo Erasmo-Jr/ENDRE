@@ -11,7 +11,7 @@ from datetime import datetime
 
 from .caminhos import RAIZ
 
-MODELO = "unsloth/FLUX.1-schnell"  # espelho público, sem login
+MODELO = "nunchaku-ai/nunchaku-flux.1-schnell"  # 4 bits, cabe na placa
 
 _SCRIPT = """
 import os, sys
