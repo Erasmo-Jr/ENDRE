@@ -20,6 +20,7 @@ if __name__ == "__main__" and len(sys.argv) > 2 and sys.argv[1] == "-c":
     exec(compile(codigo, "<geracao>", "exec"), {"__name__": "__main__"})
     sys.exit(0)
 
+import asyncio
 import threading
 import time
 import urllib.request
@@ -80,7 +81,28 @@ def iniciar_servidor():
         log_config=None,  # sem console (pythonw) o uvicorn quebra no log
     )
     servidor = uvicorn.Server(config)
-    fio = threading.Thread(target=servidor.run, daemon=True)
+
+    def rodar_servidor():
+        # Ao fechar a janela, o Windows derruba a conexão local e o
+        # asyncio despejava ConnectionResetError (WinError 10054) no
+        # console. É só ruído de encerramento: ignora esse caso e
+        # mantém qualquer outro erro aparecendo.
+        class Politica(asyncio.DefaultEventLoopPolicy):
+            def new_event_loop(self):
+                loop = super().new_event_loop()
+
+                def tratar(loop, contexto):
+                    if isinstance(contexto.get("exception"), ConnectionResetError):
+                        return
+                    loop.default_exception_handler(contexto)
+
+                loop.set_exception_handler(tratar)
+                return loop
+
+        asyncio.set_event_loop_policy(Politica())
+        servidor.run()
+
+    fio = threading.Thread(target=rodar_servidor, daemon=True)
     fio.start()
 
     # Espera o servidor responder de verdade antes de abrir a janela
