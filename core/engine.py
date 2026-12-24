@@ -303,6 +303,11 @@ class Engine:
         rest = self.history[1:]
         while len(rest) > config.MAX_HISTORY_MESSAGES:
             rest = rest[2:]
+        # Mensagem gigante (código colado) não pode estourar o contexto.
+        for mensagem in rest:
+            conteudo = mensagem.get("content") or ""
+            if len(conteudo) > 4000:
+                mensagem["content"] = conteudo[:4000] + "\n[...trecho cortado...]"
         self.history = [system] + rest
 
     def _track(self, prompt, model, route, stream, start, fontes=0, busca_s=0.0, usadas=()):
