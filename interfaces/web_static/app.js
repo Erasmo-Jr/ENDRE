@@ -1352,6 +1352,39 @@ document.getElementById("menu-programacao").addEventListener("click", async () =
   const botoes = document.createElement("div"); botoes.className = "acao-botoes";
   botoes.append(criar);
   corpo.append(campo, botoes);
+  // Importar repositório do GitHub (clona ao lado do ENDRE).
+  const cab2 = document.createElement("h3");
+  cab2.textContent = "Importar do GitHub"; corpo.appendChild(cab2);
+  const lista = document.createElement("div");
+  lista.textContent = "Carregando repositórios...";
+  corpo.appendChild(lista);
+  try {
+    const dados = await pedirJson("/api/github/repositorios");
+    lista.textContent = "";
+    for (const repo of dados.repositorios) {
+      const linha = document.createElement("div"); linha.className = "opcao-linha";
+      const rotulo = document.createElement("span");
+      rotulo.textContent = repo.nome + (repo.descricao ? " — " + repo.descricao : "");
+      const botao = document.createElement("button"); botao.className = "confirmar";
+      botao.textContent = repo.local ? "Já está aqui" : "Importar";
+      botao.disabled = repo.local;
+      botao.addEventListener("click", async () => {
+        botao.disabled = true; botao.textContent = "Clonando...";
+        try {
+          const projeto = await pedirJson("/api/github/importar", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ nome: repo.nome }),
+          });
+          abrirChat(projeto.nome);
+        } catch (erro) {
+          botao.disabled = false; botao.textContent = "Tentar de novo";
+        }
+      });
+      linha.append(rotulo, botao); lista.appendChild(linha);
+    }
+  } catch (erro) {
+    lista.textContent = "Não consegui listar os repositórios agora.";
+  }
 });
 document.getElementById("menu-candidaturas").addEventListener("click", async () => {
   const corpo = abrirPainelAbas("Candidaturas");

@@ -203,6 +203,45 @@ def create_app(engine=None, ouvido=None, conversas=None, boca=None):
         (pasta / "README.md").write_text(f"# {nome}\n", encoding="utf-8") if not (pasta / "README.md").exists() else None
         return {"nome": nome, "caminho": str(pasta)}
 
+    @app.get("/api/github/repositorios")
+    def repositorios_github():
+        from core import github_conta
+        from core.caminhos import RAIZ
+        repos = github_conta._get(
+            f"/users/{github_conta.USUARIO}/repos?per_page=100&sort=updated"
+        )
+        locais = {p.name.lower() for p in RAIZ.parent.iterdir() if p.is_dir()}
+        return {"repositorios": [
+            {"nome": r["name"], "descricao": r.get("description") or "",
+             "local": r["name"].lower() in locais}
+            for r in repos
+        ]}
+
+    @app.post("/api/github/importar")
+    def importar_repositorio(entrada: dict):
+        import subprocess
+        from core import github_conta
+        from core.caminhos import RAIZ
+        nome = "".join(
+            c for c in str(entrada.get("nome") or "") if c.isalnum() or c in "-_."
+        )
+        if not nome:
+            raise HTTPException(status_code=422, detail="Nome vazio")
+        destino = RAIZ.parent / nome
+        if destino.exists():
+            return {"nome": nome, "caminho": str(destino), "ja_existia": True}
+        url = f"https://github.com/{github_conta.USUARIO}/{nome}.git"
+        resultado = subprocess.run(
+            ["git", "clone", url, str(destino)],
+            capture_output=True, text=True, timeout=180,
+        )
+        if resultado.returncode != 0:
+            raise HTTPException(
+                status_code=400,
+                detail=(resultado.stderr or "git clone falhou")[-300:],
+            )
+        return {"nome": nome, "caminho": str(destino)}
+
     @app.post("/api/conversas/projeto")
     def conversa_do_projeto(entrada: dict):
         nome = str(entrada.get("nome") or "").strip()
