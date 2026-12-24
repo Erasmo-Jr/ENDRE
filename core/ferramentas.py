@@ -314,7 +314,9 @@ def _caminho_seguro(caminho):
     bruto = (caminho or ".").strip()
     alvo = Path(bruto).expanduser()
     if not alvo.is_absolute():
-        alvo = RAIZ_PROJETO / alvo
+        # Relativo resolve ao lado do ENDRE (pasta dos projetos), não dentro
+        # dele: "cadastro-fullstack/banco.py" é o projeto vizinho.
+        alvo = RAIZ_PROJETO.parent / alvo
     alvo = alvo.resolve()
     if PASTA_USUARIO.resolve() not in alvo.parents and alvo != PASTA_USUARIO.resolve():
         raise ValueError("caminho fora da pasta do usuário")
