@@ -1840,6 +1840,78 @@ if (botaoWindows) {
   });
 })();
 
+// Botão direito numa caixa de texto: Colar, Copiar, Cortar e Selecionar
+// tudo. A janela do app não mostra o menu do navegador, então é nosso.
+document.addEventListener("contextmenu", (evento) => {
+  const campo = evento.target.closest("textarea, input[type='text'], input[type='search'], input:not([type])");
+  if (!campo || campo.readOnly || campo.disabled) return;
+  evento.preventDefault();
+  document.getElementById("menu-mensagem")?.remove();
+  const inicio = campo.selectionStart ?? campo.value.length;
+  const fim = campo.selectionEnd ?? campo.value.length;
+  const selecionado = campo.value.slice(inicio, fim);
+  const menu = document.createElement("div");
+  menu.id = "menu-mensagem";
+  const esquerda = Math.min(evento.clientX, window.innerWidth - 230);
+  const topo = Math.min(evento.clientY, window.innerHeight - 270);
+  menu.style.cssText = `position:fixed;left:${Math.max(8, esquerda)}px;top:${Math.max(8, topo)}px;z-index:90;background:#262a31;border:1px solid #3a414d;border-radius:14px;padding:6px;min-width:210px;box-shadow:0 12px 32px rgba(0,0,0,.5)`;
+  const inserir = (texto) => {
+    campo.focus();
+    campo.setRangeText(texto, inicio, fim, "end");
+    campo.dispatchEvent(new Event("input", { bubbles: true }));
+  };
+  const opcao = (rotulo, atalho, acao, desligada = false) => {
+    const botao = document.createElement("button");
+    botao.type = "button";
+    botao.disabled = desligada;
+    botao.style.cssText = `display:flex;justify-content:space-between;gap:24px;width:100%;text-align:left;background:none;border:none;color:${desligada ? "#6b7280" : "#e9ebee"};padding:9px 12px;border-radius:9px;cursor:${desligada ? "default" : "pointer"};font:inherit`;
+    const nome = document.createElement("span"); nome.textContent = rotulo;
+    const tecla = document.createElement("span"); tecla.textContent = atalho;
+    tecla.style.cssText = "color:#9aa3ad;font-size:12.5px";
+    botao.append(nome, tecla);
+    if (!desligada) {
+      botao.addEventListener("mouseenter", () => { botao.style.background = "#333943"; });
+      botao.addEventListener("mouseleave", () => { botao.style.background = "none"; });
+      botao.addEventListener("click", async () => { await acao(); menu.remove(); });
+    }
+    menu.appendChild(botao);
+  };
+  opcao("Desfazer", "Ctrl+Z", async () => {
+    campo.focus(); document.execCommand("undo");
+  });
+  opcao("Cortar", "Ctrl+X", async () => {
+    try { await navigator.clipboard.writeText(selecionado); } catch (e) {}
+    inserir("");
+  }, !selecionado);
+  opcao("Copiar", "Ctrl+C", async () => {
+    try { await navigator.clipboard.writeText(selecionado); } catch (e) {}
+    campo.focus(); campo.setSelectionRange(inicio, fim);
+  }, !selecionado);
+  const colar = async () => {
+    // Print copiado vira anexo; texto entra na caixa.
+    if (campo === entradaEl && navigator.clipboard.read) {
+      try {
+        for (const item of await navigator.clipboard.read()) {
+          const tipo = item.types.find((t) => t.startsWith("image/"));
+          if (tipo) {
+            const blob = await item.getType(tipo);
+            await anexarArquivo(new File([blob], "print-colado.png", { type: tipo }));
+            return;
+          }
+        }
+      } catch (e) {}
+    }
+    try { inserir(await navigator.clipboard.readText()); } catch (e) { campo.focus(); }
+  };
+  opcao("Colar", "Ctrl+V", colar);
+  opcao("Colar como texto sem formatação", "Ctrl+Shift+V", colar);
+  opcao("Selecionar tudo", "Ctrl+A", async () => {
+    campo.focus(); campo.select();
+  }, !campo.value);
+  document.body.appendChild(menu);
+  setTimeout(() => document.addEventListener("click", () => menu.remove(), { once: true }), 0);
+});
+
 // Botão direito numa mensagem: menu Copiar/Compartilhar, igual ao Muse
 document.addEventListener("contextmenu", (evento) => {
   const mensagem = evento.target.closest(".mensagem");
