@@ -15,7 +15,8 @@ from .caminhos import RAIZ
 MODELO = "unsloth/FLUX.1-schnell"  # espelho público, sem login
 
 _SCRIPT = """
-import os, sys
+import os, sys, warnings
+warnings.filterwarnings("ignore")
 os.environ.pop("HF_HUB_OFFLINE", None)
 import torch
 from diffusers import AutoPipelineForText2Image
@@ -52,13 +53,27 @@ def _resumo_erro(resultado):
             linha,
         )
     ]
+    # Aviso não é erro: a linha "warnings.warn(" já apareceu como se fosse.
+    uteis = [
+        linha for linha in uteis
+        if not re.search(r"warnings\.warn\(|Warning:|FutureWarning|UserWarning", linha)
+        and not linha.startswith("File \"")
+    ]
+    excecoes = [
+        linha for linha in uteis
+        if re.match(r"^[A-Za-z_][\w.]*(Error|Exception)(:|$)", linha)
+    ]
+    if excecoes:
+        return excecoes[-1]
     erros = [
         linha for linha in uteis
-        if re.search(r"(Error|Exception|Traceback|CUDA|memory|Memory)", linha)
+        if re.search(r"(CUDA|memory|Memory|out of memory)", linha, re.IGNORECASE)
     ]
     if erros:
         return erros[-1]
-    return uteis[-1] if uteis else "erro desconhecido"
+    if uteis:
+        return uteis[-1]
+    return f"o processo de geração terminou com código {resultado.returncode}"
 
 
 def _registrar_log(resultado):
@@ -85,6 +100,7 @@ def gerar_imagem(descricao: str) -> str:
     ambiente["HF_HUB_DISABLE_PROGRESS_BARS"] = "1"
     ambiente["TQDM_DISABLE"] = "1"
     ambiente["TRANSFORMERS_NO_TQDM"] = "1"
+    ambiente["PYTHONWARNINGS"] = "ignore"
     try:
         resultado = subprocess.run(
             [sys.executable, "-c", _SCRIPT, descricao, str(caminho), MODELO],
