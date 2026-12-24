@@ -1,6 +1,6 @@
 """Iniciar com o Windows: atalho na pasta Inicializar.
 
-Aponta para dist/ENDRE.exe quando ele existe; senão, para o main_app.py
+Aponta para dist/ENDRE/ENDRE.exe quando ele existe; senão, para o main_app.py
 com o pythonw (sem console). Sempre com --minimizado.
 """
 
@@ -25,7 +25,7 @@ def definir(ligar):
     if not ligar:
         atalho.unlink(missing_ok=True)
         return True
-    exe = RAIZ / "dist" / "ENDRE.exe"
+    exe = RAIZ / "dist" / "ENDRE" / "ENDRE.exe"
     if exe.exists():
         alvo, argumentos = exe, "--minimizado"
     else:

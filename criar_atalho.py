@@ -1,7 +1,7 @@
 """Cria o atalho do ENDRE na área de trabalho, com a bola azul.
 
 Uso: python criar_atalho.py
-Aponta para dist/ENDRE.exe se ele existir; senão, para o main_app.py
+Aponta para dist/ENDRE/ENDRE.exe se ele existir; senão, para o main_app.py
 sem console. Rodar de novo só atualiza o atalho.
 """
 
@@ -17,7 +17,7 @@ def main():
     if sys.platform != "win32":
         print("Atalho na área de trabalho é coisa do Windows.")
         return
-    exe = RAIZ / "dist" / "ENDRE.exe"
+    exe = RAIZ / "dist" / "ENDRE" / "ENDRE.exe"
     if exe.exists():
         alvo, argumentos = str(exe), ""
     else:
