@@ -9,7 +9,7 @@ from datetime import datetime
 
 from core.caminhos import RAIZ
 
-MODELO = "stabilityai/sdxl-turbo"
+MODELO = "black-forest-labs/FLUX.1-schnell"
 _pipeline = None
 
 
@@ -25,8 +25,7 @@ def _pegar_pipeline():
 
         _pipeline = AutoPipelineForText2Image.from_pretrained(
             MODELO,
-            torch_dtype=torch.float16,
-            variant="fp16",
+            torch_dtype=torch.bfloat16,
         ).to("cuda")
     return _pipeline
 
@@ -42,6 +41,7 @@ def gerar_imagem(descricao, largura=1024, altura=1024):
             prompt=descricao,
             num_inference_steps=4,
             guidance_scale=0.0,
+            max_sequence_length=256,
             width=int(largura),
             height=int(altura),
         ).images[0]

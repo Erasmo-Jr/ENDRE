@@ -156,6 +156,36 @@ function blocoComInline(tag, texto) {
   return elemento;
 }
 
+function abrirVisorImagem(url) {
+  const corpo = abrirPainelAbas("Imagem");
+  corpo.textContent = "";
+  let zoom = 1;
+  const img = document.createElement("img");
+  img.src = url;
+  img.style.cssText = "max-width:100%;border-radius:10px;display:block;margin:auto;cursor:zoom-in";
+  img.addEventListener("click", () => {
+    zoom = zoom === 1 ? 2 : 1;
+    img.style.maxWidth = zoom === 1 ? "100%" : "none";
+    img.style.width = zoom === 1 ? "" : "200%";
+  });
+  const barra = document.createElement("div");
+  barra.className = "acao-botoes";
+  barra.style.cssText = "display:flex;gap:8px;margin-top:10px;flex-wrap:wrap";
+  const salvar = document.createElement("a");
+  salvar.className = "confirmar"; salvar.textContent = "Salvar";
+  salvar.href = url; salvar.download = "endre-imagem.png";
+  const compartilhar = document.createElement("button");
+  compartilhar.className = "recusar"; compartilhar.textContent = "Compartilhar";
+  compartilhar.addEventListener("click", async () => {
+    if (navigator.share) { try { await navigator.share({ url }); } catch (e) {} }
+    else { await navigator.clipboard.writeText(location.origin + url); compartilhar.textContent = "Link copiado"; }
+  });
+  const novaAba = document.createElement("button");
+  novaAba.className = "recusar"; novaAba.textContent = "Abrir em nova aba";
+  novaAba.addEventListener("click", () => window.open(url, "_blank"));
+  barra.append(salvar, compartilhar, novaAba);
+  corpo.append(img, barra);
+}
 function preencherTexto(elemento, texto) {
   elemento.textContent = "";
   const partes = texto.split("```");
@@ -209,7 +239,9 @@ function preencherTexto(elemento, texto) {
         fecharParagrafo(); fecharLista();
         const img = document.createElement("img");
         img.alt = imagemMd[1]; img.src = imagemMd[2];
-        img.style.cssText = "max-width:100%;border-radius:12px;display:block;margin:8px 0";
+        img.style.cssText = "max-width:100%;border-radius:12px;display:block;margin:8px 0;cursor:zoom-in";
+        img.title = "Clique para ampliar";
+        img.addEventListener("click", () => abrirVisorImagem(img.src));
         elemento.appendChild(img);
         continue;
       }
