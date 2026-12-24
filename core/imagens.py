@@ -1,0 +1,51 @@
+"""Agente de Imagens: gera imagem local com diffusers (SDXL Turbo).
+
+Modelo leve e rápido (poucos passos), roda na RTX do Erasmo e baixa
+uma vez para o cache local. A imagem gerada vai para data/anexos/,
+então aparece na Biblioteca do ENDRE.
+"""
+
+from datetime import datetime
+
+from core.caminhos import RAIZ
+
+MODELO = "stabilityai/sdxl-turbo"
+_pipeline = None
+
+
+def _pegar_pipeline():
+    global _pipeline
+    if _pipeline is None:
+        import torch
+        from diffusers import AutoPipelineForText2Image
+
+        _pipeline = AutoPipelineForText2Image.from_pretrained(
+            MODELO,
+            torch_dtype=torch.float16,
+            variant="fp16",
+        ).to("cuda")
+    return _pipeline
+
+
+def gerar_imagem(descricao, largura=1024, altura=1024):
+    """Gera a imagem e devolve o caminho do arquivo salvo."""
+    descricao = (descricao or "").strip()
+    if not descricao:
+        return "Descreva a imagem que você quer."
+    try:
+        pipeline = _pegar_pipeline()
+        imagem = pipeline(
+            prompt=descricao,
+            num_inference_steps=4,
+            guidance_scale=0.0,
+            width=int(largura),
+            height=int(altura),
+        ).images[0]
+    except Exception as erro:
+        return f"Não consegui gerar a imagem: {erro}"
+    pasta = RAIZ / "data" / "anexos"
+    pasta.mkdir(parents=True, exist_ok=True)
+    nome = "imagem-" + datetime.now().strftime("%Y%m%d-%H%M%S") + ".png"
+    caminho = pasta / nome
+    imagem.save(caminho)
+    return f"Imagem gerada e salva na biblioteca: {nome}"

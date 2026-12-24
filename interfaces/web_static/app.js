@@ -1386,6 +1386,37 @@ document.getElementById("menu-programacao").addEventListener("click", async () =
     lista.textContent = "Não consegui listar os repositórios agora.";
   }
 });
+document.getElementById("menu-imagens").addEventListener("click", async () => {
+  const corpo = abrirPainelAbas("Imagens");
+  corpo.textContent = "";
+  const cab = document.createElement("h3");
+  cab.textContent = "Criar imagem (local, na sua GPU)";
+  corpo.appendChild(cab);
+  const campo = document.createElement("input");
+  campo.type = "text";
+  campo.placeholder = "Descreva a imagem: um gato astronauta, foto realista";
+  const gerar = document.createElement("button"); gerar.className = "confirmar";
+  gerar.textContent = "Gerar imagem";
+  const estado = document.createElement("p");
+  gerar.addEventListener("click", async () => {
+    if (!campo.value.trim()) return;
+    gerar.disabled = true; gerar.textContent = "Gerando...";
+    estado.textContent = "Na primeira vez o modelo baixa (uns GB); depois é segundos.";
+    try {
+      const dados = await pedirJson("/api/imagens/gerar", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ descricao: campo.value.trim() }),
+      });
+      estado.textContent = dados.resultado + " Veja em Sua biblioteca.";
+    } catch (erro) {
+      estado.textContent = "Não consegui gerar agora.";
+    }
+    gerar.disabled = false; gerar.textContent = "Gerar imagem";
+  });
+  const botoes = document.createElement("div"); botoes.className = "acao-botoes";
+  botoes.append(gerar);
+  corpo.append(campo, botoes, estado);
+});
 document.getElementById("menu-candidaturas").addEventListener("click", async () => {
   const corpo = abrirPainelAbas("Candidaturas");
   const prefs = await pedirJson("/api/candidaturas");

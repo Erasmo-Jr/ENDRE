@@ -242,6 +242,16 @@ def create_app(engine=None, ouvido=None, conversas=None, boca=None):
             )
         return {"nome": nome, "caminho": str(destino)}
 
+    @app.post("/api/imagens/gerar")
+    def gerar_imagem_rota(entrada: dict):
+        import asyncio
+        from core import imagens
+        return {"resultado": imagens.gerar_imagem(
+            entrada.get("descricao") or "",
+            entrada.get("largura") or 1024,
+            entrada.get("altura") or 1024,
+        )}
+
     @app.post("/api/conversas/projeto")
     def conversa_do_projeto(entrada: dict):
         nome = str(entrada.get("nome") or "").strip()
