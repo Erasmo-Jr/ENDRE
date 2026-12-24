@@ -9,7 +9,7 @@ from datetime import datetime
 
 from core.caminhos import RAIZ
 
-MODELO = "camenduru/FLUX.1-schnell-diffusers"
+MODELO = "unsloth/FLUX.1-schnell"  # espelho público, sem login
 _pipeline = None
 
 
