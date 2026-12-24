@@ -263,7 +263,7 @@ class Engine:
         """Pede ao modelo só os argumentos da ação, em JSON puro."""
         formatos = {
             "escrever_arquivo": (
-                '{"caminho": "../nome-do-projeto/arquivo.txt", "conteudo": "conteúdo completo"}'
+                '{"caminho": "NOME-REAL-DO-PROJETO/arquivo.py", "conteudo": "conteúdo completo do arquivo"}'
             ),
             "git_commit": '{"mensagem": "mensagem do commit"}',
             "git_push": "{}",
@@ -287,7 +287,20 @@ class Engine:
                             f"redor, neste formato: {formatos[ferramenta]}"
                         ),
                     },
-                    {"role": "user", "content": prompt},
+                    {
+                        "role": "user",
+                        "content": (
+                            "Contexto da conversa:\n"
+                            + "\n".join(
+                                f"{m['role']}: {(m.get('content') or '')[:1500]}"
+                                for m in self.history[-6:]
+                                if m.get("role") != "system"
+                            )
+                            + f"\n\nPedido: {prompt}\n"
+                            "Use o caminho e o conteúdo reais do contexto. "
+                            "Nunca invente projeto de exemplo."
+                        ),
+                    },
                 ],
                 format="json",
                 keep_alive=keep_alive,
