@@ -1668,6 +1668,25 @@ document.addEventListener("contextmenu", (evento) => {
   hora.textContent = "Hoje às " + agora.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
   hora.style.cssText = "color:#9aa3ad;font-size:12.5px;padding:6px 12px 8px";
   menu.appendChild(hora);
+  const reacoes = document.createElement("div");
+  reacoes.style.cssText = "display:flex;gap:2px;padding:2px 8px 8px";
+  for (const emoji of ["👍", "❤️", "😂", "😮", "😳", "🙏"]) {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = emoji;
+    b.style.cssText = "background:none;border:none;font-size:19px;cursor:pointer;padding:4px;border-radius:50%";
+    b.addEventListener("mouseenter", () => { b.style.background = "#333943"; });
+    b.addEventListener("mouseleave", () => { b.style.background = "none"; });
+    b.addEventListener("click", () => {
+      mensagem.querySelector(".reacao")?.remove();
+      const selo = document.createElement("span");
+      selo.className = "reacao";
+      selo.textContent = emoji;
+      mensagem.appendChild(selo);
+      menu.remove();
+    });
+    reacoes.appendChild(b);
+  }
+  menu.appendChild(reacoes);
   const opcao = (rotulo, acao) => {
     const botao = document.createElement("button");
     botao.type = "button";
@@ -1678,6 +1697,11 @@ document.addEventListener("contextmenu", (evento) => {
     botao.addEventListener("click", async () => { await acao(); menu.remove(); });
     menu.appendChild(botao);
   };
+  opcao("↩  Responder", async () => {
+    const trecho = texto.split("\n")[0].slice(0, 120);
+    entradaEl.value = "> " + trecho + "\n" + entradaEl.value;
+    entradaEl.focus();
+  });
   opcao("⧉  Copiar", async () => { try { await navigator.clipboard.writeText(texto); } catch (e) {} });
   opcao("⇪  Compartilhar", async () => {
     if (navigator.share) { try { await navigator.share({ text: texto }); } catch (e) {} }
