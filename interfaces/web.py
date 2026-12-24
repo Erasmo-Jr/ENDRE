@@ -440,11 +440,17 @@ def create_app(engine=None, ouvido=None, conversas=None, boca=None):
         return modulo_anexos.salvar(entrada.nome, entrada.dados_base64)
 
     @app.get("/api/anexos/arquivo/{nome}")
-    def servir_anexo(nome: str):
-        """Serve um anexo salvo, para a miniatura aparecer na conversa."""
+    def servir_anexo(nome: str, download: int = 0):
+        """Serve um anexo salvo; com download=1, força salvar o arquivo."""
         caminho = modulo_anexos.PASTA_ANEXOS / Path(nome).name
         if not caminho.is_file():
             raise HTTPException(status_code=404, detail="Anexo não encontrado")
+        if download:
+            return FileResponse(
+                caminho,
+                filename=caminho.name,
+                media_type="application/octet-stream",
+            )
         return FileResponse(caminho)
 
     @app.get("/api/google/status")

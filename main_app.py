@@ -104,6 +104,7 @@ def main():
         print(f"Enquanto isso, a interface está em {ENDERECO}")
         return
 
+    webview.settings["ALLOW_DOWNLOADS"] = True
     janela = webview.create_window(
         "ENDRE",
         ENDERECO,

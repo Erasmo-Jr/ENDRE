@@ -200,7 +200,7 @@ function preencherVideo(elemento, url) {
   const salvar = document.createElement("a");
   salvar.className = "confirmar";
   salvar.textContent = "Salvar vídeo";
-  salvar.href = url;
+  salvar.href = url + "?download=1";
   salvar.download = decodeURIComponent(url.split("/").pop() || "endre-video.mp4");
   const novaAba = document.createElement("button");
   novaAba.className = "recusar";

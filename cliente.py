@@ -123,6 +123,7 @@ def main():
     # Token no cabeçalho da primeira abertura; o servidor devolve cookie
     # e o resto passa sozinho (igual ao app Android).
     separador = "&" if "?" in endereco else "?"
+    webview.settings["ALLOW_DOWNLOADS"] = True
     janela = webview.create_window(
         "ENDRE", f"{endereco}{separador}token={token}", width=1100, height=760,
         background_color="#202329",  # mesmo fundo escuro da interface

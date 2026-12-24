@@ -56,11 +56,7 @@ pipe.set_progress_bar_config(disable=True)
 print("ENDRE_ETAPA=gerando quadros", flush=True)
 video = pipe(
     prompt=sys.argv[1],
-    negative_prompt=(
-        "worst quality, low quality, blurry, jittery, distorted anatomy, "
-        "deformed body, extra legs, missing legs, merged animals, "
-        "duplicate subject, inconsistent motion, watermark, text"
-    ),
+    negative_prompt=sys.argv[9],
     width=int(sys.argv[4]), height=int(sys.argv[5]),
     num_frames=int(sys.argv[6]),
     decode_timestep=0.03, decode_noise_scale=0.025,
@@ -104,21 +100,24 @@ def _preparar_prompt(descricao):
             "http://127.0.0.1:11434/api/chat",
             data=json.dumps(
                 {
-                    "model": "qwen2.5:3b",
+                    "model": "qwen2.5:14b",
                     "stream": False,
                     "keep_alive": 0,
-                    "options": {"temperature": 0.2, "num_predict": 140},
+                    "options": {"temperature": 0, "num_predict": 100},
                     "messages": [
                         {
                             "role": "system",
                             "content": (
-                                "Rewrite the user's video request as ONE detailed "
-                                "visual prompt in English for a text-to-video model. "
-                                "Preserve exactly the subject, count, clothing, action "
-                                "and setting requested. Describe the full subject clearly, "
-                                "correct anatomy, natural coherent motion, camera framing "
-                                "and lighting. Do not add new characters or objects. "
-                                "Reply with the prompt only, no quotes, no explanation."
+                                "Translate the user's video request LITERALLY into ONE "
+                                "short visual prompt in English for a text-to-video model. "
+                                "Start with the exact main subject. Never change an animal "
+                                "into a person or a person into an animal. Add no people, "
+                                "characters, objects, night scene or story that was not "
+                                "requested. If clothing is requested on an animal, say the "
+                                "animal itself is wearing it on its body or feet. Use bright "
+                                "daylight unless another setting was requested. Mention the "
+                                "exact subject again at the end. Reply with the prompt only, "
+                                "no quotes, no explanation."
                             ),
                         },
                         {"role": "user", "content": limpa},
@@ -215,11 +214,11 @@ def _resumo_erro(resultado):
     )
 
 
-def _registrar_log(resultados):
+def _registrar_log(resultados, prompt=""):
     try:
         pasta = RAIZ / "logs"
         pasta.mkdir(parents=True, exist_ok=True)
-        partes = []
+        partes = [f"prompt={prompt}\n"] if prompt else []
         for numero, resultado in enumerate(resultados, start=1):
             partes.append(
                 f"[tentativa {numero}] codigo={resultado.returncode}\n\n"
@@ -245,10 +244,22 @@ def gerar_video(descricao: str) -> str:
     ambiente["TRANSFORMERS_NO_TQDM"] = "1"
     ambiente["PYTHONWARNINGS"] = "ignore"
     prompt = _preparar_prompt(descricao)
+    negativo = (
+        "worst quality, low quality, blurry, jittery, distorted anatomy, "
+        "deformed body, extra legs, missing legs, merged animals, "
+        "duplicate subject, inconsistent motion, dark scene, night, "
+        "watermark, text"
+    )
+    if not re.search(
+        r"\b(pessoa|homem|mulher|menino|menina|cowboy|vaqueiro)\b",
+        descricao,
+        re.IGNORECASE,
+    ):
+        negativo += ", person, man, woman, human, cowboy, human face, human hands"
     # Primeira tentativa com qualidade; se o processo cair, tenta de
     # novo sozinho numa configuração leve antes de desistir.
     tentativas = [
-        (704, 480, 97, 40, 5.0),
+        (640, 448, 97, 40, 5.0),
         (640, 448, 73, 30, 3.5),
     ]
     resultados = []
@@ -259,7 +270,7 @@ def gerar_video(descricao: str) -> str:
                 [
                     sys.executable, "-c", _SCRIPT, prompt, str(caminho), MODELO,
                     str(largura), str(altura), str(quadros), str(passos),
-                    str(guidance),
+                    str(guidance), negativo,
                 ],
                 capture_output=True, text=True, encoding="utf-8",
                 errors="replace", timeout=1800, env=ambiente,
@@ -268,10 +279,10 @@ def gerar_video(descricao: str) -> str:
             return "A geração demorou demais e eu parei. Tenta de novo."
         resultados.append(resultado)
         if resultado.returncode == 0 and caminho.exists():
-            _registrar_log(resultados)
+            _registrar_log(resultados, prompt)
             break
     else:
-        _registrar_log(resultados)
+        _registrar_log(resultados, prompt)
         motivo = _resumo_erro(resultados[-1])
         return (
             f"Não consegui gerar o vídeo nem na tentativa leve: {motivo} "
