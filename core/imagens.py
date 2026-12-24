@@ -9,7 +9,7 @@ from datetime import datetime
 
 from core.caminhos import RAIZ
 
-MODELO = "black-forest-labs/FLUX.1-schnell"
+MODELO = "camenduru/FLUX.1-schnell-diffusers"
 _pipeline = None
 
 
