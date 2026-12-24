@@ -41,7 +41,8 @@ def gerar_imagem(descricao: str) -> str:
     try:
         resultado = subprocess.run(
             [sys.executable, "-c", _SCRIPT, descricao, str(caminho), MODELO],
-            capture_output=True, text=True, timeout=900, env=ambiente,
+            capture_output=True, text=True, encoding="utf-8",
+            errors="replace", timeout=900, env=ambiente,
         )
     except subprocess.TimeoutExpired:
         return "A geração demorou demais e eu parei. Tenta de novo."
