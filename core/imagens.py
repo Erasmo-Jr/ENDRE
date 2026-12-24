@@ -26,7 +26,10 @@ def _pegar_pipeline():
         _pipeline = AutoPipelineForText2Image.from_pretrained(
             MODELO,
             torch_dtype=torch.bfloat16,
-        ).to("cuda")
+        )
+        # FLUX é grande: offload mantém na VRAM só o que está usando,
+        # dividindo a placa com os modelos do Ollama sem estourar.
+        _pipeline.enable_model_cpu_offload()
     return _pipeline
 
 
