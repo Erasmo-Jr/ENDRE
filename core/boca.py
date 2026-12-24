@@ -37,8 +37,41 @@ def limpar_texto(texto):
     return " ".join(texto.split())
 
 
+class BocaKokoro:
+    """Voz natural com Kokoro (GPU). Se algo faltar, cai para o Piper."""
+
+    def __init__(self):
+        from kokoro import KPipeline
+
+        self.pipeline = KPipeline(lang_code="p")  # português brasileiro
+        self.taxa = 24000
+
+    def falar(self, texto):
+        limpo = limpar_texto(texto)
+        if not limpo:
+            return
+        for _, _, audio in self.pipeline(limpo, voice=config.KOKORO_VOZ):
+            if audio is None:
+                continue
+            amostras = audio.detach().cpu().numpy() if hasattr(audio, "detach") else audio
+            sd.play(np.asarray(amostras, dtype=np.float32), self.taxa)
+            sd.wait()
+
+    def parar(self):
+        sd.stop()
+
+
 class Boca:
     def __init__(self, voz=None):
+        # Motor natural primeiro; Piper continua como plano B.
+        self._kokoro = None
+        if getattr(config, "TTS_MOTOR", "piper") == "kokoro":
+            try:
+                self._kokoro = BocaKokoro()
+                self.taxa = self._kokoro.taxa
+                return
+            except Exception as erro:
+                print(f"Kokoro indisponível ({erro}); usando Piper.")
         nome = voz or config.TTS_VOZ
         caminho = PASTA_VOZES / f"{nome}.onnx"
         if not caminho.exists():
@@ -58,6 +91,8 @@ class Boca:
 
     def falar(self, texto):
         """Sintetiza e toca o texto nos alto-falantes. Bloqueia até terminar."""
+        if self._kokoro is not None:
+            return self._kokoro.falar(texto)
         limpo = limpar_texto(texto)
         if not limpo:
             return

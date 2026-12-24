@@ -89,7 +89,9 @@ WHISPER_MAX_NO_SPEECH = 0.3    # acima disso, o trecho provavelmente não é fal
 WHISPER_MIN_LOGPROB = -0.45    # abaixo disso, o modelo está pouco confiante
 # Resposta falada (Piper, local)
 TTS_ATIVO = True               # o ENDRE fala as respostas na interface de voz
-TTS_VOZ = "pt_BR-faber-medium"  # cadu e jeff testadas e reprovadas em 22/12/2026 # voz masculina em português brasileiro
+TTS_VOZ = "pt_BR-faber-medium"  # cadu e jeff testadas e reprovadas em 22/12/2026
+TTS_MOTOR = "kokoro"           # "kokoro" (natural, GPU) ou "piper" (leve)
+KOKORO_VOZ = "pm_alex"         # voz masculina pt-BR do Kokoro (pf_dora é feminina)
 
 # Busca na internet (DuckDuckGo, sem chave de API)
 BUSCA_ATIVA = True    # busca quando a pergunta pede informação atual
