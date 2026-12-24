@@ -236,7 +236,7 @@ class Engine:
             # continua pendente: quem executa é a confirmação do Erasmo.
             # Vaga é leitura: a lista vem direto da ferramenta, sem o
             # modelo reescrever (ele inventava vaga e trocava de idioma).
-            if "gerar_imagem" in ferramentas.acoes_esperadas(prompt) and "gerar_imagem" not in usadas:
+            if "gerar_imagem" in ferramentas.acoes_esperadas(prompt):
                 resultado = ferramentas.executar("gerar_imagem", {"descricao": prompt})
                 usadas.append("gerar_imagem")
                 import re as _re_img
