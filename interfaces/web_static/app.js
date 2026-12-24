@@ -1303,10 +1303,10 @@ document.getElementById("menu-programacao").addEventListener("click", async () =
   const corpo = abrirPainelAbas("Programação");
   const dados = await pedirJson("/api/projetos");
   corpo.textContent = "";
-  const abrirChat = async (nome) => {
+  const abrirChat = async (nome, nova = false) => {
     const conversa = await pedirJson("/api/conversas/projeto", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ nome }),
+      body: JSON.stringify({ nome, nova }),
     });
     document.getElementById("painel-abas").hidden = true;
     await abrirConversa(conversa.id);
@@ -1317,7 +1317,10 @@ document.getElementById("menu-programacao").addEventListener("click", async () =
     const botao = document.createElement("button"); botao.className = "confirmar";
     botao.textContent = "Abrir chat";
     botao.addEventListener("click", () => abrirChat(projeto.nome));
-    linha.append(rotulo, botao); corpo.appendChild(linha);
+    const novo = document.createElement("button"); novo.className = "confirmar";
+    novo.textContent = "Novo chat";
+    novo.addEventListener("click", () => abrirChat(projeto.nome, true));
+    linha.append(rotulo, botao, novo); corpo.appendChild(linha);
   }
   const cab = document.createElement("h3"); cab.textContent = "Novo projeto"; corpo.appendChild(cab);
   const campo = document.createElement("input");

@@ -197,9 +197,10 @@ def create_app(engine=None, ouvido=None, conversas=None, boca=None):
     @app.post("/api/conversas/projeto")
     def conversa_do_projeto(entrada: dict):
         nome = str(entrada.get("nome") or "").strip()
-        for conversa in banco.listar():
-            if conversa.get("projeto") == nome:
-                return conversa
+        if not entrada.get("nova"):
+            for conversa in banco.listar():
+                if conversa.get("projeto") == nome:
+                    return conversa
         return banco.criar(titulo=f"Projeto: {nome}", projeto=nome)
 
     @app.get("/api/conversas")
