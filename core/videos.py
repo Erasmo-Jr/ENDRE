@@ -51,10 +51,14 @@ if hasattr(pipe.vae, "enable_tiling"):
 pipe.set_progress_bar_config(disable=True)
 video = pipe(
     prompt=sys.argv[1],
-    negative_prompt="worst quality, inconsistent motion, blurry, jittery, distorted",
-    width=768, height=512, num_frames=97,
+    negative_prompt=(
+        "worst quality, low quality, blurry, jittery, distorted anatomy, "
+        "deformed body, extra legs, missing legs, merged animals, "
+        "duplicate subject, inconsistent motion, watermark, text"
+    ),
+    width=704, height=480, num_frames=121,
     decode_timestep=0.03, decode_noise_scale=0.025,
-    num_inference_steps=30,
+    num_inference_steps=40, guidance_scale=3.5,
 ).frames[0]
 # Salva o MP4 com o PyAV, que já faz parte do projeto e do .exe.
 # O export_to_video do diffusers pediria o imageio, que não está instalado.
@@ -71,6 +75,62 @@ with av.open(sys.argv[2], mode="w") as container:
     for pacote in stream.encode():
         container.mux(pacote)
 """
+
+
+def _preparar_prompt(descricao):
+    """Traduz e detalha o pedido: o LTX entende inglês bem melhor.
+
+    O pedido cru em português ("Cria um vídeo de...") fez o modelo
+    misturar corpos e esquecer as botas. O modelo leve do próprio
+    ENDRE reescreve como um prompt visual detalhado em inglês.
+    """
+    limpa = re.sub(
+        r"^\s*(cria|criar|gera|gerar|faz|fazer|quero)\s+"
+        r"(um|uma|o|a)\s+(vídeo|video|clipe|animação|animacao)\s+de\s+",
+        "",
+        descricao.strip(),
+        flags=re.IGNORECASE,
+    )
+    try:
+        pedido = urllib.request.Request(
+            "http://127.0.0.1:11434/api/chat",
+            data=json.dumps(
+                {
+                    "model": "qwen2.5:3b",
+                    "stream": False,
+                    "keep_alive": 0,
+                    "options": {"temperature": 0.2, "num_predict": 140},
+                    "messages": [
+                        {
+                            "role": "system",
+                            "content": (
+                                "Rewrite the user's video request as ONE detailed "
+                                "visual prompt in English for a text-to-video model. "
+                                "Preserve exactly the subject, count, clothing, action "
+                                "and setting requested. Describe the full subject clearly, "
+                                "correct anatomy, natural coherent motion, camera framing "
+                                "and lighting. Do not add new characters or objects. "
+                                "Reply with the prompt only, no quotes, no explanation."
+                            ),
+                        },
+                        {"role": "user", "content": limpa},
+                    ],
+                }
+            ).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(pedido, timeout=60) as resposta:
+            dados = json.loads(resposta.read().decode("utf-8"))
+        prompt = (dados.get("message", {}).get("content") or "").strip().strip('"')
+        if len(prompt) >= 20:
+            return prompt
+    except Exception:
+        pass
+    return (
+        f"{limpa}, one clear subject, full body visible, correct anatomy, "
+        "natural coherent motion, cinematic lighting, detailed, sharp focus"
+    )
 
 
 def _liberar_modelos_ollama():
@@ -149,10 +209,11 @@ def gerar_video(descricao: str) -> str:
     ambiente["HF_HUB_DISABLE_PROGRESS_BARS"] = "1"
     ambiente["TQDM_DISABLE"] = "1"
     ambiente["TRANSFORMERS_NO_TQDM"] = "1"
+    prompt = _preparar_prompt(descricao)
     _liberar_modelos_ollama()
     try:
         resultado = subprocess.run(
-            [sys.executable, "-c", _SCRIPT, descricao, str(caminho), MODELO],
+            [sys.executable, "-c", _SCRIPT, prompt, str(caminho), MODELO],
             capture_output=True, text=True, encoding="utf-8",
             errors="replace", timeout=1800, env=ambiente,
         )
