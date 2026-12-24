@@ -46,7 +46,8 @@ class BocaKokoro:
 
         os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
         # Modelo já baixado: trabalha offline, sem falar com o HF Hub.
-        os.environ.setdefault("HF_HUB_OFFLINE", "1")
+        # Sem HF_HUB_OFFLINE: o agente de Imagens precisa baixar o modelo.
+        os.environ.pop("HF_HUB_OFFLINE", None)
         os.environ.setdefault("HF_HUB_DISABLE_PROGRESS_BARS", "1")
         os.environ.setdefault("TRANSFORMERS_VERBOSITY", "error")
         try:
