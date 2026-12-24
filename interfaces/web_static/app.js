@@ -1613,6 +1613,8 @@ if (botaoWindows) {
       ["Programação", () => document.getElementById("menu-programacao").click()],
       ["Caixa de mensagem", () => entradaEl.focus()],
     ]);
+    const configItem = item("Configurações", () => document.getElementById("config").click());
+    lista.appendChild(configItem);
     grupo("Ajuda", [
       ["Sobre o ENDRE", () => {
         const corpo = abrirPainelAbas("Sobre o ENDRE");
