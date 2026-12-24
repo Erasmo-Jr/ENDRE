@@ -4,7 +4,7 @@ import uuid
 
 import ollama
 
-from . import agentes, busca, config, ferramentas, localizacao, memoria, permissoes
+from . import agentes, busca, config, erros, ferramentas, localizacao, memoria, permissoes
 from .logger import log_interaction
 from .router import choose_model
 
@@ -64,6 +64,7 @@ class Engine:
         agente = self.agente_fixo or agentes.agente_do_pedido(prompt)
         if agente:
             sistema += "\n\n" + agentes.contexto_do_agente(agente)
+        sistema += erros.contexto()  # aprende com os próprios erros
         self.history[0] = {"role": "system", "content": sistema}
         memoria.capturar_da_frase(prompt)
         conteudo = prompt
@@ -400,6 +401,7 @@ class Engine:
                     permissoes.permitir(acao["nome"])
                 resultado = ferramentas.executar(acao["nome"], acao["argumentos"])
                 ferramentas.registrar_log(acao["nome"], acao["argumentos"], resultado)
+                erros.registrar(acao["nome"], resultado)
                 # Código quebrado: o próprio ENDRE corrige e tenta de novo,
                 # sem o Erasmo precisar pedir outra vez.
                 tentativas = 0
