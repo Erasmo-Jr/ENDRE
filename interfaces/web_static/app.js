@@ -1533,3 +1533,93 @@ if (botaoWindows) {
     mostrarWindows();
   }).catch(() => {});
 }
+
+// ---------- Menu do aplicativo (Arquivo, Editar, Visualizar, Ir, Ajuda) ----------
+(function menuApp() {
+  const botao = document.getElementById("menu-app");
+  const lista = document.getElementById("menu-app-lista");
+  if (!botao || !lista) return;
+  let zoomPagina = 1;
+  const fechar = () => { lista.hidden = true; lista.textContent = ""; };
+  const item = (rotulo, acao) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = rotulo;
+    b.addEventListener("click", () => { fechar(); acao(); });
+    return b;
+  };
+  const grupo = (rotulo, itens) => {
+    const cabeca = document.createElement("button");
+    cabeca.type = "button";
+    cabeca.innerHTML = "";
+    cabeca.append(document.createTextNode(rotulo));
+    const seta = document.createElement("span"); seta.textContent = "›";
+    cabeca.appendChild(seta);
+    const sub = document.createElement("div");
+    sub.className = "submenu"; sub.hidden = true;
+    for (const [nome, acao] of itens) sub.appendChild(item(nome, acao));
+    cabeca.addEventListener("click", () => { sub.hidden = !sub.hidden; });
+    lista.append(cabeca, sub);
+  };
+  const exportarConversa = () => {
+    const texto = [...mensagensEl.querySelectorAll(".mensagem, .balao, div")]
+      .map((el) => el.innerText).filter(Boolean).join("\n\n");
+    const blob = new Blob([texto || mensagensEl.innerText], { type: "text/plain" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = (tituloEl.textContent || "conversa") + ".txt";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+  const aplicarZoom = () => { document.body.style.zoom = zoomPagina; };
+  botao.addEventListener("click", () => {
+    if (!lista.hidden) { fechar(); return; }
+    lista.textContent = "";
+    grupo("Arquivo", [
+      ["Nova conversa", () => novaConversa()],
+      ["Anexar arquivo ou print", () => arquivoEl.click()],
+      ["Exportar conversa (.txt)", exportarConversa],
+      ["Sua biblioteca", () => document.getElementById("menu-biblioteca").click()],
+      ["Configurações", () => document.getElementById("config").click()],
+    ]);
+    grupo("Editar", [
+      ["Recortar", () => document.execCommand("cut")],
+      ["Copiar", () => document.execCommand("copy")],
+      ["Colar", async () => {
+        try { entradaEl.value += await navigator.clipboard.readText(); } catch (e) {}
+        entradaEl.focus();
+      }],
+      ["Selecionar tudo", () => { entradaEl.focus(); entradaEl.select(); }],
+      ["Limpar mensagem", () => { entradaEl.value = ""; entradaEl.focus(); }],
+    ]);
+    grupo("Visualizar", [
+      ["Aumentar zoom", () => { zoomPagina = Math.min(2, zoomPagina + 0.1); aplicarZoom(); }],
+      ["Diminuir zoom", () => { zoomPagina = Math.max(0.6, zoomPagina - 0.1); aplicarZoom(); }],
+      ["Zoom normal", () => { zoomPagina = 1; aplicarZoom(); }],
+      ["Tema claro/escuro", () => document.body.classList.toggle("claro")],
+      ["Recarregar", () => location.reload()],
+    ]);
+    grupo("Ir", [
+      ["Procurar conversa", () => document.getElementById("menu-procurar").click()],
+      ["Projetos", () => document.getElementById("menu-projetos").click()],
+      ["Plugins", () => document.getElementById("menu-plugins").click()],
+      ["Candidaturas", () => document.getElementById("menu-candidaturas").click()],
+      ["Programação", () => document.getElementById("menu-programacao").click()],
+      ["Caixa de mensagem", () => entradaEl.focus()],
+    ]);
+    grupo("Ajuda", [
+      ["Sobre o ENDRE", () => {
+        const corpo = abrirPainelAbas("Sobre o ENDRE");
+        corpo.textContent = "ENDRE — assistente de IA local do Erasmo. Roda 100% neste computador, com modelos locais (Ollama), voz, visão de prints, ferramentas com confirmação e acesso pelo celular e notebook via Tailscale.";
+      }],
+      ["Atalhos", () => {
+        const corpo = abrirPainelAbas("Atalhos");
+        corpo.textContent = "Enter envia · Shift+Enter quebra a linha · Colar (Ctrl+V) anexa print · Botão direito num arquivo da biblioteca abre em nova aba.";
+      }],
+      ["Repositório no GitHub", () => window.open("https://github.com/Erasmo-Jr/ENDRE", "_blank")],
+    ]);
+    lista.hidden = false;
+  });
+  document.addEventListener("click", (evento) => {
+    if (!lista.hidden && !lista.contains(evento.target) && evento.target !== botao) fechar();
+  });
+})();
