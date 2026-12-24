@@ -189,6 +189,7 @@ function preencherTexto(elemento, texto) {
 
     const linhas = parte.split("\n");
     let lista = null;
+    let numeroOl = 0; // continua mesmo com marcadores no meio
     let paragrafo = [];
     const fecharParagrafo = () => {
       if (paragrafo.length) {
@@ -232,6 +233,7 @@ function preencherTexto(elemento, texto) {
       } else if (titulo) {
         fecharParagrafo();
         fecharLista();
+        numeroOl = 0;
         elemento.appendChild(
           blocoComInline("h" + Math.min(titulo[1].length + 2, 6), titulo[2])
         );
@@ -242,9 +244,9 @@ function preencherTexto(elemento, texto) {
           lista = document.createElement(tipo);
           elemento.appendChild(lista);
         }
-        // O modelo escreve "1." em tudo: numera pela ordem, não pelo texto.
-        if (tipo === "ol") lista.start = 1;
-        lista.appendChild(blocoComInline("li", (itemUl || itemOl)[1]));
+        const item = blocoComInline("li", (itemUl || itemOl)[1]);
+        if (tipo === "ol") item.value = ++numeroOl;
+        lista.appendChild(item);
       } else if (citacao) {
         fecharParagrafo();
         fecharLista();
