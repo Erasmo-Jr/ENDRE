@@ -400,6 +400,29 @@ class Engine:
                     permissoes.permitir(acao["nome"])
                 resultado = ferramentas.executar(acao["nome"], acao["argumentos"])
                 ferramentas.registrar_log(acao["nome"], acao["argumentos"], resultado)
+                # Código quebrado: o próprio ENDRE corrige e tenta de novo,
+                # sem o Erasmo precisar pedir outra vez.
+                tentativas = 0
+                while (
+                    acao["nome"] == "escrever_arquivo"
+                    and resultado.startswith("Não escrevi")
+                    and tentativas < 2
+                ):
+                    tentativas += 1
+                    argumentos = self._argumentos_em_json(
+                        config.HEAVY_MODEL,
+                        (
+                            f"O arquivo {acao['argumentos'].get('caminho')} foi recusado: "
+                            f"{resultado} Reescreva o conteúdo completo, corrigido, "
+                            "sem aspas triplas no início."
+                        ),
+                        "escrever_arquivo",
+                        config.HEAVY_KEEP_ALIVE,
+                    )
+                    if not argumentos:
+                        break
+                    resultado = ferramentas.executar("escrever_arquivo", argumentos)
+                    ferramentas.registrar_log("escrever_arquivo", argumentos, resultado)
                 return resultado
         return None
 
