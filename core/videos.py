@@ -297,6 +297,14 @@ def gerar_video(descricao: str) -> str:
         r"\b(praia|mar|oceano|água|agua|rio|lago)\b", descricao, re.IGNORECASE
     ):
         negativo += ", beach, ocean, sea, water, waves"
+    if re.search(r"\bbotas?\b", descricao, re.IGNORECASE):
+        # Sem detalhar, o modelo faz faixa/meia na pata em vez de bota.
+        prompt += (
+            ", wearing oversized brown leather cowboy boots with pointed "
+            "toes and heels on all four hooves, boots clearly visible"
+        )
+        negativo += ", leg wraps, socks, bandages, painted legs"
+    prompt += ", walking slowly with natural movement, tail swaying"
     imagem_base = _gerar_imagem_base(prompt)
     # Primeira tentativa com qualidade; se o processo cair, tenta de
     # novo sozinho numa configuração leve antes de desistir.
