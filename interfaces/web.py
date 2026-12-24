@@ -180,7 +180,16 @@ def create_app(engine=None, ouvido=None, conversas=None, boca=None):
         projetos = []
         for pasta in sorted(pai.iterdir(), key=lambda p: p.name.lower()):
             if pasta.is_dir() and not pasta.name.startswith("."):
-                projetos.append({"nome": pasta.name, "caminho": str(pasta)})
+                # Ligado ao GitHub? Tem .git e remote do github.com.
+                github = False
+                config_git = pasta / ".git" / "config"
+                if config_git.is_file():
+                    github = "github.com" in config_git.read_text(
+                        encoding="utf-8", errors="ignore"
+                    )
+                projetos.append({
+                    "nome": pasta.name, "caminho": str(pasta), "github": github,
+                })
         return {"projetos": projetos}
 
     @app.post("/api/projetos")

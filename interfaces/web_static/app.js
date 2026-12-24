@@ -1313,7 +1313,15 @@ document.getElementById("menu-programacao").addEventListener("click", async () =
   };
   for (const projeto of dados.projetos) {
     const linha = document.createElement("div"); linha.className = "opcao-linha";
-    const rotulo = document.createElement("span"); rotulo.textContent = projeto.nome;
+    const rotulo = document.createElement("span");
+    rotulo.textContent = projeto.nome;
+    if (projeto.github) {
+      const icone = document.createElement("span");
+      icone.textContent = " ⎇ GitHub";
+      icone.title = "Ligado ao GitHub";
+      icone.style.cssText = "color:#8ab4f8;font-size:12px";
+      rotulo.appendChild(icone);
+    }
     const botao = document.createElement("button"); botao.className = "confirmar";
     botao.textContent = "Abrir chat";
     botao.addEventListener("click", () => abrirChat(projeto.nome));
