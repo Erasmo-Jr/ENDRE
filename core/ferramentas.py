@@ -715,6 +715,7 @@ _FUNCOES = {
     "buscar_vagas": vagas.buscar_linkedin,
     "preparar_candidatura": vagas.preparar_candidatura,
     "gerar_imagem": imagens.gerar_imagem,
+    "gerar_video": videos.gerar_video,
     "listar_repositorios": github_conta.listar_repositorios,
     "ler_repositorio": github_conta.ler_repositorio,
 }

@@ -28,6 +28,12 @@ AGENTES = {
         "ferramentas": ["ler_emails", "proximos_eventos", "enviar_email", "criar_evento"],
         "palavras": ("e-mail", "email", "gmail", "agenda", "compromisso", "reunião", "reuniao", "lembrete"),
     },
+    "videos": {
+        "nome": "Agente de Vídeos",
+        "descricao": "Criar vídeos curtos localmente na GPU e guardar na biblioteca",
+        "ferramentas": ["gerar_video"],
+        "palavras": ["vídeo", "video", "clipe", "animação"],
+    },
     "imagens": {
         "nome": "Agente de Imagens",
         "descricao": "Criar imagens localmente na GPU e guardar na biblioteca.",

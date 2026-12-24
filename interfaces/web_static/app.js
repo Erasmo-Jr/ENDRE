@@ -186,6 +186,12 @@ function abrirVisorImagem(url) {
   barra.append(salvar, compartilhar, novaAba);
   corpo.append(img, barra);
 }
+function preencherVideo(elemento, url) {
+  const video = document.createElement("video");
+  video.src = url; video.controls = true;
+  video.style.cssText = "max-width:100%;border-radius:12px;display:block;margin:8px 0";
+  elemento.appendChild(video);
+}
 function preencherTexto(elemento, texto) {
   elemento.textContent = "";
   const partes = texto.split("```");
