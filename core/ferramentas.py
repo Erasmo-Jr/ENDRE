@@ -697,8 +697,12 @@ _VERBOS_ESCRITA = ("cria", "escreve", "salva", "edita", "commit", "push", "anota
 def intencao_de_escrita(texto):
     """Pedido claro de ação: criar/escrever arquivo, commit ou push."""
     limpo = texto.lower()
-    escrever = any(v in limpo for v in ("cria", "escreve", "salva", "edita", "anota")) and any(
-        alvo in limpo for alvo in ("arquivo", ".txt", ".md", ".py")
+    escrever = (
+        any(v in limpo for v in ("cria", "escreve", "salva", "edita", "anota"))
+        and any(alvo in limpo for alvo in ("arquivo", ".txt", ".md", ".py"))
+    ) or any(
+        frase in limpo
+        for frase in ("pode fazer", "faça você", "faca voce", "faz você", "faz ai", "faz aí", "implementa", "aplica as melhorias", "aplica isso")
     )
     git = ("commit" in limpo or "push" in limpo) and any(
         v in limpo for v in ("faz", "manda", "envia", "sobe", "commita")
@@ -757,8 +761,9 @@ def acoes_esperadas(texto):
     """Todas as ações que o pedido pede, em ordem (ex.: criar + commit + push)."""
     limpo = texto.lower()
     acoes = []
-    if any(v in limpo for v in ("cria", "escreve", "salva", "edita", "anota")) and any(
-        alvo in limpo for alvo in ("arquivo", ".txt", ".md", ".py")
+    if intencao_de_escrita(texto) and any(
+        frase in limpo
+        for frase in ("pode fazer", "faça você", "faca voce", "faz você", "implementa", "arquivo", ".py", ".txt", ".md")
     ):
         acoes.append("escrever_arquivo")
     if "commit" in limpo:
