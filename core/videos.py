@@ -28,6 +28,7 @@ from transformers import T5EncoderModel
 # O LTX inteiro não cabe junto dos modelos de conversa: o codificador
 # de texto T5-XXL sozinho tem 4,7B de parâmetros. Em 4 bits, ele e o
 # transformer ficam leves o bastante para a RTX 5080 de 16 GB.
+print("ENDRE_ETAPA=carregando codificador de texto", flush=True)
 quant_texto = TransformersBitsAndBytesConfig(
     load_in_4bit=True, bnb_4bit_quant_type="nf4",
     bnb_4bit_compute_dtype=torch.bfloat16)
@@ -35,12 +36,14 @@ text_encoder = T5EncoderModel.from_pretrained(
     sys.argv[3], subfolder="text_encoder",
     quantization_config=quant_texto, torch_dtype=torch.bfloat16,
     low_cpu_mem_usage=True)
+print("ENDRE_ETAPA=carregando transformer", flush=True)
 quant_transformer = DiffusersBitsAndBytesConfig(
     load_in_4bit=True, bnb_4bit_quant_type="nf4",
     bnb_4bit_compute_dtype=torch.bfloat16)
 transformer = LTXVideoTransformer3DModel.from_pretrained(
     sys.argv[3], subfolder="transformer",
     quantization_config=quant_transformer, torch_dtype=torch.bfloat16)
+print("ENDRE_ETAPA=montando pipeline", flush=True)
 pipe = LTXPipeline.from_pretrained(
     sys.argv[3], text_encoder=text_encoder, transformer=transformer,
     torch_dtype=torch.bfloat16)
@@ -50,6 +53,7 @@ if hasattr(pipe.vae, "enable_slicing"):
 if hasattr(pipe.vae, "enable_tiling"):
     pipe.vae.enable_tiling()
 pipe.set_progress_bar_config(disable=True)
+print("ENDRE_ETAPA=gerando quadros", flush=True)
 video = pipe(
     prompt=sys.argv[1],
     negative_prompt=(
@@ -57,12 +61,15 @@ video = pipe(
         "deformed body, extra legs, missing legs, merged animals, "
         "duplicate subject, inconsistent motion, watermark, text"
     ),
-    width=704, height=480, num_frames=97,
+    width=int(sys.argv[4]), height=int(sys.argv[5]),
+    num_frames=int(sys.argv[6]),
     decode_timestep=0.03, decode_noise_scale=0.025,
-    num_inference_steps=40, guidance_scale=5.0,
+    num_inference_steps=int(sys.argv[7]),
+    guidance_scale=float(sys.argv[8]),
 ).frames[0]
 # Salva o MP4 com o PyAV, que já faz parte do projeto e do .exe.
 # O export_to_video do diffusers pediria o imageio, que não está instalado.
+print("ENDRE_ETAPA=salvando mp4", flush=True)
 with av.open(sys.argv[2], mode="w") as container:
     stream = container.add_stream("libx264", rate=24)
     stream.width, stream.height = video[0].size
@@ -134,22 +141,27 @@ def _preparar_prompt(descricao):
     )
 
 
-def _liberar_modelos_ollama():
-    """Descarrega os modelos de conversa para o vídeo ter VRAM.
+def _modelos_carregados():
+    with urllib.request.urlopen(
+        "http://127.0.0.1:11434/api/ps", timeout=3
+    ) as resposta:
+        dados = json.loads(resposta.read().decode("utf-8"))
+    return [
+        modelo.get("name") or modelo.get("model")
+        for modelo in dados.get("models", [])
+        if modelo.get("name") or modelo.get("model")
+    ]
 
-    Eles voltam sozinhos na próxima conversa; só a primeira resposta
-    depois do vídeo pode demorar um pouco mais para recarregar.
+
+def _liberar_modelos_ollama():
+    """Descarrega os modelos de conversa e espera a VRAM liberar.
+
+    Preparar o prompt carrega o modelo leve; começar o LTX antes de ele
+    sair da placa pode derrubar o processo sem traceback. Espera o
+    Ollama confirmar que não restou modelo carregado.
     """
     try:
-        with urllib.request.urlopen(
-            "http://127.0.0.1:11434/api/ps", timeout=3
-        ) as resposta:
-            dados = json.loads(resposta.read().decode("utf-8"))
-        modelos = [
-            modelo.get("name") or modelo.get("model")
-            for modelo in dados.get("models", [])
-        ]
-        for modelo in [m for m in modelos if m]:
+        for modelo in _modelos_carregados():
             pedido = urllib.request.Request(
                 "http://127.0.0.1:11434/api/generate",
                 data=json.dumps({"model": modelo, "keep_alive": 0}).encode("utf-8"),
@@ -158,30 +170,36 @@ def _liberar_modelos_ollama():
             )
             with urllib.request.urlopen(pedido, timeout=10) as resposta:
                 resposta.read()
-        if modelos:
-            time.sleep(2)
+        for _ in range(30):
+            if not _modelos_carregados():
+                break
+            time.sleep(1)
+        time.sleep(2)
     except Exception:
         pass
 
-
 def _resumo_erro(resultado):
-    """Pega o erro de verdade, não a última barrinha de progresso."""
+    """Pega o erro de verdade, não aviso nem barrinha de progresso."""
     texto = "\n".join(
         parte for parte in (resultado.stderr or "", resultado.stdout or "") if parte
     )
     linhas = [linha.strip() for linha in re.split(r"[\r\n]+", texto) if linha.strip()]
+    etapas = [
+        linha.split("=", 1)[1] for linha in linhas
+        if linha.startswith("ENDRE_ETAPA=")
+    ]
     uteis = [
         linha for linha in linhas
-        if not re.search(
-            r"Loading pipeline components|Downloading|Fetching|%\||it/s|s/it",
+        if not linha.startswith("ENDRE_ETAPA=")
+        and not re.search(
+            r"Loading pipeline components|Downloading|Fetching|%\||it/s|s/it|"
+            r"warnings\.warn\(|Warning:|FutureWarning|UserWarning|"
+            r"triton not found|flop counting",
             linha,
+            re.IGNORECASE,
         )
-    ]
-    # Aviso não é erro: a linha "warnings.warn(" já apareceu como se fosse.
-    uteis = [
-        linha for linha in uteis
-        if not re.search(r"warnings\.warn\(|Warning:|FutureWarning|UserWarning", linha)
-        and not linha.startswith("File \"")
+        and not re.match(r"^[WIEF]\d{4} ", linha)
+        and not linha.startswith('File "')
     ]
     excecoes = [
         linha for linha in uteis
@@ -189,29 +207,30 @@ def _resumo_erro(resultado):
     ]
     if excecoes:
         return excecoes[-1]
-    erros = [
-        linha for linha in uteis
-        if re.search(r"(CUDA|memory|Memory|out of memory)", linha, re.IGNORECASE)
-    ]
-    if erros:
-        return erros[-1]
-    if uteis:
-        return uteis[-1]
-    return f"o processo de geração terminou com código {resultado.returncode}"
+    etapa = f" na etapa {etapas[-1]}" if etapas else ""
+    detalhe = f": {uteis[-1]}" if uteis else ""
+    return (
+        f"o processo de geração terminou com código "
+        f"{resultado.returncode}{etapa}{detalhe}"
+    )
 
 
-def _registrar_log(resultado):
+def _registrar_log(resultados):
     try:
         pasta = RAIZ / "logs"
         pasta.mkdir(parents=True, exist_ok=True)
+        partes = []
+        for numero, resultado in enumerate(resultados, start=1):
+            partes.append(
+                f"[tentativa {numero}] codigo={resultado.returncode}\n\n"
+                f"[stdout]\n{resultado.stdout or ''}\n"
+                f"\n[stderr]\n{resultado.stderr or ''}\n"
+            )
         (pasta / "video-ultimo.log").write_text(
-            f"codigo={resultado.returncode}\n\n[stdout]\n{resultado.stdout or ''}\n"
-            f"\n[stderr]\n{resultado.stderr or ''}\n",
-            encoding="utf-8",
+            "\n".join(partes), encoding="utf-8"
         )
     except Exception:
         pass
-
 
 def gerar_video(descricao: str) -> str:
     """Gera um vídeo curto a partir da descrição e guarda na biblioteca."""
@@ -226,20 +245,36 @@ def gerar_video(descricao: str) -> str:
     ambiente["TRANSFORMERS_NO_TQDM"] = "1"
     ambiente["PYTHONWARNINGS"] = "ignore"
     prompt = _preparar_prompt(descricao)
-    _liberar_modelos_ollama()
-    try:
-        resultado = subprocess.run(
-            [sys.executable, "-c", _SCRIPT, prompt, str(caminho), MODELO],
-            capture_output=True, text=True, encoding="utf-8",
-            errors="replace", timeout=1800, env=ambiente,
-        )
-    except subprocess.TimeoutExpired:
-        return "A geração demorou demais e eu parei. Tenta de novo."
-    _registrar_log(resultado)
-    if resultado.returncode != 0 or not caminho.exists():
-        motivo = _resumo_erro(resultado)
+    # Primeira tentativa com qualidade; se o processo cair, tenta de
+    # novo sozinho numa configuração leve antes de desistir.
+    tentativas = [
+        (704, 480, 97, 40, 5.0),
+        (640, 448, 73, 30, 3.5),
+    ]
+    resultados = []
+    for largura, altura, quadros, passos, guidance in tentativas:
+        _liberar_modelos_ollama()
+        try:
+            resultado = subprocess.run(
+                [
+                    sys.executable, "-c", _SCRIPT, prompt, str(caminho), MODELO,
+                    str(largura), str(altura), str(quadros), str(passos),
+                    str(guidance),
+                ],
+                capture_output=True, text=True, encoding="utf-8",
+                errors="replace", timeout=1800, env=ambiente,
+            )
+        except subprocess.TimeoutExpired:
+            return "A geração demorou demais e eu parei. Tenta de novo."
+        resultados.append(resultado)
+        if resultado.returncode == 0 and caminho.exists():
+            _registrar_log(resultados)
+            break
+    else:
+        _registrar_log(resultados)
+        motivo = _resumo_erro(resultados[-1])
         return (
-            f"Não consegui gerar o vídeo: {motivo} "
+            f"Não consegui gerar o vídeo nem na tentativa leve: {motivo} "
             "(detalhes em logs/video-ultimo.log)"
         )
     return f"Vídeo gerado e salvo na biblioteca: {nome} Veja em Sua biblioteca."

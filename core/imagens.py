@@ -56,7 +56,8 @@ def _resumo_erro(resultado):
     # Aviso não é erro: a linha "warnings.warn(" já apareceu como se fosse.
     uteis = [
         linha for linha in uteis
-        if not re.search(r"warnings\.warn\(|Warning:|FutureWarning|UserWarning", linha)
+        if not re.search(r"warnings\.warn\(|Warning:|FutureWarning|UserWarning|triton not found|flop counting", linha, re.IGNORECASE)
+        and not re.match(r"^[WIEF]\d{4} ", linha)
         and not linha.startswith("File \"")
     ]
     excecoes = [
