@@ -244,6 +244,11 @@ def gerar_video(descricao: str) -> str:
     ambiente["TRANSFORMERS_NO_TQDM"] = "1"
     ambiente["PYTHONWARNINGS"] = "ignore"
     prompt = _preparar_prompt(descricao)
+    # Sujeito longe some na cena e o detalhe pedido fica invisível.
+    prompt += (
+        ", close-up full-frame shot, subject large and centered, "
+        "entire body and feet clearly visible"
+    )
     negativo = (
         "worst quality, low quality, blurry, jittery, distorted anatomy, "
         "deformed body, extra legs, missing legs, merged animals, "
@@ -256,6 +261,11 @@ def gerar_video(descricao: str) -> str:
         re.IGNORECASE,
     ):
         negativo += ", person, man, woman, human, cowboy, human face, human hands"
+    negativo += ", distant subject, tiny subject, wide shot, empty landscape"
+    if not re.search(
+        r"\b(praia|mar|oceano|água|agua|rio|lago)\b", descricao, re.IGNORECASE
+    ):
+        negativo += ", beach, ocean, sea, water, waves"
     # Primeira tentativa com qualidade; se o processo cair, tenta de
     # novo sozinho numa configuração leve antes de desistir.
     tentativas = [

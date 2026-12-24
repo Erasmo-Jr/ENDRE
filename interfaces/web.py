@@ -11,6 +11,7 @@ Rode com: python main_web.py  ->  http://127.0.0.1:8000
 
 import asyncio
 import json
+import mimetypes
 import threading
 from pathlib import Path
 
@@ -449,7 +450,8 @@ def create_app(engine=None, ouvido=None, conversas=None, boca=None):
             return FileResponse(
                 caminho,
                 filename=caminho.name,
-                media_type="application/octet-stream",
+                media_type=mimetypes.guess_type(caminho.name)[0]
+                or "application/octet-stream",
             )
         return FileResponse(caminho)
 
