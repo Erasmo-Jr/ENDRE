@@ -18,7 +18,7 @@ def main():
     icone = gerar(RAIZ / "endre.ico")
     comando = [
         sys.executable, "-m", "PyInstaller",
-        "--onefile", "--windowed", "--name", "ENDRE",
+        "--onedir", "--windowed", "--name", "ENDRE",
         "--icon", str(icone),
         "--collect-all", "webview",
         "--collect-all", "piper_tts",
@@ -41,7 +41,7 @@ def main():
         "main_app.py",
     ]
     subprocess.run(comando, cwd=RAIZ, check=True)
-    print("Pronto: dist/ENDRE.exe")
+    print("Pronto: dist/ENDRE/ENDRE.exe")
 
 
 if __name__ == "__main__":
