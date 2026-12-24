@@ -4,7 +4,7 @@ import uuid
 
 import ollama
 
-from . import busca, config, ferramentas, localizacao, memoria, permissoes
+from . import agentes, busca, config, ferramentas, localizacao, memoria, permissoes
 from .logger import log_interaction
 from .router import choose_model
 
@@ -57,6 +57,9 @@ class Engine:
         conhecimento = memoria.contexto()
         if conhecimento:
             sistema += "\n\n" + conhecimento
+        agente = agentes.agente_do_pedido(prompt)
+        if agente:
+            sistema += "\n\n" + agentes.contexto_do_agente(agente)
         self.history[0] = {"role": "system", "content": sistema}
         memoria.capturar_da_frase(prompt)
         conteudo = prompt
