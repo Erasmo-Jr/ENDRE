@@ -463,6 +463,11 @@ def create_app(engine=None, ouvido=None, conversas=None, boca=None):
         except FileNotFoundError:
             raise HTTPException(status_code=404, detail="Anexo não encontrado")
 
+    @app.post("/api/anexos/abrir-downloads")
+    def abrir_pasta_downloads():
+        """Abre a pasta Downloads no explorador de arquivos."""
+        return modulo_anexos.abrir_downloads()
+
     @app.get("/api/google/status")
     def google_status():
         return {"conectado": google_contas.conectado()}

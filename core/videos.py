@@ -21,7 +21,8 @@ import av
 import numpy as np
 import torch
 from diffusers import BitsAndBytesConfig as DiffusersBitsAndBytesConfig
-from diffusers import LTXPipeline, LTXVideoTransformer3DModel
+from diffusers import LTXImageToVideoPipeline, LTXPipeline, LTXVideoTransformer3DModel
+from PIL import Image, ImageOps
 from transformers import BitsAndBytesConfig as TransformersBitsAndBytesConfig
 from transformers import T5EncoderModel
 
@@ -44,7 +45,8 @@ transformer = LTXVideoTransformer3DModel.from_pretrained(
     sys.argv[3], subfolder="transformer",
     quantization_config=quant_transformer, torch_dtype=torch.bfloat16)
 print("ENDRE_ETAPA=montando pipeline", flush=True)
-pipe = LTXPipeline.from_pretrained(
+ClassePipe = LTXImageToVideoPipeline if len(sys.argv) > 10 and sys.argv[10] else LTXPipeline
+pipe = ClassePipe.from_pretrained(
     sys.argv[3], text_encoder=text_encoder, transformer=transformer,
     torch_dtype=torch.bfloat16)
 pipe.enable_model_cpu_offload()
@@ -54,7 +56,14 @@ if hasattr(pipe.vae, "enable_tiling"):
     pipe.vae.enable_tiling()
 pipe.set_progress_bar_config(disable=True)
 print("ENDRE_ETAPA=gerando quadros", flush=True)
+extras = {}
+if len(sys.argv) > 10 and sys.argv[10]:
+    base = Image.open(sys.argv[10]).convert("RGB")
+    extras["image"] = ImageOps.fit(
+        base, (int(sys.argv[4]), int(sys.argv[5])), method=Image.LANCZOS
+    )
 video = pipe(
+    **extras,
     prompt=sys.argv[1],
     negative_prompt=sys.argv[9],
     width=int(sys.argv[4]), height=int(sys.argv[5]),
@@ -231,6 +240,27 @@ def _registrar_log(resultados, prompt=""):
     except Exception:
         pass
 
+def _gerar_imagem_base(prompt):
+    """Gera a cena com o FLUX e devolve o caminho para animar.
+
+    O LTX só a partir de texto cortava o corpo e esquecia o detalhe
+    pedido. Com uma imagem boa de partida, ele só precisa animar.
+    Se o FLUX falhar, devolve None e o vídeo volta ao texto puro.
+    """
+    try:
+        from . import imagens
+
+        _liberar_modelos_ollama()
+        resultado = imagens.gerar_imagem(prompt, largura=768, altura=512)
+        achado = re.search(r"(imagem-\d+-\d+\.png)", resultado)
+        if not achado:
+            return None
+        caminho = RAIZ / "data" / "anexos" / achado.group(1)
+        return caminho if caminho.is_file() else None
+    except Exception:
+        return None
+
+
 def gerar_video(descricao: str) -> str:
     """Gera um vídeo curto a partir da descrição e guarda na biblioteca."""
     destino = RAIZ / "data" / "anexos"
@@ -267,6 +297,7 @@ def gerar_video(descricao: str) -> str:
         r"\b(praia|mar|oceano|água|agua|rio|lago)\b", descricao, re.IGNORECASE
     ):
         negativo += ", beach, ocean, sea, water, waves"
+    imagem_base = _gerar_imagem_base(prompt)
     # Primeira tentativa com qualidade; se o processo cair, tenta de
     # novo sozinho numa configuração leve antes de desistir.
     tentativas = [
@@ -282,6 +313,7 @@ def gerar_video(descricao: str) -> str:
                     sys.executable, "-c", _SCRIPT, prompt, str(caminho), MODELO,
                     str(largura), str(altura), str(quadros), str(passos),
                     str(guidance), negativo,
+                    str(imagem_base) if imagem_base else "",
                 ],
                 capture_output=True, text=True, encoding="utf-8",
                 errors="replace", timeout=1800, env=ambiente,
@@ -290,10 +322,10 @@ def gerar_video(descricao: str) -> str:
             return "A geração demorou demais e eu parei. Tenta de novo."
         resultados.append(resultado)
         if resultado.returncode == 0 and caminho.exists():
-            _registrar_log(resultados, prompt)
+            _registrar_log(resultados, prompt + (f"\nimagem_base={imagem_base}" if imagem_base else ""))
             break
     else:
-        _registrar_log(resultados, prompt)
+        _registrar_log(resultados, prompt + (f"\nimagem_base={imagem_base}" if imagem_base else ""))
         motivo = _resumo_erro(resultados[-1])
         return (
             f"Não consegui gerar o vídeo nem na tentativa leve: {motivo} "

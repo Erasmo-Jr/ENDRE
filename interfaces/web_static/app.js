@@ -217,11 +217,22 @@ function preencherVideo(elemento, url) {
       salvar.textContent = "Não consegui salvar, tenta de novo";
     }
   });
+  const abrirPasta = document.createElement("button");
+  abrirPasta.className = "recusar";
+  abrirPasta.textContent = "Abrir pasta Downloads";
+  abrirPasta.addEventListener("click", async () => {
+    abrirPasta.disabled = true;
+    try {
+      await fetch("/api/anexos/abrir-downloads", { method: "POST" });
+    } finally {
+      abrirPasta.disabled = false;
+    }
+  });
   const novaAba = document.createElement("button");
   novaAba.className = "recusar";
   novaAba.textContent = "Abrir em nova aba";
   novaAba.addEventListener("click", () => window.open(url, "_blank"));
-  barra.append(salvar, novaAba);
+  barra.append(salvar, abrirPasta, novaAba);
   elemento.append(video, barra);
 }
 function preencherTexto(elemento, texto) {

@@ -7,9 +7,12 @@ pypdf quando disponível.
 """
 
 import base64
+import os
 import io
 import re
 import shutil
+import subprocess
+import sys
 import zipfile
 from datetime import datetime
 from pathlib import Path
@@ -86,3 +89,16 @@ def salvar_em_downloads(nome):
         contador += 1
     shutil.copy2(origem, destino)
     return {"nome": destino.name, "caminho": str(destino)}
+
+
+def abrir_downloads():
+    """Abre a pasta Downloads no explorador de arquivos."""
+    downloads = Path.home() / "Downloads"
+    downloads.mkdir(parents=True, exist_ok=True)
+    if sys.platform == "win32":
+        os.startfile(downloads)  # noqa: S606 - pasta conhecida do usuário
+    elif sys.platform == "darwin":
+        subprocess.Popen(["open", str(downloads)])
+    else:
+        subprocess.Popen(["xdg-open", str(downloads)])
+    return {"caminho": str(downloads)}

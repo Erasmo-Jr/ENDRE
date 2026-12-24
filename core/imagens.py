@@ -32,7 +32,9 @@ pipe = AutoPipelineForText2Image.from_pretrained(
 pipe.enable_model_cpu_offload()
 pipe.set_progress_bar_config(disable=True)
 imagem = pipe(
-    sys.argv[1], width=1024, height=1024,
+    sys.argv[1],
+    width=int(sys.argv[4]) if len(sys.argv) > 4 else 1024,
+    height=int(sys.argv[5]) if len(sys.argv) > 5 else 1024,
     num_inference_steps=4, guidance_scale=0.0,
     max_sequence_length=256,
 ).images[0]
@@ -90,7 +92,7 @@ def _registrar_log(resultado):
         pass
 
 
-def gerar_imagem(descricao: str) -> str:
+def gerar_imagem(descricao: str, largura=1024, altura=1024) -> str:
     """Gera uma imagem a partir da descrição e guarda na biblioteca."""
     destino = RAIZ / "data" / "anexos"
     destino.mkdir(parents=True, exist_ok=True)
@@ -104,7 +106,7 @@ def gerar_imagem(descricao: str) -> str:
     ambiente["PYTHONWARNINGS"] = "ignore"
     try:
         resultado = subprocess.run(
-            [sys.executable, "-c", _SCRIPT, descricao, str(caminho), MODELO],
+            [sys.executable, "-c", _SCRIPT, descricao, str(caminho), MODELO, str(largura), str(altura)],
             capture_output=True, text=True, encoding="utf-8",
             errors="replace", timeout=900, env=ambiente,
         )
