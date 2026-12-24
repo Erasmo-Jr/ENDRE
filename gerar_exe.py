@@ -22,6 +22,7 @@ def main():
         "--icon", str(icone),
         "--collect-all", "webview",
         "--collect-all", "piper_tts",
+        "--collect-all", "kokoro",  # voz natural (modelo baixa no 1o uso)
         "--collect-all", "sounddevice",
         "--collect-all", "av",  # decodifica o áudio do celular (m4a) para o Whisper
         "--collect-all", "faster_whisper",
