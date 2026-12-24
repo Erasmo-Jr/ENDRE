@@ -40,7 +40,7 @@ flowchart LR
 - **Internet:** o prompt do sistema leva a data de hoje e a cidade atual (aproximada pelo IP, com cache de um dia), então ele não acha que está em 2023. Perguntas atuais (clima, preço, notícias, lançamentos) disparam uma busca no DuckDuckGo — Brave como plano B — e a resposta cita as fontes. A busca usa o contexto da conversa: "contagem MG" depois de "como está o clima?" também busca.
 - **Ferramentas:** o modelo pode agir no PC por ferramentas (`core/ferramentas.py`). Leitura é livre: listar pastas, ler arquivos, `git status`/`git log` de qualquer projeto meu e os repositórios públicos da minha conta no GitHub. Escrita — escrever arquivo em qualquer projeto meu, commit, push, abrir programa/site, enviar e-mail, criar evento, controlar o PC (volume, mídia, bloquear), abrir/criar pastas e mover/renomear arquivos — só executa depois da minha confirmação num cartão na tela (ou com permissão permanente que eu concedo e posso revogar nas configurações), e tudo fica registrado em `logs/acoes.log`. Arquivos de credencial são recusados até em leitura. Como o modelo local às vezes *narra* a ação em vez de chamar a ferramenta, o Engine insiste e, se precisar, monta as ações pedindo os argumentos em JSON — pedido com várias ações (criar + commit + push) gera todos os cartões.
 - **Memória:** conhecimento salvo sobre mim (`core/memoria.py`, em `data/memoria.json`, fora do Git): instruções permanentes e fatos que ele guarda quando digo "lembra que...", valendo em todas as conversas. Dá para ver, excluir e exportar nas configurações.
-- **Agentes especialistas:** quatro agentes dividem o trabalho — Candidaturas, Programação, E-mail e Agenda, PC e Arquivos (`core/agentes.py`). O ENDRE principal conversa e distribui; cada agente só conhece as ferramentas da área dele e erra menos. Chat de projeto fica fixo no agente de Programação e no modelo pesado.
+- **Agentes especialistas:** seis agentes dividem o trabalho — Candidaturas, Programação, E-mail e Agenda, PC e Arquivos, Imagens e Vídeos (`core/agentes.py`). O ENDRE principal conversa e distribui; cada agente só conhece as ferramentas da área dele e erra menos. Chat de projeto fica fixo no agente de Programação e no modelo pesado.
 - **Autoeficiência:** o ENDRE foi feito para não depender de ninguém. Código Python quebrado não entra no projeto (validação de sintaxe antes de escrever); se vier quebrado, ele reescreve corrigido e tenta de novo sozinho. Escreveu um `.py`, já roda o autoteste (`testar_codigo`: compila e importa sem executar o programa) e manda o relatório "Revisado" com o cartão de commit local — e, depois do commit, o cartão de push. Falhas ficam guardadas (`data/erros.json`, fora do Git) e entram no prompt como "não repita". No chat de projeto, perguntar os arquivos lista direto da ferramenta, sem enrolar.
 - **Palavra de ativação: escuta local opcional (`core/ativacao.py`): chamar "ENDRE, ..." por voz executa o pedido e a resposta vem falada, sem clicar em nada.
 
@@ -80,18 +80,20 @@ flowchart LR
 - [x] Balões de sugestão após cada resposta: próximos passos clicáveis gerados pelo modelo leve
 - [x] Título da conversa pelo assunto (ex.: "Dúvidas sobre API"), gerado pelo modelo leve
 - [x] Interface minimalista: caixa só com "Mensagem", modelos só nas configurações
-- [x] **Ferramentas** na lateral: **Candidaturas** e **Programação**
+- [x] **Ferramentas** na lateral: **Candidaturas**, **Programação**, **Imagens** e **Vídeos**
 - [x] Candidaturas: escolhas salvas (tipo de vaga, modalidade, cidade — remoto vale de qualquer lugar), busca no LinkedIn público só com candidatura simplificada, lista direta da ferramenta (sem o modelo reescrever nem inventar vaga) e preparar candidatura (monta o texto e abre a vaga; o clique final é meu)
 - [x] Programação: projetos vizinhos com selo ⎇ GitHub, chat exclusivo por projeto (já entra sabendo os arquivos e o README), Novo chat do projeto, criar projeto e **importar repositório do GitHub** (clona ao lado do ENDRE e abre o chat)
-- [x] Biblioteca completa: miniaturas, abrir imagem dentro do app com zoom, abrir em nova aba, abrir local do arquivo, usar no chat e apagar
+- [x] Biblioteca completa em grade de cartões: miniaturas, abrir imagem dentro do app com zoom, abrir em nova aba, abrir local do arquivo, usar no chat e apagar
 - [x] Menu do aplicativo (Arquivo, Editar, Visualizar, Ir, Configurações, Ajuda) flutuando sobre a tela, igual ao Claude
 - [x] Copiar de verdade: selecionar texto, botão Copiar, botão direito com reações/Responder/Copiar/Compartilhar e barra de seleção com Responder/Ler em voz alta
 - [x] Voz natural com Kokoro (`pm_alex`), Piper de reserva, sem avisos no console
-- [x] Quatro agentes especialistas: Candidaturas, Programação, E-mail e Agenda, PC e Arquivos
+- [x] Seis agentes especialistas: Candidaturas, Programação, E-mail e Agenda, PC e Arquivos, Imagens e Vídeos
 - [x] Chat longo compacta sozinho: resumo automático do antigo + mensagens recentes, sem perder o contexto do projeto
 - [x] Autoeficiência programando: sintaxe validada antes de escrever, autocorreção, autoteste depois de escrever, relatório "Revisado", cartão de commit local e cartão de push — ciclo completo testado no `cadastro-fullstack` (`util.py` e `start.bat` escritos, testados, commitados e publicados por ele)
 - [x] Memória de erros: ele aprende com as próprias falhas e não repete
 - [x] Print anexado chega de verdade ao modelo de visão (antes o frontend mostrava a miniatura mas não enviava o anexo)
+- [x] **Agente de Imagens** no chat normal: FLUX.1 schnell local na GPU (transformer em 4 bits para caber na placa junto com os modelos de conversa, processo separado para nunca derrubar o ENDRE), imagem aparece na conversa, clique amplia com zoom/salvar/compartilhar e fica salva na biblioteca
+- [x] **Agente de Vídeos** no chat normal: LTX-Video local gerando clipe curto que toca direto na conversa e fica salvo na biblioteca
 
 ## Resultados medidos
 
@@ -166,7 +168,7 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-Isso instala tudo de uma vez: FastAPI e uvicorn (interface), pywebview (janela do aplicativo), faster-whisper (transcrição de voz), Kokoro e Piper (voz falada), pypdf (leitura de PDF anexado) e, no Windows, as bibliotecas CUDA para transcrever na GPU.
+Isso instala tudo de uma vez: FastAPI e uvicorn (interface), pywebview (janela do aplicativo), faster-whisper (transcrição de voz), Kokoro e Piper (voz falada), pypdf (leitura de PDF anexado), diffusers/transformers (agentes de imagens e vídeos) e, no Windows, as bibliotecas CUDA para transcrever na GPU. Para imagens e vídeos na GPU, o torch precisa ser a versão CUDA: `pip install torch --index-url https://download.pytorch.org/whl/cu128` (force a troca com `--force-reinstall` se já tiver a versão CPU).
 
 > Se o PowerShell bloquear o `Activate.ps1` ("a execução de scripts foi desabilitada"), rode uma vez `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, confirme com `S` e tente ativar de novo. Nas próximas vezes, basta ativar o ambiente antes de rodar: `.\.venv\Scripts\Activate.ps1`.
 
@@ -178,7 +180,7 @@ ollama pull qwen2.5:14b    # modelo pesado, sob demanda (~9 GB)
 ollama pull qwen2.5vl:7b   # modelo de visão, para prints e imagens (~6 GB)
 ```
 
-A voz falada natural (Kokoro, ~300 MB, baixada uma vez e depois usada offline; Piper `pt_BR-faber-medium`, ~63 MB, de reserva) e o modelo de transcrição (Whisper `small`) baixam sozinhos no primeiro uso.
+A voz falada natural (Kokoro, ~300 MB, baixada uma vez e depois usada offline; Piper `pt_BR-faber-medium`, ~63 MB, de reserva), o modelo de transcrição (Whisper `small`), o FLUX.1 schnell das imagens (~12 GB) e o LTX-Video dos vídeos baixam sozinhos no primeiro uso.
 
 ### 5. Rodar — escolha a interface
 
