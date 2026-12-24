@@ -207,9 +207,18 @@ def create_app(engine=None, ouvido=None, conversas=None, boca=None):
     def repositorios_github():
         from core import github_conta
         from core.caminhos import RAIZ
-        repos = github_conta._get(
-            f"/users/{github_conta.USUARIO}/repos?per_page=100&sort=updated"
-        )
+        import json
+        cache = RAIZ / "data" / "github_repos.json"
+        try:
+            repos = github_conta._get(
+                f"/users/{github_conta.USUARIO}/repos?per_page=100&sort=updated"
+            )
+            cache.parent.mkdir(parents=True, exist_ok=True)
+            cache.write_text(json.dumps(repos), encoding="utf-8")
+        except Exception:
+            # GitHub limitou (60/hora sem login): usa a última lista
+            # guardada, sem despejar erro no console.
+            repos = json.loads(cache.read_text(encoding="utf-8")) if cache.exists() else []
         locais = {p.name.lower() for p in RAIZ.parent.iterdir() if p.is_dir()}
         return {"repositorios": [
             {"nome": r["name"], "descricao": r.get("description") or "",
