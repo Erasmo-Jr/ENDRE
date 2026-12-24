@@ -16,6 +16,10 @@ _pipeline = None
 def _pegar_pipeline():
     global _pipeline
     if _pipeline is None:
+        # O Kokoro ligou o modo offline do Hugging Face; para baixar o
+        # modelo de imagem, precisa estar online nesta primeira vez.
+        import os
+        os.environ.pop("HF_HUB_OFFLINE", None)
         import torch
         from diffusers import AutoPipelineForText2Image
 
