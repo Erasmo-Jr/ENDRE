@@ -273,12 +273,13 @@ def gerar_video(descricao: str) -> str:
     ambiente["TQDM_DISABLE"] = "1"
     ambiente["TRANSFORMERS_NO_TQDM"] = "1"
     ambiente["PYTHONWARNINGS"] = "ignore"
-    prompt = _preparar_prompt(descricao)
-    # Sujeito longe some na cena e o detalhe pedido fica invisível.
-    prompt += (
-        ", medium-wide full-body side view, subject centered and occupying "
-        "most of the frame, head, tail, entire body and all feet visible, "
-        "nothing cropped"
+    # Enquadramento primeiro: no fim de prompt longo ele se perde e a
+    # imagem base nasce cortada, só com a traseira e as patas.
+    prompt = (
+        "Wide shot, full body side view with generous margins around the "
+        "subject, the entire subject fits inside the frame, head, tail, "
+        "whole body and all feet visible, nothing cropped, not a "
+        "close-up. " + _preparar_prompt(descricao)
     )
     negativo = (
         "worst quality, low quality, blurry, jittery, distorted anatomy, "
