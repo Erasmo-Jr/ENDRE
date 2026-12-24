@@ -316,6 +316,7 @@ def create_app(engine=None, ouvido=None, conversas=None, boca=None):
                 motor.history = [{"role": "system", "content": config.SYSTEM_PROMPT}]
                 # Chat de projeto: agente de programação fixo, modelo pesado.
                 motor.agente_fixo = "programacao" if conversa.get("projeto") else None
+                motor.projeto_atual = conversa.get("projeto")
                 if conversa.get("projeto"):
                     from core.caminhos import RAIZ
 

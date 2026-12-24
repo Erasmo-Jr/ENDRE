@@ -15,6 +15,7 @@ class Engine:
         self.last_stats = {}
         self.acoes_pendentes = []  # escrita aguardando confirmação do Erasmo
         self.agente_fixo = None  # chat de projeto: sempre o agente de programação
+        self.projeto_atual = None  # nome do projeto deste chat
 
     def warm_up(self):
         """Carrega o modelo leve na VRAM antes da primeira pergunta."""
@@ -97,6 +98,16 @@ class Engine:
         # Pedido que mexe no PC/Git: o modelo pode chamar ferramentas
         # (só leitura por enquanto) e recebe o resultado como contexto.
         usadas = []
+        if (
+            self.projeto_atual
+            and any(p in prompt.lower() for p in ("quais arquivos", "que arquivos", "lista os arquivos", "arquivos tem", "arquivos deste projeto", "arquivos do projeto"))
+        ):
+            resultado = ferramentas.executar("listar_pasta", {"caminho": self.projeto_atual})
+            usadas.append("listar_pasta")
+            mensagens = mensagens[:-1] + [
+                {"role": "system", "content": "Resultado real da ferramenta listar_pasta:\n" + resultado + "\nResponda listando esses arquivos, sem inventar."},
+                mensagens[-1],
+            ]
         if not tem_imagem and config.FERRAMENTAS_ATIVAS and ferramentas.parece_precisar_ferramenta(prompt):
             mensagens = mensagens[:-1] + [
                 {
