@@ -298,17 +298,45 @@ class Engine:
             return None
 
     def _trim_history(self):
-        """Mantém o prompt do sistema e só as mensagens mais recentes."""
+        """Compacta o histórico: resumo do antigo + mensagens recentes.
+
+        Chat longo não pode pesar nem estourar o contexto: o que passou
+        vira um resumo curto feito pelo modelo leve, e só as últimas
+        mensagens vão inteiras para o modelo.
+        """
         system = self.history[0]
-        rest = self.history[1:]
-        while len(rest) > config.MAX_HISTORY_MESSAGES:
-            rest = rest[2:]
+        rest = [m for m in self.history[1:] if m.get("role") != "system"]
         # Mensagem gigante (código colado) não pode estourar o contexto.
         for mensagem in rest:
             conteudo = mensagem.get("content") or ""
             if len(conteudo) > 4000:
                 mensagem["content"] = conteudo[:4000] + "\n[...trecho cortado...]"
-        self.history = [system] + rest
+        if len(rest) <= config.MAX_HISTORY_MESSAGES:
+            self.history = [system] + rest
+            return
+        antigas, recentes = rest[:-6], rest[-6:]
+        texto_antigo = "\n".join(
+            f"{m['role']}: {(m.get('content') or '')[:600]}" for m in antigas
+        )
+        try:
+            resposta = ollama.chat(
+                model=config.LIGHT_MODEL,
+                messages=[
+                    {"role": "system", "content": "Resuma esta conversa em até 8 linhas, em português, guardando decisões, arquivos e pendências. Só o resumo."},
+                    {"role": "user", "content": texto_antigo[:8000]},
+                ],
+                keep_alive=config.LIGHT_KEEP_ALIVE,
+                options={"num_ctx": config.NUM_CTX, "temperature": 0.2, "num_predict": 300},
+            )
+            resumo = resposta["message"]["content"].strip()
+        except Exception:
+            resumo = ""
+        if resumo:
+            recentes = [{
+                "role": "system",
+                "content": "Resumo do que já foi conversado antes nesta conversa:\n" + resumo,
+            }] + recentes
+        self.history = [system] + recentes
 
     def _track(self, prompt, model, route, stream, start, fontes=0, busca_s=0.0, usadas=()):
         reply = ""
