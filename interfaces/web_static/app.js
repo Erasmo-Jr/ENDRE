@@ -1651,3 +1651,27 @@ if (botaoWindows) {
     if (!lista.hidden && !lista.contains(evento.target) && evento.target !== botao) fechar();
   });
 })();
+
+// Botão direito com texto selecionado: menu Copiar (o pywebview não mostra o do navegador)
+document.addEventListener("contextmenu", (evento) => {
+  const selecao = window.getSelection().toString();
+  if (!selecao) return;
+  evento.preventDefault();
+  document.getElementById("menu-copiar")?.remove();
+  const menu = document.createElement("div");
+  menu.id = "menu-copiar";
+  menu.style.cssText = `position:fixed;left:${evento.clientX}px;top:${evento.clientY}px;z-index:90;background:#22262e;border:1px solid #3a414d;border-radius:10px;padding:4px;box-shadow:0 12px 32px rgba(0,0,0,.5)`;
+  const botao = document.createElement("button");
+  botao.type = "button";
+  botao.textContent = "Copiar";
+  botao.style.cssText = "background:none;border:none;color:#e9ebee;padding:7px 16px;border-radius:7px;cursor:pointer;font:inherit";
+  botao.addEventListener("mouseenter", () => { botao.style.background = "#2c323c"; });
+  botao.addEventListener("mouseleave", () => { botao.style.background = "none"; });
+  botao.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(selecao); } catch (e) {}
+    menu.remove();
+  });
+  menu.appendChild(botao);
+  document.body.appendChild(menu);
+  setTimeout(() => document.addEventListener("click", () => menu.remove(), { once: true }), 0);
+});
