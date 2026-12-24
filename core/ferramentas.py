@@ -10,11 +10,12 @@ credencial (.env, chaves, senhas) são recusados mesmo em leitura.
 """
 
 import json
+import re
 import subprocess
 from datetime import datetime
 from pathlib import Path
 
-from . import acesso, github_conta, imagens, plugins, vagas
+from . import acesso, github_conta, imagens, plugins, vagas, videos
 
 from . import google_contas
 
@@ -278,6 +279,14 @@ DEFINICOES = [
         "function": {
             "name": "gerar_imagem",
             "description": "Cria uma imagem localmente na GPU do Erasmo a partir da descricao e salva na biblioteca. Use quando ele pedir imagem, desenho ou foto.",
+            "parameters": {"type": "object", "properties": {"descricao": {"type": "string"}}, "required": ["descricao"]},
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "gerar_video",
+            "description": "Cria um vídeo curto localmente na GPU do Erasmo a partir da descricao e salva na biblioteca. Use quando ele pedir vídeo, clipe ou animação.",
             "parameters": {"type": "object", "properties": {"descricao": {"type": "string"}}, "required": ["descricao"]},
         },
     },
@@ -737,7 +746,7 @@ _PISTAS = (
     "lista os", "listar", "lê o", "le o", "ler o", "abre o arquivo",
     "o que tem na", "status do", "cria", "escreve", "salva", "edita",
     "push", "github", "manda pro", "anota", "e-mail", "email", "gmail",
-    "agenda", "compromisso", "evento", "reunião", "abre", "abra", "abrir", "programa", "site", "youtube", "reuniao", "analise", "analisa", "analisar", "repositório", "repositorio", "cadastro", "cpu", "ram", "gpu", "vaga", "vagas", "candidatura", "currículo", "curriculo", "emprego", "memória ram", "placa de vídeo", "temperatura", "disco", "imagem", "desenha", "desenhar",
+    "agenda", "compromisso", "evento", "reunião", "abre", "abra", "abrir", "programa", "site", "youtube", "reuniao", "analise", "analisa", "analisar", "repositório", "repositorio", "cadastro", "cpu", "ram", "gpu", "vaga", "vagas", "candidatura", "currículo", "curriculo", "emprego", "memória ram", "placa de vídeo", "temperatura", "disco", "imagem", "desenha", "desenhar", "vídeo", "video", "clipe", "animação", "animacao",
 )
 
 
@@ -827,7 +836,14 @@ def acoes_esperadas(texto):
         acoes.append("git_push")
     if any(v in limpo for v in ("vaga", "vagas", "candidatura", "emprego")):
         acoes.append("buscar_vagas")
-    if any(v in limpo for v in ("imagem", "desenha", "desenhar")) and any(
+    if re.search(
+        r"\b(?:cria|criar|gera|gerar|faz|fazer|quero)\s+(?:um|uma|o|a)\s+"
+        r"(?:vídeo|video|clipe|animação|animacao)\s+de\b"
+        r"|\banima(?:r)?\s+(?:essa|esta|a)\s+imagem\b",
+        limpo,
+    ):
+        acoes.append("gerar_video")
+    elif any(v in limpo for v in ("imagem", "desenha", "desenhar")) and any(
         v in limpo for v in ("cria", "gera", "desenha", "faz", "quero")
     ):
         acoes.append("gerar_imagem")

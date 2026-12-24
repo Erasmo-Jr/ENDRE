@@ -1442,6 +1442,11 @@ document.getElementById("menu-programacao").addEventListener("click", async () =
     lista.textContent = "Não consegui listar os repositórios agora.";
   }
 });
+document.getElementById("menu-videos").addEventListener("click", () => {
+  novaConversa();
+  entradaEl.value = "Cria um vídeo de ";
+  entradaEl.focus();
+});
 document.getElementById("menu-imagens").addEventListener("click", async () => {
   novaConversa();
   entradaEl.value = "Cria uma imagem de ";
