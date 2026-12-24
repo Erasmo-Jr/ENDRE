@@ -265,7 +265,8 @@ def create_app(engine=None, ouvido=None, conversas=None, boca=None):
                 # Recarrega o histórico desta conversa no Engine, para ele
                 # lembrar do que já foi falado aqui (e só aqui).
                 motor.history = [{"role": "system", "content": config.SYSTEM_PROMPT}]
-                # Chat de projeto: o ENDRE já entra sabendo qual é o projeto.
+                # Chat de projeto: agente de programação fixo, modelo pesado.
+                motor.agente_fixo = "programacao" if conversa.get("projeto") else None
                 if conversa.get("projeto"):
                     from core.caminhos import RAIZ
 

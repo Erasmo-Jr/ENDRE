@@ -14,6 +14,7 @@ class Engine:
         self.history = [{"role": "system", "content": config.prompt_sistema(localizacao.obter_cidade())}]
         self.last_stats = {}
         self.acoes_pendentes = []  # escrita aguardando confirmação do Erasmo
+        self.agente_fixo = None  # chat de projeto: sempre o agente de programação
 
     def warm_up(self):
         """Carrega o modelo leve na VRAM antes da primeira pergunta."""
@@ -42,6 +43,9 @@ class Engine:
         )
         if tem_imagem:
             model, route = config.MODELO_VISAO, {"rota": "visao"}
+        elif self.agente_fixo:
+            # Chat de projeto já é programação: modelo mais inteligente, sempre.
+            model, route = config.HEAVY_MODEL, {"rota": "agente-fixo"}
         elif ferramentas.intencao_de_escrita(prompt):
             model, route = config.HEAVY_MODEL, {"rota": "acao"}
         else:
@@ -57,7 +61,7 @@ class Engine:
         conhecimento = memoria.contexto()
         if conhecimento:
             sistema += "\n\n" + conhecimento
-        agente = agentes.agente_do_pedido(prompt)
+        agente = self.agente_fixo or agentes.agente_do_pedido(prompt)
         if agente:
             sistema += "\n\n" + agentes.contexto_do_agente(agente)
         self.history[0] = {"role": "system", "content": sistema}
