@@ -1,8 +1,12 @@
 """Agente de Vídeos: LTX-Video local na GPU, processo separado."""
 
+import json
 import os
+import re
 import subprocess
 import sys
+import time
+import urllib.request
 from datetime import datetime
 
 from .caminhos import RAIZ
@@ -15,9 +19,36 @@ os.environ.pop("HF_HUB_OFFLINE", None)
 import av
 import numpy as np
 import torch
-from diffusers import LTXPipeline
-pipe = LTXPipeline.from_pretrained(sys.argv[3], torch_dtype=torch.bfloat16)
+from diffusers import BitsAndBytesConfig as DiffusersBitsAndBytesConfig
+from diffusers import LTXPipeline, LTXVideoTransformer3DModel
+from transformers import BitsAndBytesConfig as TransformersBitsAndBytesConfig
+from transformers import T5EncoderModel
+
+# O LTX inteiro não cabe junto dos modelos de conversa: o codificador
+# de texto T5-XXL sozinho tem 4,7B de parâmetros. Em 4 bits, ele e o
+# transformer ficam leves o bastante para a RTX 5080 de 16 GB.
+quant_texto = TransformersBitsAndBytesConfig(
+    load_in_4bit=True, bnb_4bit_quant_type="nf4",
+    bnb_4bit_compute_dtype=torch.bfloat16)
+text_encoder = T5EncoderModel.from_pretrained(
+    sys.argv[3], subfolder="text_encoder",
+    quantization_config=quant_texto, torch_dtype=torch.bfloat16,
+    low_cpu_mem_usage=True)
+quant_transformer = DiffusersBitsAndBytesConfig(
+    load_in_4bit=True, bnb_4bit_quant_type="nf4",
+    bnb_4bit_compute_dtype=torch.bfloat16)
+transformer = LTXVideoTransformer3DModel.from_pretrained(
+    sys.argv[3], subfolder="transformer",
+    quantization_config=quant_transformer, torch_dtype=torch.bfloat16)
+pipe = LTXPipeline.from_pretrained(
+    sys.argv[3], text_encoder=text_encoder, transformer=transformer,
+    torch_dtype=torch.bfloat16)
 pipe.enable_model_cpu_offload()
+if hasattr(pipe.vae, "enable_slicing"):
+    pipe.vae.enable_slicing()
+if hasattr(pipe.vae, "enable_tiling"):
+    pipe.vae.enable_tiling()
+pipe.set_progress_bar_config(disable=True)
 video = pipe(
     prompt=sys.argv[1],
     negative_prompt="worst quality, inconsistent motion, blurry, jittery, distorted",
@@ -42,6 +73,71 @@ with av.open(sys.argv[2], mode="w") as container:
 """
 
 
+def _liberar_modelos_ollama():
+    """Descarrega os modelos de conversa para o vídeo ter VRAM.
+
+    Eles voltam sozinhos na próxima conversa; só a primeira resposta
+    depois do vídeo pode demorar um pouco mais para recarregar.
+    """
+    try:
+        with urllib.request.urlopen(
+            "http://127.0.0.1:11434/api/ps", timeout=3
+        ) as resposta:
+            dados = json.loads(resposta.read().decode("utf-8"))
+        modelos = [
+            modelo.get("name") or modelo.get("model")
+            for modelo in dados.get("models", [])
+        ]
+        for modelo in [m for m in modelos if m]:
+            pedido = urllib.request.Request(
+                "http://127.0.0.1:11434/api/generate",
+                data=json.dumps({"model": modelo, "keep_alive": 0}).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with urllib.request.urlopen(pedido, timeout=10) as resposta:
+                resposta.read()
+        if modelos:
+            time.sleep(2)
+    except Exception:
+        pass
+
+
+def _resumo_erro(resultado):
+    """Pega o erro de verdade, não a última barrinha de progresso."""
+    texto = "\n".join(
+        parte for parte in (resultado.stderr or "", resultado.stdout or "") if parte
+    )
+    linhas = [linha.strip() for linha in re.split(r"[\r\n]+", texto) if linha.strip()]
+    uteis = [
+        linha for linha in linhas
+        if not re.search(
+            r"Loading pipeline components|Downloading|Fetching|%\||it/s|s/it",
+            linha,
+        )
+    ]
+    erros = [
+        linha for linha in uteis
+        if re.search(r"(Error|Exception|Traceback|CUDA|memory|Memory)", linha)
+    ]
+    if erros:
+        return erros[-1]
+    return uteis[-1] if uteis else "erro desconhecido"
+
+
+def _registrar_log(resultado):
+    try:
+        pasta = RAIZ / "logs"
+        pasta.mkdir(parents=True, exist_ok=True)
+        (pasta / "video-ultimo.log").write_text(
+            f"codigo={resultado.returncode}\n\n[stdout]\n{resultado.stdout or ''}\n"
+            f"\n[stderr]\n{resultado.stderr or ''}\n",
+            encoding="utf-8",
+        )
+    except Exception:
+        pass
+
+
 def gerar_video(descricao: str) -> str:
     """Gera um vídeo curto a partir da descrição e guarda na biblioteca."""
     destino = RAIZ / "data" / "anexos"
@@ -50,6 +146,10 @@ def gerar_video(descricao: str) -> str:
     caminho = destino / nome
     ambiente = dict(os.environ)
     ambiente.pop("HF_HUB_OFFLINE", None)
+    ambiente["HF_HUB_DISABLE_PROGRESS_BARS"] = "1"
+    ambiente["TQDM_DISABLE"] = "1"
+    ambiente["TRANSFORMERS_NO_TQDM"] = "1"
+    _liberar_modelos_ollama()
     try:
         resultado = subprocess.run(
             [sys.executable, "-c", _SCRIPT, descricao, str(caminho), MODELO],
@@ -58,8 +158,11 @@ def gerar_video(descricao: str) -> str:
         )
     except subprocess.TimeoutExpired:
         return "A geração demorou demais e eu parei. Tenta de novo."
+    _registrar_log(resultado)
     if resultado.returncode != 0 or not caminho.exists():
-        detalhe = (resultado.stderr or "").strip().splitlines()
-        motivo = detalhe[-1] if detalhe else "erro desconhecido"
-        return f"Não consegui gerar o vídeo: {motivo}"
+        motivo = _resumo_erro(resultado)
+        return (
+            f"Não consegui gerar o vídeo: {motivo} "
+            "(detalhes em logs/video-ultimo.log)"
+        )
     return f"Vídeo gerado e salvo na biblioteca: {nome} Veja em Sua biblioteca."

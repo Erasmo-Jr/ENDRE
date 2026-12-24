@@ -5,6 +5,7 @@ cai é o processo dele, nunca o ENDRE.
 """
 
 import os
+import re
 import subprocess
 import sys
 from datetime import datetime
@@ -28,6 +29,7 @@ transformer = FluxTransformer2DModel.from_pretrained(
 pipe = AutoPipelineForText2Image.from_pretrained(
     sys.argv[3], transformer=transformer, torch_dtype=torch.bfloat16)
 pipe.enable_model_cpu_offload()
+pipe.set_progress_bar_config(disable=True)
 imagem = pipe(
     sys.argv[1], width=1024, height=1024,
     num_inference_steps=4, guidance_scale=0.0,
@@ -35,6 +37,41 @@ imagem = pipe(
 ).images[0]
 imagem.save(sys.argv[2])
 """
+
+
+def _resumo_erro(resultado):
+    """Pega o erro de verdade, não a última barrinha de progresso."""
+    texto = "\n".join(
+        parte for parte in (resultado.stderr or "", resultado.stdout or "") if parte
+    )
+    linhas = [linha.strip() for linha in re.split(r"[\r\n]+", texto) if linha.strip()]
+    uteis = [
+        linha for linha in linhas
+        if not re.search(
+            r"Loading pipeline components|Downloading|Fetching|%\||it/s|s/it",
+            linha,
+        )
+    ]
+    erros = [
+        linha for linha in uteis
+        if re.search(r"(Error|Exception|Traceback|CUDA|memory|Memory)", linha)
+    ]
+    if erros:
+        return erros[-1]
+    return uteis[-1] if uteis else "erro desconhecido"
+
+
+def _registrar_log(resultado):
+    try:
+        pasta = RAIZ / "logs"
+        pasta.mkdir(parents=True, exist_ok=True)
+        (pasta / "imagem-ultima.log").write_text(
+            f"codigo={resultado.returncode}\n\n[stdout]\n{resultado.stdout or ''}\n"
+            f"\n[stderr]\n{resultado.stderr or ''}\n",
+            encoding="utf-8",
+        )
+    except Exception:
+        pass
 
 
 def gerar_imagem(descricao: str) -> str:
@@ -45,6 +82,9 @@ def gerar_imagem(descricao: str) -> str:
     caminho = destino / nome
     ambiente = dict(os.environ)
     ambiente.pop("HF_HUB_OFFLINE", None)
+    ambiente["HF_HUB_DISABLE_PROGRESS_BARS"] = "1"
+    ambiente["TQDM_DISABLE"] = "1"
+    ambiente["TRANSFORMERS_NO_TQDM"] = "1"
     try:
         resultado = subprocess.run(
             [sys.executable, "-c", _SCRIPT, descricao, str(caminho), MODELO],
@@ -53,8 +93,11 @@ def gerar_imagem(descricao: str) -> str:
         )
     except subprocess.TimeoutExpired:
         return "A geração demorou demais e eu parei. Tenta de novo."
+    _registrar_log(resultado)
     if resultado.returncode != 0 or not caminho.exists():
-        detalhe = (resultado.stderr or "").strip().splitlines()
-        motivo = detalhe[-1] if detalhe else "erro desconhecido"
-        return f"Não consegui gerar a imagem: {motivo}"
+        motivo = _resumo_erro(resultado)
+        return (
+            f"Não consegui gerar a imagem: {motivo} "
+            "(detalhes em logs/imagem-ultima.log)"
+        )
     return f"Imagem gerada e salva na biblioteca: {nome} Veja em Sua biblioteca."
