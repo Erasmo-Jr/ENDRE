@@ -34,7 +34,7 @@ print("ENDRE_ETAPA=transformer", flush=True)
 transformer = FluxTransformer2DModel.from_single_file(
     "https://huggingface.co/city96/FLUX.1-schnell-gguf/blob/main/flux1-schnell-Q5_1.gguf",
     quantization_config=GGUFQuantizationConfig(compute_dtype=torch.bfloat16),
-    torch_dtype=torch.bfloat16)
+    torch_dtype=torch.bfloat16, config=sys.argv[3], subfolder="transformer")
 print("ENDRE_ETAPA=text_encoder", flush=True)
 text_encoder = T5EncoderModel.from_pretrained(
     sys.argv[3], subfolder="text_encoder",
