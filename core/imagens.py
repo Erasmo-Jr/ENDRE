@@ -37,12 +37,12 @@ transformer = FluxTransformer2DModel.from_single_file(
     torch_dtype=torch.bfloat16, config=sys.argv[3], subfolder="transformer")
 print("ENDRE_ETAPA=text_encoder", flush=True)
 text_encoder = T5EncoderModel.from_pretrained(
-    sys.argv[3], subfolder="text_encoder",
+    sys.argv[3], subfolder="text_encoder_2",
     quantization_config=quant, torch_dtype=torch.bfloat16,
     low_cpu_mem_usage=True)
 print("ENDRE_ETAPA=pipeline", flush=True)
 pipe = AutoPipelineForText2Image.from_pretrained(
-    sys.argv[3], transformer=transformer, text_encoder=text_encoder,
+    sys.argv[3], transformer=transformer, text_encoder_2=text_encoder,
     torch_dtype=torch.bfloat16, low_cpu_mem_usage=True)
 pipe.enable_model_cpu_offload()
 print("ENDRE_ETAPA=gerando", flush=True)
