@@ -18,23 +18,34 @@ from .caminhos import RAIZ
 MODELO = "unsloth/FLUX.1-schnell"  # espelho público, sem login
 
 _SCRIPT = """
-import os, sys, warnings
+import faulthandler, os, sys, warnings
+faulthandler.enable()
 warnings.filterwarnings("ignore")
 os.environ.pop("HF_HUB_OFFLINE", None)
+print("ENDRE_ETAPA=inicio", flush=True)
 import torch
 from diffusers import AutoPipelineForText2Image
 from diffusers import BitsAndBytesConfig, FluxTransformer2DModel
+from transformers import T5EncoderModel
 quant = BitsAndBytesConfig(load_in_4bit=True,
                            bnb_4bit_quant_type="nf4",
                            bnb_4bit_compute_dtype=torch.bfloat16)
+print("ENDRE_ETAPA=transformer", flush=True)
 transformer = FluxTransformer2DModel.from_pretrained(
     sys.argv[3], subfolder="transformer",
     quantization_config=quant, torch_dtype=torch.bfloat16,
     low_cpu_mem_usage=True)
-pipe = AutoPipelineForText2Image.from_pretrained(
-    sys.argv[3], transformer=transformer, torch_dtype=torch.bfloat16,
+print("ENDRE_ETAPA=text_encoder", flush=True)
+text_encoder = T5EncoderModel.from_pretrained(
+    sys.argv[3], subfolder="text_encoder",
+    quantization_config=quant, torch_dtype=torch.bfloat16,
     low_cpu_mem_usage=True)
+print("ENDRE_ETAPA=pipeline", flush=True)
+pipe = AutoPipelineForText2Image.from_pretrained(
+    sys.argv[3], transformer=transformer, text_encoder=text_encoder,
+    torch_dtype=torch.bfloat16, low_cpu_mem_usage=True)
 pipe.enable_model_cpu_offload()
+print("ENDRE_ETAPA=gerando", flush=True)
 pipe.set_progress_bar_config(disable=True)
 imagem = pipe(
     sys.argv[1],
