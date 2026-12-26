@@ -4,10 +4,13 @@ Roda em processo separado: o FLUX é grande e, se faltar VRAM, quem
 cai é o processo dele, nunca o ENDRE.
 """
 
+import json
 import os
 import re
 import subprocess
 import sys
+import time
+import urllib.request
 from datetime import datetime
 
 from .caminhos import RAIZ
@@ -26,9 +29,11 @@ quant = BitsAndBytesConfig(load_in_4bit=True,
                            bnb_4bit_compute_dtype=torch.bfloat16)
 transformer = FluxTransformer2DModel.from_pretrained(
     sys.argv[3], subfolder="transformer",
-    quantization_config=quant, torch_dtype=torch.bfloat16)
+    quantization_config=quant, torch_dtype=torch.bfloat16,
+    low_cpu_mem_usage=True)
 pipe = AutoPipelineForText2Image.from_pretrained(
-    sys.argv[3], transformer=transformer, torch_dtype=torch.bfloat16)
+    sys.argv[3], transformer=transformer, torch_dtype=torch.bfloat16,
+    low_cpu_mem_usage=True)
 pipe.enable_model_cpu_offload()
 pipe.set_progress_bar_config(disable=True)
 imagem = pipe(
@@ -40,6 +45,46 @@ imagem = pipe(
 ).images[0]
 imagem.save(sys.argv[2])
 """
+
+
+def _liberar_modelos_ollama():
+    """Descarrega os modelos de conversa antes de carregar o FLUX.
+
+    Com o modelo pesado e o leve residentes, somados ao FLUX carregando
+    na CPU, o Windows estourou a memória virtual (erro 1455, arquivo de
+    paginação pequeno) e o processo de imagem caiu. O agente de vídeos
+    já fazia isso; o de imagens não.
+    """
+    try:
+        with urllib.request.urlopen(
+            "http://127.0.0.1:11434/api/ps", timeout=3
+        ) as resposta:
+            dados = json.loads(resposta.read().decode("utf-8"))
+        modelos = [
+            modelo.get("name") or modelo.get("model")
+            for modelo in dados.get("models", [])
+            if modelo.get("name") or modelo.get("model")
+        ]
+        for modelo in modelos:
+            pedido = urllib.request.Request(
+                "http://127.0.0.1:11434/api/generate",
+                data=json.dumps({"model": modelo, "keep_alive": 0}).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with urllib.request.urlopen(pedido, timeout=10) as resposta:
+                resposta.read()
+        for _ in range(30):
+            with urllib.request.urlopen(
+                "http://127.0.0.1:11434/api/ps", timeout=3
+            ) as resposta:
+                dados = json.loads(resposta.read().decode("utf-8"))
+            if not dados.get("models"):
+                break
+            time.sleep(1)
+        time.sleep(2)
+    except Exception:
+        pass
 
 
 def _resumo_erro(resultado):
@@ -104,6 +149,7 @@ def gerar_imagem(descricao: str, largura=1024, altura=1024) -> str:
     ambiente["TQDM_DISABLE"] = "1"
     ambiente["TRANSFORMERS_NO_TQDM"] = "1"
     ambiente["PYTHONWARNINGS"] = "ignore"
+    _liberar_modelos_ollama()
     try:
         resultado = subprocess.run(
             [sys.executable, "-c", _SCRIPT, descricao, str(caminho), MODELO, str(largura), str(altura)],
