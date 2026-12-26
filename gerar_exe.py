@@ -29,6 +29,7 @@ def main():
         "--collect-all", "transformers",
         "--collect-all", "accelerate",
         "--collect-all", "bitsandbytes",
+        "--collect-all", "gguf",  # lê o transformer FLUX em arquivo único
         "--collect-all", "sentencepiece",
         "--collect-all", "sounddevice",
         "--collect-all", "av",  # decodifica o áudio do celular (m4a) para o Whisper
