@@ -53,3 +53,4 @@ accelerate
 peft
 bitsandbytes
 sentencepiece
+gguf

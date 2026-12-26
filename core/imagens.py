@@ -25,26 +25,26 @@ os.environ.pop("HF_HUB_OFFLINE", None)
 print("ENDRE_ETAPA=inicio", flush=True)
 import torch
 from diffusers import AutoPipelineForText2Image
-from diffusers import BitsAndBytesConfig, FluxTransformer2DModel
+from diffusers import BitsAndBytesConfig, FluxTransformer2DModel, GGUFQuantizationConfig
 from transformers import T5EncoderModel
 quant = BitsAndBytesConfig(load_in_4bit=True,
                            bnb_4bit_quant_type="nf4",
                            bnb_4bit_compute_dtype=torch.bfloat16)
 print("ENDRE_ETAPA=transformer", flush=True)
-transformer = FluxTransformer2DModel.from_pretrained(
-    sys.argv[3], subfolder="transformer",
-    quantization_config=quant, torch_dtype=torch.bfloat16,
-    low_cpu_mem_usage=True, device_map="cuda")
+transformer = FluxTransformer2DModel.from_single_file(
+    "https://huggingface.co/city96/FLUX.1-schnell-gguf/blob/main/flux1-schnell-Q5_1.gguf",
+    quantization_config=GGUFQuantizationConfig(compute_dtype=torch.bfloat16),
+    torch_dtype=torch.bfloat16)
 print("ENDRE_ETAPA=text_encoder", flush=True)
 text_encoder = T5EncoderModel.from_pretrained(
     sys.argv[3], subfolder="text_encoder",
     quantization_config=quant, torch_dtype=torch.bfloat16,
-    low_cpu_mem_usage=True, device_map="cuda")
+    low_cpu_mem_usage=True)
 print("ENDRE_ETAPA=pipeline", flush=True)
 pipe = AutoPipelineForText2Image.from_pretrained(
     sys.argv[3], transformer=transformer, text_encoder=text_encoder,
     torch_dtype=torch.bfloat16, low_cpu_mem_usage=True)
-pipe.to("cuda")
+pipe.enable_model_cpu_offload()
 print("ENDRE_ETAPA=gerando", flush=True)
 pipe.set_progress_bar_config(disable=True)
 imagem = pipe(
