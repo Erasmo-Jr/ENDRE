@@ -18,37 +18,58 @@ from .caminhos import RAIZ
 MODELO = "unsloth/FLUX.1-schnell"  # espelho público, sem login
 
 _SCRIPT = """
-import faulthandler, os, sys, warnings
+import faulthandler, gc, os, sys, warnings
 faulthandler.enable()
 warnings.filterwarnings("ignore")
 os.environ.pop("HF_HUB_OFFLINE", None)
 print("ENDRE_ETAPA=inicio", flush=True)
 import torch
 from diffusers import AutoPipelineForText2Image
-from diffusers import BitsAndBytesConfig, FluxTransformer2DModel, GGUFQuantizationConfig
-from transformers import T5EncoderModel
-quant = BitsAndBytesConfig(load_in_4bit=True,
-                           bnb_4bit_quant_type="nf4",
-                           bnb_4bit_compute_dtype=torch.bfloat16)
+from diffusers import FluxTransformer2DModel, GGUFQuantizationConfig
+from transformers import AutoTokenizer, CLIPTextModel, T5EncoderModel
+
+# Primeiro só os encoders de texto: eles leem o pedido e viram números
+# (embeddings). Depois são descarregados, e só então o transformer entra.
+# Carregar tudo junto estourava a memória virtual do Windows (erro 1455).
+print("ENDRE_ETAPA=text_encoder", flush=True)
+tokenizer = AutoTokenizer.from_pretrained(sys.argv[3], subfolder="tokenizer")
+clip = CLIPTextModel.from_pretrained(
+    sys.argv[3], subfolder="text_encoder",
+    torch_dtype=torch.bfloat16, low_cpu_mem_usage=True).to("cuda")
+tokenizer_2 = AutoTokenizer.from_pretrained(sys.argv[3], subfolder="tokenizer_2")
+t5 = T5EncoderModel.from_pretrained(
+    sys.argv[3], subfolder="text_encoder_2",
+    torch_dtype=torch.bfloat16, low_cpu_mem_usage=True,
+    device_map="cuda")
+with torch.no_grad():
+    entrada_clip = tokenizer(
+        sys.argv[1], padding="max_length", max_length=77,
+        truncation=True, return_tensors="pt").to("cuda")
+    pooled = clip(**entrada_clip).pooler_output.to(torch.bfloat16)
+    entrada_t5 = tokenizer_2(
+        sys.argv[1], padding="max_length", max_length=256,
+        truncation=True, return_tensors="pt").to("cuda")
+    embeds = t5(**entrada_t5)[0].to(torch.bfloat16)
+del clip, t5, tokenizer, tokenizer_2, entrada_clip, entrada_t5
+gc.collect()
+torch.cuda.empty_cache()
+
 print("ENDRE_ETAPA=transformer", flush=True)
 transformer = FluxTransformer2DModel.from_single_file(
     "https://huggingface.co/city96/FLUX.1-schnell-gguf/blob/main/flux1-schnell-Q5_1.gguf",
     quantization_config=GGUFQuantizationConfig(compute_dtype=torch.bfloat16),
     torch_dtype=torch.bfloat16, config=sys.argv[3], subfolder="transformer")
-print("ENDRE_ETAPA=text_encoder", flush=True)
-text_encoder = T5EncoderModel.from_pretrained(
-    sys.argv[3], subfolder="text_encoder_2",
-    quantization_config=quant, torch_dtype=torch.bfloat16,
-    low_cpu_mem_usage=True)
 print("ENDRE_ETAPA=pipeline", flush=True)
 pipe = AutoPipelineForText2Image.from_pretrained(
-    sys.argv[3], transformer=transformer, text_encoder_2=text_encoder,
+    sys.argv[3], transformer=transformer,
+    text_encoder=None, text_encoder_2=None,
+    tokenizer=None, tokenizer_2=None,
     torch_dtype=torch.bfloat16, low_cpu_mem_usage=True)
 pipe.enable_model_cpu_offload()
 print("ENDRE_ETAPA=gerando", flush=True)
 pipe.set_progress_bar_config(disable=True)
 imagem = pipe(
-    sys.argv[1],
+    prompt_embeds=embeds, pooled_prompt_embeds=pooled,
     width=int(sys.argv[4]) if len(sys.argv) > 4 else 1024,
     height=int(sys.argv[5]) if len(sys.argv) > 5 else 1024,
     num_inference_steps=4, guidance_scale=0.0,
