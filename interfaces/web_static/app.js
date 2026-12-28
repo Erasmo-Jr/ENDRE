@@ -594,7 +594,7 @@ async function enviar(texto, porVoz = false) {
     const resposta = await fetch(`/api/conversas/${conversaAtual}/mensagens`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ texto }),
+      body: JSON.stringify({ texto, anexos: anexosDaMensagem }),
     });
     if (!resposta.ok) throw new Error(`Erro ${resposta.status} ao enviar`);
 
