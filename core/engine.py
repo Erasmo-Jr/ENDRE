@@ -73,7 +73,11 @@ class Engine:
             # Tira o marcador do anexo e manda olhar a imagem de verdade.
             import re as _re
             conteudo = _re.sub(r"📎.*$", "", prompt, flags=_re.S).strip() or "O que tem neste print?"
-            conteudo += "\n\nOlhe a imagem anexada e responda sobre o que está nela, em português."
+            conteudo += (
+                "\n\nOlhe a imagem anexada e responda sobre o que está nela, "
+                "em português. Se houver perguntas numeradas, responda na mesma "
+                "numeração (1, 2, 3...), sem continuar a contagem das opções."
+            )
         mensagem_usuario = {"role": "user", "content": conteudo}
         if imagens:
             mensagem_usuario["images"] = imagens
