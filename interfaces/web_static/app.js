@@ -358,6 +358,9 @@ function preencherTexto(elemento, texto) {
         // Linha em branco entre itens não fecha a lista (senão numerada vira tudo 1).
       } else {
         fecharLista();
+        // Linha que começa com rótulo em negrito (**Pergunta**, **Resposta**,
+        // **Explicação**) abre parágrafo próprio, nunca gruda na anterior.
+        if (/^\*\*[^*]+\*\*/.test(linha.trim())) fecharParagrafo();
         paragrafo.push(linha.trim());
       }
     }
