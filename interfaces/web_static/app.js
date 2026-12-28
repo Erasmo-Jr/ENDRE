@@ -389,6 +389,22 @@ function botaoCopiar(pegarTexto) {
   return botao;
 }
 
+
+// Visor de imagem em tela cheia: clique na miniatura amplia, clique
+// fora ou Esc fecha. Igual ao Muse.
+function abrirVisorImagem(src) {
+  const fundo = document.createElement("div");
+  fundo.className = "visor-imagem";
+  const grande = document.createElement("img");
+  grande.src = src;
+  fundo.appendChild(grande);
+  fundo.addEventListener("click", () => fundo.remove());
+  document.addEventListener("keydown", function fechar(e) {
+    if (e.key === "Escape") { fundo.remove(); document.removeEventListener("keydown", fechar); }
+  });
+  document.body.appendChild(fundo);
+}
+
 function desenharMensagemUsuario(texto, anexos = []) {
   esconderBoasVindas();
   const caixa = document.createElement("div");
@@ -403,6 +419,7 @@ function desenharMensagemUsuario(texto, anexos = []) {
       img.className = "miniatura-anexo";
       img.src = anexo.previa || `/api/anexos/arquivo/${encodeURIComponent(anexo.arquivo)}`;
       img.title = anexo.nome;
+      img.addEventListener("click", () => abrirVisorImagem(img.src));
       balao.appendChild(img);
     }
   }
