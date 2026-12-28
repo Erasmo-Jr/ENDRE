@@ -101,12 +101,15 @@ class Engine:
                 + "\n\n[Transcrição do print anexado, feita pelo modelo de visão:]\n"
                 + transcricao
                 + "\n\nResponda em português com base na transcrição. Se houver "
-                "perguntas com alternativas, leia todas antes de escolher: diga "
-                "a alternativa certa copiando o texto dela e, em uma frase, por "
-                "que ela é a certa e as outras não. Se não tiver certeza, diga "
-                "que não tem certeza em vez de chutar. Responda na mesma "
-                "numeração (1, 2, 3...), sem inventar perguntas novas. Ao "
-                "terminar a última, pare."
+                "perguntas com alternativas, leia todas antes de escolher e "
+                "use exatamente este formato elegante para cada uma:\n\n"
+                "**Pergunta 1:** (texto da pergunta)\n"
+                "**Resposta:** (alternativa certa, copiando o texto dela)\n"
+                "**Explicação:** (uma ou duas frases: por que ela é a certa e "
+                "as outras não)\n\n"
+                "Separe cada pergunta com uma linha em branco. Se não tiver "
+                "certeza, diga que não tem certeza em vez de chutar. Sem "
+                "inventar perguntas novas. Ao terminar a última, pare."
             )
         mensagem_usuario = {"role": "user", "content": conteudo}
         self.history.append(mensagem_usuario)
