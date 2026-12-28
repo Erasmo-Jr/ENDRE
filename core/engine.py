@@ -25,7 +25,7 @@ class Engine:
                 model=config.LIGHT_MODEL,
                 messages=[],
                 keep_alive=config.LIGHT_KEEP_ALIVE,
-                options={"num_ctx": config.NUM_CTX, "repeat_penalty": 1.15, "num_predict": 1024},
+                options={"num_ctx": config.NUM_CTX, "repeat_penalty": 1.3, "num_predict": 1024},
             )
         except Exception:
             pass
@@ -75,8 +75,9 @@ class Engine:
             conteudo = _re.sub(r"📎.*$", "", prompt, flags=_re.S).strip() or "O que tem neste print?"
             conteudo += (
                 "\n\nOlhe a imagem anexada e responda sobre o que está nela, "
-                "em português. Se houver perguntas numeradas, responda na mesma "
-                "numeração (1, 2, 3...), sem continuar a contagem das opções."
+                "em português, de forma curta e direta. Responda só o que está "
+                "na imagem, sem repetir perguntas nem inventar novas. Se houver "
+                "perguntas, responda na mesma numeração (1, 2, 3...) e pare."
             )
         mensagem_usuario = {"role": "user", "content": conteudo}
         if imagens:
@@ -136,7 +137,7 @@ class Engine:
                     messages=mensagens,
                     tools=ferramentas.definicoes_ativas(),
                     keep_alive=keep_alive,
-                    options={"num_ctx": config.NUM_CTX, "repeat_penalty": 1.15, "num_predict": 1024},
+                    options={"num_ctx": config.NUM_CTX, "repeat_penalty": 1.3, "num_predict": 1024},
                 )
                 mensagem = resposta["message"]
                 chamadas = mensagem.get("tool_calls") or []
@@ -291,7 +292,7 @@ class Engine:
             messages=mensagens,
             stream=True,
             keep_alive=keep_alive,
-            options={"num_ctx": config.NUM_CTX, "repeat_penalty": 1.15, "num_predict": 1024},
+            options={"num_ctx": config.NUM_CTX, "repeat_penalty": 1.3, "num_predict": 1024},
         )
         return model, self._track(prompt, model, route, stream, start, fontes, busca_s, usadas)
 
@@ -345,7 +346,7 @@ class Engine:
                 ],
                 format="json",
                 keep_alive=keep_alive,
-                options={"num_ctx": config.NUM_CTX, "repeat_penalty": 1.15, "num_predict": 1024},
+                options={"num_ctx": config.NUM_CTX, "repeat_penalty": 1.3, "num_predict": 1024},
             )
             return json.loads(resposta["message"]["content"])
         except Exception:
