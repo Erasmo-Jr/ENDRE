@@ -405,7 +405,7 @@ def create_app(engine=None, ouvido=None, conversas=None, boca=None):
                         pass
                 _migalha("pergunta: " + texto[:60])
                 modelo, stream = motor.ask(texto_completo, imagens=imagens_finais or None)
-                _migalha("modelo: " + str(modelo))
+                _migalha(f"modelo: {modelo} imagens={len(imagens_finais or [])} anexos={len(entrada.anexos)}")
                 yield json.dumps({"tipo": "modelo", "modelo": modelo}) + "\n"
 
                 resposta = ""
