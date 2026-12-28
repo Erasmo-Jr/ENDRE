@@ -366,6 +366,10 @@ function preencherTexto(elemento, texto) {
         // **Explicação**) abre parágrafo próprio, nunca gruda na anterior.
         if (/^\*\*[^*]+\*\*/.test(linha.trim())) fecharParagrafo();
         paragrafo.push(linha.trim());
+        if (/^\*\*Pergunta \d+:/.test(linha.trim())) {
+          fecharParagrafo();
+          elemento.lastElementChild.classList.add("bloco-pergunta");
+        }
       }
     }
     fecharParagrafo();
