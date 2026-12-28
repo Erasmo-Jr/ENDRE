@@ -240,7 +240,13 @@ function preencherTexto(elemento, texto) {
   // Limpa asterisco solto que o modelo deixa (linha só com **, ** grudado).
   texto = texto
     .replace(/^\s*\*\*\s*$/gm, "")
-    .replace(/^(Pergunta \d+):\*\*/gm, "**$1:**");
+    .replace(/^(Pergunta \d+):\*\*/gm, "**$1:**")
+    // Pergunta sem rotulo depois de uma Explicacao ganha o rotulo.
+    .replace(/(\*\*Explicação:\*\*[^\n]*(?:\n(?!\*\*)[^\n]*)*)\n+([^\n*][^\n]*\?)\n(\*\*Resposta:)/g,
+      (m, expl, pergunta, resp) => {
+        window.__contadorPergunta = (window.__contadorPergunta || 1) + 1;
+        return expl + "\n\n**Pergunta " + window.__contadorPergunta + ":** " + pergunta + "\n" + resp;
+      });
   const partes = texto.split("```");
   partes.forEach((parte, indice) => {
     if (indice % 2 === 1) {
