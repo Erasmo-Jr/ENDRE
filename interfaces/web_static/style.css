@@ -865,8 +865,11 @@ body.claro #menu-app-lista .submenu { background: #fff; border-color: #d5dbe3; }
   background: rgba(0, 0, 0, .88);
   display: flex; align-items: center; justify-content: center;
   cursor: zoom-out;
+  overflow: hidden;
 }
 .visor-imagem img {
   max-width: 94vw; max-height: 94vh;
   border-radius: 10px;
+  cursor: zoom-in;
+  transition: transform .25s ease;
 }

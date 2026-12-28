@@ -390,14 +390,30 @@ function botaoCopiar(pegarTexto) {
 }
 
 
-// Visor de imagem em tela cheia: clique na miniatura amplia, clique
-// fora ou Esc fecha. Igual ao Muse.
+// Visor de imagem: clique amplia, clique de novo aproxima no ponto,
+// rolagem do mouse dá zoom suave, Esc ou clique no fundo fecha.
 function abrirVisorImagem(src) {
   const fundo = document.createElement("div");
   fundo.className = "visor-imagem";
   const grande = document.createElement("img");
   grande.src = src;
   fundo.appendChild(grande);
+  let zoom = 1;
+  const aplicar = () => { grande.style.transform = `scale(${zoom})`; };
+  grande.addEventListener("click", (e) => {
+    e.stopPropagation();
+    zoom = zoom === 1 ? 2.2 : 1;
+    const r = grande.getBoundingClientRect();
+    grande.style.transformOrigin =
+      ((e.clientX - r.left) / r.width * 100) + "% " +
+      ((e.clientY - r.top) / r.height * 100) + "%";
+    aplicar();
+  });
+  fundo.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    zoom = Math.min(5, Math.max(1, zoom - Math.sign(e.deltaY) * 0.25));
+    aplicar();
+  }, { passive: false });
   fundo.addEventListener("click", () => fundo.remove());
   document.addEventListener("keydown", function fechar(e) {
     if (e.key === "Escape") { fundo.remove(); document.removeEventListener("keydown", fechar); }
