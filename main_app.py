@@ -8,6 +8,7 @@ Uso: python main_app.py
 Antes, uma vez só: pip install pywebview
 """
 
+import os
 import sys
 
 # Processo de geração (Imagens/Vídeos): no .exe, quem é chamado com
@@ -141,7 +142,7 @@ def main():
     # nasce escondida: fica só o ícone na bandeja, sem barra de tarefas.
     # Clique manual no atalho abre a janela na tela.
     if "--minimizado" in sys.argv and preferencias.ler().get("iniciar_minimizado", True):
-        janela.events.loaded += lambda: janela.hide()
+        janela.events.loaded += lambda: (time.sleep(1), janela.hide())
     janela.events.loaded += lambda: _bandeja(janela)
     try:
         webview.start(
@@ -170,8 +171,11 @@ def _bandeja(janela):
         janela.restore()
 
     def sair(icon, item):
+        # Sair de verdade: sem isso o processo fica vivo no Gerenciador
+        # de Tarefas e a trava de instância única só traz a janela de volta.
         icon.stop()
         janela.destroy()
+        os._exit(0)
 
     icone = pystray.Icon(
         "ENDRE",
