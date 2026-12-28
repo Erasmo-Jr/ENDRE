@@ -137,10 +137,11 @@ def main():
     )
     from core import preferencias
 
-    # Minimizado só na abertura pelo Windows (--minimizado) e se a opção
-    # estiver ligada; clique manual abre a janela na tela.
+    # Na abertura pelo Windows (--minimizado) com a opção ligada, a janela
+    # nasce escondida: fica só o ícone na bandeja, sem barra de tarefas.
+    # Clique manual no atalho abre a janela na tela.
     if "--minimizado" in sys.argv and preferencias.ler().get("iniciar_minimizado", True):
-        janela.events.loaded += lambda: (time.sleep(1), janela.minimize())
+        janela.events.loaded += lambda: janela.hide()
     janela.events.loaded += lambda: _bandeja(janela)
     try:
         webview.start(
