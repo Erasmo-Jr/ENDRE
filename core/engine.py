@@ -31,19 +31,42 @@ class Engine:
             pass
         return round(time.perf_counter() - start, 2)
 
+    def _transcrever_imagens(self, imagens):
+        """Visão só lê: transcreve o print inteiro, sem responder nada."""
+        try:
+            resposta = ollama.chat(
+                model=config.MODELO_VISAO,
+                messages=[{
+                    "role": "user",
+                    "content": (
+                        "Transcreva TODO o texto visível nesta imagem, na ordem "
+                        "em que aparece, incluindo perguntas e todas as "
+                        "alternativas. Não responda, não resuma, não comente: "
+                        "só a transcrição fiel."
+                    ),
+                    "images": imagens,
+                }],
+                keep_alive=config.HEAVY_KEEP_ALIVE,
+                options={"num_ctx": config.NUM_CTX, "temperature": 0},
+            )
+            return resposta["message"]["content"].strip()
+        except Exception as erro:
+            return f"(não consegui ler o print: {erro})"
+
     def ask(self, prompt: str, imagens=None):
         """Escolhe o modelo e devolve (nome_do_modelo, gerador_da_resposta).
 
         Com imagens anexadas, quem responde é o modelo de visão.
         """
-        # Print anexado numa mensagem anterior continua no historico:
-        # quem responde tem que ser o modelo de visao, senao o Ollama
-        # recusa a conversa inteira (modelo de texto nao aceita imagem).
-        tem_imagem = bool(imagens) or any(
-            mensagem.get("images") for mensagem in self.history
-        )
+        # Dois passos com imagem: a visao (7b) so LE e transcreve o print;
+        # quem responde e o modelo pesado de texto (14b), que raciocina
+        # melhor. Imagem antiga no historico sai, senao o Ollama recusa a
+        # conversa no modelo de texto.
+        for mensagem in self.history:
+            mensagem.pop("images", None)
+        tem_imagem = bool(imagens)
         if tem_imagem:
-            model, route = config.MODELO_VISAO, {"rota": "visao"}
+            model, route = config.HEAVY_MODEL, {"rota": "visao+texto"}
         elif self.agente_fixo:
             # Chat de projeto já é programação: modelo mais inteligente, sempre.
             model, route = config.HEAVY_MODEL, {"rota": "agente-fixo"}
@@ -70,22 +93,22 @@ class Engine:
         memoria.capturar_da_frase(prompt)
         conteudo = prompt
         if imagens:
-            # Tira o marcador do anexo e manda olhar a imagem de verdade.
             import re as _re
-            conteudo = _re.sub(r"📎.*$", "", prompt, flags=_re.S).strip() or "O que tem neste print?"
-            conteudo += (
-                "\n\nOlhe a imagem anexada e responda sobre o que está nela, "
-                "em português. Leia TODAS as alternativas de cada pergunta "
-                "antes de escolher. Para cada pergunta: diga a alternativa "
-                "certa copiando o texto dela, e em uma frase por que ela é a "
-                "certa e as outras não. Se não tiver certeza, diga que não "
-                "tem certeza em vez de chutar. Responda na mesma numeração "
-                "(1, 2, 3...), sem inventar perguntas novas. Ao terminar a "
-                "última, pare."
+            pedido = _re.sub(r"📎.*$", "", prompt, flags=_re.S).strip() or "O que tem neste print?"
+            transcricao = self._transcrever_imagens(imagens)
+            conteudo = (
+                pedido
+                + "\n\n[Transcrição do print anexado, feita pelo modelo de visão:]\n"
+                + transcricao
+                + "\n\nResponda em português com base na transcrição. Se houver "
+                "perguntas com alternativas, leia todas antes de escolher: diga "
+                "a alternativa certa copiando o texto dela e, em uma frase, por "
+                "que ela é a certa e as outras não. Se não tiver certeza, diga "
+                "que não tem certeza em vez de chutar. Responda na mesma "
+                "numeração (1, 2, 3...), sem inventar perguntas novas. Ao "
+                "terminar a última, pare."
             )
         mensagem_usuario = {"role": "user", "content": conteudo}
-        if imagens:
-            mensagem_usuario["images"] = imagens
         self.history.append(mensagem_usuario)
         self._trim_history()
 
