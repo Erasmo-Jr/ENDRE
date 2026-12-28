@@ -896,3 +896,8 @@ body.claro #menu-app-lista .submenu { background: #fff; border-color: #d5dbe3; }
 }
 .menu-mensagem button:hover { background: #2c323c; }
 .menu-mensagem button.perigo { color: #ff6b6b; }
+
+/* Respiro entre perguntas: Pergunta nova ganha espaço em cima. */
+.mensagem .corpo p { margin: 0 0 8px; }
+.mensagem .corpo p:has(> strong:first-child) { margin-top: 18px; }
+.mensagem .corpo > p:first-child { margin-top: 0; }
