@@ -873,3 +873,26 @@ body.claro #menu-app-lista .submenu { background: #fff; border-color: #d5dbe3; }
   cursor: zoom-in;
   transition: transform .25s ease;
 }
+
+.acoes-mensagem {
+  position: relative; display: flex; gap: 2px; margin-top: 4px;
+  opacity: 0; transition: opacity .15s ease;
+}
+.mensagem:hover .acoes-mensagem { opacity: 1; }
+.acoes-mensagem > button {
+  background: none; border: none; color: #9aa3ad; cursor: pointer;
+  font-size: 15px; padding: 3px 7px; border-radius: 7px;
+}
+.acoes-mensagem > button:hover { color: #e9ebee; background: #2c323c; }
+.menu-mensagem {
+  position: absolute; bottom: 30px; left: 0; z-index: 50;
+  background: #262b33; border: 1px solid #3a414d; border-radius: 12px;
+  padding: 6px; display: flex; flex-direction: column; min-width: 150px;
+  box-shadow: 0 10px 30px rgba(0,0,0,.45);
+}
+.menu-mensagem button {
+  background: none; border: none; color: #e9ebee; text-align: left;
+  padding: 8px 10px; border-radius: 8px; cursor: pointer; font-size: 14px;
+}
+.menu-mensagem button:hover { background: #2c323c; }
+.menu-mensagem button.perigo { color: #ff6b6b; }

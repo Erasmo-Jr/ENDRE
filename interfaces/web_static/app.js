@@ -421,6 +421,52 @@ function abrirVisorImagem(src) {
   document.body.appendChild(fundo);
 }
 
+
+// Ações da mensagem, igual ao Muse: ... (Salvar/Excluir), copiar, responder.
+function acoesMensagem(caixa, pegarTexto) {
+  const linha = document.createElement("div");
+  linha.className = "acoes-mensagem";
+  const menu = document.createElement("button");
+  menu.type = "button"; menu.textContent = "···"; menu.title = "Mais opções";
+  menu.addEventListener("click", (e) => {
+    e.stopPropagation();
+    document.querySelectorAll(".menu-mensagem").forEach((m) => m.remove());
+    const caixaMenu = document.createElement("div");
+    caixaMenu.className = "menu-mensagem";
+    const salvar = document.createElement("button");
+    salvar.textContent = "⬇ Salvar";
+    salvar.addEventListener("click", () => {
+      const blob = new Blob([pegarTexto()], { type: "text/plain;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = "mensagem.txt"; a.click();
+      caixaMenu.remove();
+    });
+    const excluir = document.createElement("button");
+    excluir.textContent = "🗑 Excluir"; excluir.className = "perigo";
+    excluir.addEventListener("click", () => { caixa.remove(); caixaMenu.remove(); });
+    caixaMenu.append(salvar, excluir);
+    linha.appendChild(caixaMenu);
+    document.addEventListener("click", () => caixaMenu.remove(), { once: true });
+  });
+  const copiar = document.createElement("button");
+  copiar.type = "button"; copiar.textContent = "⧉"; copiar.title = "Copiar";
+  copiar.addEventListener("click", async () => {
+    await navigator.clipboard.writeText(pegarTexto());
+    copiar.textContent = "✓";
+    setTimeout(() => { copiar.textContent = "⧉"; }, 1500);
+  });
+  const responder = document.createElement("button");
+  responder.type = "button"; responder.textContent = "↩"; responder.title = "Responder";
+  responder.addEventListener("click", () => {
+    const campo = document.getElementById("campo");
+    const trecho = pegarTexto().replace(/\s+/g, " ").slice(0, 80);
+    campo.value = `Sobre "${trecho}": `;
+    campo.focus();
+  });
+  linha.append(menu, copiar, responder);
+  return linha;
+}
+
 function desenharMensagemUsuario(texto, anexos = []) {
   esconderBoasVindas();
   const caixa = document.createElement("div");
@@ -443,7 +489,7 @@ function desenharMensagemUsuario(texto, anexos = []) {
   if (textoLimpo) balao.appendChild(document.createTextNode(textoLimpo));
 
   caixa.appendChild(balao);
-  caixa.appendChild(botaoCopiar(() => textoLimpo));
+  caixa.appendChild(acoesMensagem(caixa, () => textoLimpo));
   mensagensEl.appendChild(caixa);
   rolarParaBaixo();
   return balao;
@@ -487,7 +533,7 @@ function desenharMensagemEndre(texto, modelo, metricas) {
     caixa.appendChild(linha);
   }
 
-  caixa.appendChild(botaoCopiar(() => corpo.innerText));
+  caixa.appendChild(acoesMensagem(caixa, () => corpo.innerText));
   mensagensEl.appendChild(caixa);
   rolarParaBaixo();
   return corpo; // para ir preenchendo durante o streaming
