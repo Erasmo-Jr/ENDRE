@@ -107,7 +107,9 @@ class Engine:
                 "**Resposta:** (alternativa certa, copiando o texto dela)\n"
                 "**Explicação:** (uma ou duas frases: por que ela é a certa e "
                 "as outras não)\n\n"
-                "Separe cada pergunta com uma linha em branco. Se não tiver "
+                "Cada rótulo (Pergunta, Resposta, Explicação) começa em uma "
+                "linha nova, nunca na mesma linha do anterior. Separe cada "
+                "pergunta com uma linha em branco. Se não tiver "
                 "certeza, diga que não tem certeza em vez de chutar. Sem "
                 "inventar perguntas novas. Ao terminar a última, pare."
             )
