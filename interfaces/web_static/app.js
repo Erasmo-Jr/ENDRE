@@ -474,7 +474,7 @@ function desenharMensagemUsuario(texto, anexos = []) {
   const balao = document.createElement("div");
   balao.className = "balao";
 
-  // Miniaturas dos anexos (print colado, imagem escolhida).
+  // Miniatura solta, sem balão e sem nome do arquivo, igual ao Muse.
   for (const anexo of anexos) {
     if (anexo.eh_imagem) {
       const img = document.createElement("img");
@@ -482,13 +482,17 @@ function desenharMensagemUsuario(texto, anexos = []) {
       img.src = anexo.previa || `/api/anexos/arquivo/${encodeURIComponent(anexo.arquivo)}`;
       img.title = anexo.nome;
       img.addEventListener("click", () => abrirVisorImagem(img.src));
-      balao.appendChild(img);
+      caixa.appendChild(img);
     }
   }
-  const textoLimpo = texto.replace(/\[arquivo:[^\]]+\]/g, "").trim();
-  if (textoLimpo) balao.appendChild(document.createTextNode(textoLimpo));
-
-  caixa.appendChild(balao);
+  const textoLimpo = texto
+    .replace(/📎[^\n]*/g, "")
+    .replace(/\[arquivo:[^\]]+\]/g, "")
+    .trim();
+  if (textoLimpo) {
+    balao.appendChild(document.createTextNode(textoLimpo));
+    caixa.appendChild(balao);
+  }
   caixa.appendChild(acoesMensagem(caixa, () => textoLimpo));
   mensagensEl.appendChild(caixa);
   rolarParaBaixo();
