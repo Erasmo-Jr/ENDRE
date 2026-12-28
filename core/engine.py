@@ -75,9 +75,13 @@ class Engine:
             conteudo = _re.sub(r"📎.*$", "", prompt, flags=_re.S).strip() or "O que tem neste print?"
             conteudo += (
                 "\n\nOlhe a imagem anexada e responda sobre o que está nela, "
-                "em português. Responda todas as perguntas que aparecem na "
-                "imagem, na mesma numeração (1, 2, 3...), sem inventar perguntas "
-                "novas. Ao terminar a última, pare."
+                "em português. Leia TODAS as alternativas de cada pergunta "
+                "antes de escolher. Para cada pergunta: diga a alternativa "
+                "certa copiando o texto dela, e em uma frase por que ela é a "
+                "certa e as outras não. Se não tiver certeza, diga que não "
+                "tem certeza em vez de chutar. Responda na mesma numeração "
+                "(1, 2, 3...), sem inventar perguntas novas. Ao terminar a "
+                "última, pare."
             )
         mensagem_usuario = {"role": "user", "content": conteudo}
         if imagens:
