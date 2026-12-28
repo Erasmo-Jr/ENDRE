@@ -237,6 +237,10 @@ function preencherVideo(elemento, url) {
 }
 function preencherTexto(elemento, texto) {
   elemento.textContent = "";
+  // Limpa asterisco solto que o modelo deixa (linha só com **, ** grudado).
+  texto = texto
+    .replace(/^\s*\*\*\s*$/gm, "")
+    .replace(/^(Pergunta \d+):\*\*/gm, "**$1:**");
   const partes = texto.split("```");
   partes.forEach((parte, indice) => {
     if (indice % 2 === 1) {
