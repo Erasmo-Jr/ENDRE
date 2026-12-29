@@ -370,6 +370,7 @@ function preencherTexto(elemento, texto) {
         if (/^(\*\*)?Pergunta \d+:/.test(linha.trim())) {
           fecharParagrafo();
           elemento.lastElementChild.classList.add("bloco-pergunta");
+          elemento.lastElementChild.style.marginTop = "36px";
         }
       }
     }
