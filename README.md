@@ -63,7 +63,7 @@ flowchart LR
 - [x] Markdown na interface: títulos, listas, tabelas, links, código com botão de copiar
 - [x] Internet: data atual no prompt, busca com fontes para perguntas atuais e localização aproximada por IP
 - [x] Ferramentas de leitura: listar pastas, ler arquivos e olhar o Git do projeto
-- [x] Anexos: colar print (Ctrl+V), buscar arquivo (📎) ou arrastar para a janela; imagens vão para o modelo de visão `qwen2.5vl:7b` e arquivos de texto/PDF/DOCX têm o conteúdo lido na conversa
+- [x] Anexos: colar print (Ctrl+V), buscar arquivo (📎) ou arrastar para a janela; imagens são transcritas pelo modelo de visão `qwen2.5vl:7b` e respondidas pelo pesado `qwen2.5:14b` e arquivos de texto/PDF/DOCX têm o conteúdo lido na conversa
 - [x] Ferramentas de escrita com confirmação: escrever arquivo, commit e push, com log de ações — no primeiro teste completo, ele criou o `ideias.txt`, commitou e deu push neste repositório
 - [x] Gmail e Agenda conectados pelo navegador (OAuth), com leitura livre e envio/evento com confirmação
 - [x] Abrir programas e sites conhecidos a pedido, com confirmação
@@ -92,6 +92,9 @@ flowchart LR
 - [x] Autoeficiência programando: sintaxe validada antes de escrever, autocorreção, autoteste depois de escrever, relatório "Revisado", cartão de commit local e cartão de push — ciclo completo testado no `cadastro-fullstack` (`util.py` e `start.bat` escritos, testados, commitados e publicados por ele)
 - [x] Memória de erros: ele aprende com as próprias falhas e não repete
 - [x] Print anexado chega de verdade ao modelo de visão (antes o frontend mostrava a miniatura mas não enviava o anexo)
+- [x] **Visão em dois passos**: o modelo de visão (`qwen2.5vl:7b`) só lê e transcreve o print; quem responde é o modelo pesado de texto (`qwen2.5:14b`), que raciocina melhor. Questões de múltipla escolha vêm organizadas em **Pergunta / Resposta / Explicação**, com respiro entre os blocos, justificativa de por que as outras alternativas não são e admissão de dúvida em vez de chute — testado estudando pelo freeCodeCamp, acertando as questões do print
+- [x] Interface do chat refinada: miniatura do print solta (sem nome do arquivo), balão de texto separado, clique amplia com zoom suave (clique aproxima no ponto, rolagem do mouse ajusta, Esc fecha), ações da mensagem estilo Muse (menu ··· com Salvar/Excluir, copiar, responder com citação) e tela de boas-vindas some ao começar a conversa
+- [x] Boot só na bandeja: ao ligar o Windows, o ENDRE nasce escondido, só com o ícone perto do relógio (sem barra de tarefas); abrir é clicando no ícone. **Sair** no menu da bandeja encerra o processo de verdade
 - [x] **Agente de Imagens** no chat normal: FLUX.1 schnell local na GPU (transformer em 4 bits para caber na placa junto com os modelos de conversa, processo separado para nunca derrubar o ENDRE), imagem aparece na conversa, clique amplia com zoom/salvar/compartilhar e fica salva na biblioteca
 - [x] **Agente de Vídeos** no chat normal: LTX-Video local gerando clipe curto que toca direto na conversa e fica salvo na biblioteca
 
@@ -201,7 +204,7 @@ No Windows, para ele nascer sozinho minimizado ao ligar o PC: `python instalar_a
 
 - **Conversar:** digite e aperte Enter (Shift+Enter quebra a linha). As conversas ficam salvas na barra lateral.
 - **Falar:** o botão **◉** na caixa transcreve sua fala para a mensagem. Nas **configurações (engrenagem) → Voz** ficam os interruptores de chamar por voz ("ENDRE, ...") e de respostas faladas.
-- **Anexar:** botão **＋**, colar um print com **Ctrl+V** ou arrastar o arquivo para a janela. Prints e imagens são analisados pelo modelo de visão; textos, código, PDF e DOCX têm o conteúdo lido.
+- **Anexar:** botão **＋**, colar um print com **Ctrl+V** ou arrastar o arquivo para a janela. Prints e imagens são lidos pelo modelo de visão e respondidos pelo modelo pesado; textos, código, PDF e DOCX têm o conteúdo lido.
 - **Perguntas atuais:** clima, preço, notícias e afins ele busca na internet e cita as fontes.
 - **Agir no PC:** peça coisas como "como está o git do projeto?", "lê meu repositório cadastro-fullstack" ou "cria um arquivo notas.txt, depois faz commit e push". Leitura ele faz direto; escrita aparece num cartão para **confirmar, permitir sempre ou recusar** antes de executar.
 - **Memória:** diga "lembra que..." e ele guarda; veja e edite em **configurações → Memória**.
@@ -235,7 +238,7 @@ O segundo comando só faz diferença quando entra alguma dependência nova.
 - **Resposta muito lenta ou erro de memória na GPU:** a placa pode não ter VRAM para o modelo pesado/visão; troque por modelos menores em `core/config.py`.
 - **Push pedindo login:** na primeira vez que ele der `git push`, o Git abre a tela de login do GitHub — é só entrar uma vez que fica salvo.
 - **Porta 8000 ocupada:** já existe um ENDRE aberto; feche a outra janela ou use a que já está rodando (o aplicativo reaproveita o servidor). Abrir o aplicativo de novo não duplica: ele traz a janela existente para frente.
-- **Não abriu no boot / abriu e sumiu:** o erro de abertura fica gravado em `logs/app.log`. Minimizado, ele fica na barra de tarefas (bola azul); fechado no X, fica na bandeja perto do relógio — clique na bolinha para voltar, ou **Sair** no menu dela para encerrar de verdade.
+- **Não abriu no boot / abriu e sumiu:** o erro de abertura fica gravado em `logs/app.log`. No boot ele nasce só na bandeja perto do relógio, sem barra de tarefas; fechado no X, volta para a bandeja — clique na bolinha para voltar, ou **Sair** no menu dela para encerrar de verdade.
 
 ## Estrutura do projeto
 
